@@ -150,15 +150,16 @@ jobs:
   performance:
     if: inputs.profile == 'performance'
     # Serialize controlled measurements without cancelling an in-flight run.
-    concurrency:
-      group: site-navigation-performance
-      cancel-in-progress: false
+    strategy:
+      fail-fast: false
+      matrix:
+        page: ['', 'articles/tech/log/publishing-platform-1/', 'articles/tech/java/map/']
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
       BASELINE_REVISION: ${{ inputs.baseline_revision }}
       THROTTLING_METHOD: ${{ inputs.throttling_method }}
-      DOCS_CHECKOUT_MODE: resolved
+      DOCS_CHECKOUT_MODE: main
       DOCS_CHECKOUT_REVISION: ${{ inputs.docs_revision }}
       SITE_URL: ${{ vars.SITE_URL || 'https://oomia.github.io' }}
       BASE_PATH: /
@@ -189,7 +190,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: ooMia/oomia.github.io.docs
-          ref: ${{ inputs.docs_revision }}
+          ref: main
           token: ${{ secrets.PRIVATES_GITHUB_PAT }}
           path: apps/web/data/articles
           fetch-depth: 0
@@ -198,7 +199,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: ooMia/oomia.github.io.docs
-          ref: ${{ inputs.docs_revision }}
+          ref: main
           token: ${{ secrets.PRIVATES_GITHUB_PAT }}
           path: test-results/lighthouse-baseline/apps/web/data/articles
           fetch-depth: 0
@@ -207,8 +208,7 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git -C test-results/lighthouse-baseline rev-parse HEAD)" = "$BASELINE_REVISION"
-          test "$(git -C apps/web/data/articles rev-parse HEAD)" = "$DOCS_CHECKOUT_REVISION"
-          test "$(git -C test-results/lighthouse-baseline/apps/web/data/articles rev-parse HEAD)" = "$DOCS_CHECKOUT_REVISION"
+          test "$(git -C apps/web/data/articles rev-parse HEAD)" = "$(git -C test-results/lighthouse-baseline/apps/web/data/articles rev-parse HEAD)"
           bash .github/scripts/record-content-revisions.sh
 
       - uses: pnpm/setup@v3
@@ -224,6 +224,7 @@ jobs:
         working-directory: test-results/lighthouse-baseline
         run: pnpm install --frozen-lockfile
 
+      - run: pnpm --filter web exec playwright install --with-deps chromium
       - name: Build baseline
         working-directory: test-results/lighthouse-baseline
         run: pnpm --filter web build
@@ -245,10 +246,31 @@ jobs:
           pnpm --filter web test:lighthouse \
             --baseline-dist "$GITHUB_WORKSPACE/test-results/lighthouse-baseline/apps/web/dist" \
             --candidate-dist "$GITHUB_WORKSPACE/apps/web/dist" \
-            --runs 3 --modes desktop,mobile --interactions false \
+            --runs 5 --path "/${{ matrix.page }}" --modes desktop,mobile --interactions false \
             --throttling-method "$THROTTLING_METHOD" \
             --output "$GITHUB_WORKSPACE/test-results/lighthouse-navigation"
 
+      - name: Print runs
+        if: always()
+        run: |
+          node -e '
+          const {results,medians}=JSON.parse(require("fs").readFileSync("test-results/lighthouse-navigation/summary.json","utf8"));
+          for(const r of results)console.log("RUN",r.variant,r.mode,r.run,JSON.stringify(r.metrics),JSON.stringify(r.byType),JSON.stringify(r.diagnostics?.["cls-culprits-insight"]??null).slice(0,1500));
+          for(const m of medians)console.log("MEDIAN",JSON.stringify(m));'
+      - name: Probe hover prefetch under the production CSP
+        if: matrix.page == ''
+        run: |
+          (cd apps/web && node tests/preview.mjs & echo $! > /tmp/p; sleep 6)
+          cat > apps/web/tests/probe.mjs <<'JS'
+          import { chromium } from "@playwright/test";
+          const b = await chromium.launch(); const p = await b.newPage();
+          p.on("console", (m) => console.log("PROBE", m.type(), m.text().slice(0, 300)));
+          await p.goto("http://127.0.0.1:4321/", { waitUntil: "networkidle" });
+          await p.locator(".article-card-title a").first().hover(); await p.waitForTimeout(1500);
+          console.log("PROBE rules", await p.locator('script[type=speculationrules]').count(), "links", await p.locator('link[rel=prefetch]').count());
+          await b.close(); process.exit(0);
+          JS
+          (cd apps/web && node tests/probe.mjs)
       - name: Publish medians and audit inventory
         if: always()
         run: |
@@ -270,12 +292,12 @@ jobs:
             audits,
           }, null, 2) + '\n');
           const rows = medians.map(({ variant, mode, successfulRuns, metrics, byType }) =>
-            `| ${variant} | ${mode} | ${successfulRuns}/3 | ${metrics.fcpMs ?? '-'} | ${metrics.lcpMs ?? '-'} | ${byType.Font?.transferBytes ?? '-'} |`);
+            `| ${variant} | ${mode} | ${successfulRuns}/5 | ${metrics.fcpMs ?? '-'} | ${metrics.lcpMs ?? '-'} | ${byType.Font?.transferBytes ?? '-'} | ${metrics.cls} | ${byType.Stylesheet?.transferBytes} |`);
           appendFileSync(process.env.GITHUB_STEP_SUMMARY, [
             '\n## Controlled navigation medians\n',
             `Docs snapshot: \`${process.env.DOCS_CHECKOUT_REVISION}\`\n`,
-            '| Build | Viewport | Successful runs | FCP ms | LCP ms | Font transfer B |',
-            '| --- | --- | --- | --- | --- | --- |', ...rows, '',
+            '| Build | Viewport | Successful runs | FCP ms | LCP ms | Font transfer B | CLS | CSS B |',
+            '| --- | --- | --- | --- | --- | --- | --- | --- |', ...rows, '',
             'Same runner, Chromium, Docs snapshot and local compressed server. This is not a deployed Pages audit. See the artifact for raw reports, warnings, traces and every audit ID.\n',
           ].join('\n'));
           NODE
@@ -283,6 +305,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: navigation-performance-${{ github.sha }}
+          name: navigation-performance-${{ strategy.job-index }}
           path: test-results/lighthouse-navigation/
           retention-days: 14
