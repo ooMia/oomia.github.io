@@ -1,0 +1,108 @@
+---
+import type { SiteLocale } from "@/lib/presentation/locale";
+
+interface Props {
+  locale: SiteLocale;
+}
+const { locale } = Astro.props;
+const options =
+  locale === "en"
+    ? { spring: "Spring", summer: "Summer", autumn: "Autumn", winter: "Winter" }
+    : { spring: "봄", summer: "여름", autumn: "가을", winter: "겨울" };
+---
+
+{
+  /* A native select stays compact, touch friendly and fully keyboard operable. */
+}
+<div class="season-switcher">
+  <span class="season-swatch" aria-hidden="true"></span>
+  <select
+    data-season-select
+    aria-label={locale === "en" ? "Season theme" : "계절 테마"}
+    autocomplete="off"
+  >
+    <option value="auto">Auto</option>
+    {
+      Object.entries(options).map(([value, label]) => (
+        <option value={value}>{label}</option>
+      ))
+    }
+  </select>
+</div>
+
+<script>
+  import {
+    parseSeasonMode,
+    resolveSeason,
+    SEASON_STORAGE_KEY,
+    type SeasonMode,
+  } from "@/lib/presentation/season";
+
+  // Slightly longer than the CSS transition, which only runs while this is set.
+  const SHIFT_MS = 1300;
+  const root = document.documentElement;
+  let shift: number | undefined;
+  // Remembered for this page when the browser blocks storage.
+  let mode: SeasonMode = "auto";
+
+  function readMode() {
+    try {
+      mode = parseSeasonMode(localStorage.getItem(SEASON_STORAGE_KEY));
+    } catch {
+      // Keep the in-page choice.
+    }
+  }
+
+  function apply() {
+    const season = resolveSeason(mode, new Date());
+    if (root.dataset["season"] !== season) {
+      root.dataset["seasonShift"] = "";
+      root.dataset["season"] = season;
+      window.clearTimeout(shift);
+      shift = window.setTimeout(
+        () => delete root.dataset["seasonShift"],
+        SHIFT_MS,
+      );
+    }
+    for (const select of document.querySelectorAll<HTMLSelectElement>(
+      "[data-season-select]",
+    )) {
+      const current = select.querySelector(`option[value="${season}"]`);
+      select.options[0]!.textContent = `Auto · ${current?.textContent}`;
+      select.value = mode;
+    }
+  }
+
+  function sync() {
+    readMode();
+    apply();
+  }
+
+  // Delegation survives hydration of the surrounding header.
+  document.addEventListener("change", (event) => {
+    const select = event.target;
+    if (
+      !(select instanceof HTMLSelectElement) ||
+      !select.matches("[data-season-select]")
+    )
+      return;
+    mode = parseSeasonMode(select.value);
+    try {
+      localStorage.setItem(SEASON_STORAGE_KEY, mode);
+    } catch {
+      // The choice still applies until this page is closed.
+    }
+    apply();
+  });
+  window.addEventListener("storage", (event) => {
+    if (event.key === SEASON_STORAGE_KEY || event.key === null) sync();
+  });
+  // Background tabs throttle timers, so also check when one becomes visible.
+  window.setInterval(apply, 60_000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) apply();
+  });
+  // Emitted only if a page adopts Astro's ClientRouter.
+  document.addEventListener("astro:page-load", sync);
+  sync();
+</script>

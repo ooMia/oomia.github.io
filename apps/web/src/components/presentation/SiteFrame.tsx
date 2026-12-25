@@ -3,11 +3,12 @@ import type { CSSProperties, ReactNode } from "react";
 import { HomeLayout, useHomeLayout } from "fumadocs-ui/layouts/home";
 import { RootProvider } from "fumadocs-ui/provider/astro";
 import { useTheme } from "fumadocs-ui/provider/base";
-import { createContext, useContext } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 
 import type { SiteLocale } from "@/lib/presentation/locale";
 
 import { languageSwitchUrl } from "@/lib/presentation/locale";
+import { isApplePlatform } from "@/lib/presentation/search";
 import { withBasePath } from "@/lib/utils";
 
 import { Icon } from "./Icon";
@@ -16,11 +17,18 @@ const HeaderContext = createContext({
   homeUrl: "/",
   locale: "ko" as SiteLocale,
   localeUrl: "/en/",
+  seasonSwitcher: undefined as ReactNode,
 });
 function SiteHeader() {
   const { slots } = useHomeLayout();
-  const { homeUrl, locale, localeUrl } = useContext(HeaderContext);
+  const { homeUrl, locale, localeUrl, seasonSwitcher } =
+    useContext(HeaderContext);
   const { resolvedTheme, setTheme } = useTheme();
+  // The reader's platform is unknown until the page runs in their browser.
+  const [shortcut, setShortcut] = useState("");
+  useEffect(() => {
+    setShortcut(isApplePlatform(navigator.platform) ? "⌘ K" : "Ctrl K");
+  }, []);
   return (
     <header className="site-header">
       <nav
@@ -29,6 +37,16 @@ function SiteHeader() {
       >
         <slots.navTitle className="site-brand" />
         <div className="site-nav-controls">
+          <button
+            type="button"
+            className="site-search"
+            data-search-open
+            aria-haspopup="dialog"
+            aria-label={locale === "en" ? "Search articles" : "글 검색"}
+          >
+            <Icon name="search" />
+            <kbd>{shortcut}</kbd>
+          </button>
           <a className="notes-link" href={`${homeUrl}#recent-articles`}>
             <Icon name="book" />
             {locale === "en" ? "Notes" : "기록"}
@@ -47,6 +65,7 @@ function SiteHeader() {
             <Icon name="languages" />
             {locale === "en" ? "KO" : "EN"}
           </a>
+          {seasonSwitcher}
           <button
             className="site-theme-toggle"
             aria-label="Toggle Theme"
@@ -70,7 +89,8 @@ export interface SiteFrameProps {
   children: ReactNode;
   locale?: SiteLocale;
   localeUrl?: string;
-  hue?: number;
+  /** Astro passes its static `season-switcher` slot as this prop. */
+  seasonSwitcher?: ReactNode;
 }
 export function SiteFrame({
   pathname,
@@ -78,7 +98,7 @@ export function SiteFrame({
   children,
   locale = "ko",
   localeUrl,
-  hue = 145,
+  seasonSwitcher,
 }: SiteFrameProps) {
   const base = import.meta.env.BASE_URL;
   const alternate =
@@ -110,7 +130,9 @@ export function SiteFrame({
         },
       }}
     >
-      <HeaderContext.Provider value={{ homeUrl, locale, localeUrl: alternate }}>
+      <HeaderContext.Provider
+        value={{ homeUrl, locale, localeUrl: alternate, seasonSwitcher }}
+      >
         <HomeLayout
           nav={{
             title: (
@@ -125,9 +147,7 @@ export function SiteFrame({
             url: homeUrl,
           }}
           slots={{ header: SiteHeader }}
-          style={
-            { "--fd-layout-width": "80rem", "--hue": hue } as CSSProperties
-          }
+          style={{ "--fd-layout-width": "80rem" } as CSSProperties}
           searchToggle={{ enabled: false }}
         >
           <a className="skip-link" href="#main">

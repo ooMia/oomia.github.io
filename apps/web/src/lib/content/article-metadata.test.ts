@@ -47,19 +47,21 @@ describe("article metadata", () => {
     );
   });
 
-  test("preserves authored tags and aliases", () => {
+  test("carries validated taxonomy and authored aliases", () => {
     const metadata = mapArticleMetadata("tech/java/pattern", {
       title: "Pattern",
       description: "Regex pattern",
       author: "oomia",
-      tags: ["java", "IntelliJ", "regex"],
+      category: "Java & Engineering",
+      tags: ["JAVA", "INTELLIJ", "REGEX"],
       aliases: ["java.util.regex.Pattern"],
       draft: true,
       date: new Date("2025-12-01T00:00:00+09:00"),
     });
 
     expect(metadata.author.handle).toBe("ooMia");
-    expect(metadata.tags).toEqual(["java", "IntelliJ", "regex"]);
+    expect(metadata.category).toBe("Java & Engineering");
+    expect(metadata.tags).toEqual(["JAVA", "INTELLIJ", "REGEX"]);
     expect(metadata.aliases).toEqual(["java.util.regex.Pattern"]);
     expect(metadata.draft).toBe(true);
   });

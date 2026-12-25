@@ -60,6 +60,9 @@ jobs:
         run: bash .github/scripts/record-content-revisions.sh
       - uses: withastro/action@v6
         if: steps.publication.outputs.publish == 'true'
+        env:
+          # Public contribution data only; the job token is read-only.
+          ACTIVITY_GITHUB_TOKEN: ${{ github.token }}
         with:
           cache: false
           cache-dir: apps/web/node_modules/.astro

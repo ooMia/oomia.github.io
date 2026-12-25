@@ -3,6 +3,7 @@ import { z } from "astro/zod";
 import { defineCollection } from "astro:content";
 
 import { readArticleTranslations } from "./lib/content/article-translations";
+import { categorySchema, tagsSchema } from "./lib/content/taxonomy";
 
 const articles = defineCollection({
   loader: glob({
@@ -13,7 +14,8 @@ const articles = defineCollection({
     title: z.string(),
     description: z.string(),
     author: z.string(),
-    tags: z.array(z.string()).optional(),
+    category: categorySchema,
+    tags: tagsSchema,
     aliases: z.array(z.string()).nullish(),
     date: z.coerce.date().optional(),
     updatedDate: z.coerce.date().optional(),
@@ -35,7 +37,7 @@ const articleTranslations = defineCollection({
         translations.map((translation) => [
           translation.translationPath,
           translation,
-        ]),
+        ])
       );
       await glob({
         pattern: [...records.keys()],

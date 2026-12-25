@@ -11,6 +11,8 @@ it("uses validated Docs preview bytes before rasterizing a local cover with its 
     title: "Map",
     description: "Map notes",
     author: "oomia",
+    category: "Java & Engineering",
+    tags: ["JAVA"],
   });
   const sourcePath = "content/articles/map.md";
   const articles = [

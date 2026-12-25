@@ -12,7 +12,7 @@ Site의 layout·typography·theme·navigation 같은 presentation 정책은 [Sit
 
 ## 현재 소비 경계
 
-현재 구현의 [content.config.ts](../apps/web/src/content.config.ts)는 `data/articles/content/articles/**/*.{md,mdx}`를 Article collection으로 읽는다. canonical source에서 `title / description / author`는 필수이며 `tags / aliases / date / updatedDate / draft`는 optional이다. source field 이름과 public presentation model은 [article-metadata.ts](../apps/web/src/lib/content/article-metadata.ts)의 adapter에서 분리한다.
+현재 구현의 [content.config.ts](../apps/web/src/content.config.ts)는 `data/articles/content/articles/**/*.{md,mdx}`를 Article collection으로 읽는다. canonical source에서 `title / description / author / category / tags`는 필수이며 `aliases / date / updatedDate / draft`는 optional이다. source field 이름과 public presentation model은 [article-metadata.ts](../apps/web/src/lib/content/article-metadata.ts)의 adapter에서 분리한다.
 
 public article model은 다음 의미를 사용한다.
 
@@ -20,7 +20,7 @@ public article model은 다음 의미를 사용한다.
 - `updatedAt`: explicit `updatedDate`가 우선이며, 없을 때만 Docs Git history의 latest non-merge author revision을 fallback으로 사용한다.
 - Git fallback은 full/reliable Docs history를 읽을 수 있을 때만 사용하고, 불가능하면 값을 만들지 않는다.
 - author source value는 single-author Site identity로 case-insensitive하게 매핑한다. 현재 canonical corpus의 `oomia`와 article template의 `ooMia`를 같은 author로 취급한다.
-- authored tag casing/order와 aliases는 보존한다. Site의 태그 탐색은 별도 presentation index에서 NFKC + trim + uppercase identity와 distinct original-article count를 사용한다. KO/EN 렌더링을 별개 글로 중복 집계하거나 canonical tags를 수정하지 않는다. aliases는 현재 public route를 만들지 않는다.
+- 태그는 parse 단계에서 NFKC + trim + uppercase로 정규화한 뒤 [taxonomy](#taxonomy)의 enum으로 검증한다. 작성 순서와 aliases는 보존하고 canonical 파일은 수정하지 않는다. KO/EN 렌더링을 별개 글로 중복 집계하지 않는다. aliases는 현재 public route를 만들지 않는다.
 - reading time/headings는 canonical frontmatter가 아니라 기존 Astro + `@workspace/md` render result에서 파생한다.
 
 Article route와 homepage collection access는 [articles.ts](../apps/web/src/lib/content/articles.ts)의 동일한 visibility/order policy를 소비한다. `FILTER_DRAFT_ARTICLES=true`일 때만 `draft: true` entry를 제외하며, unset/false에서는 draft를 계속 포함한다. 현재 Pages/default는 filtering OFF다.
@@ -30,6 +30,21 @@ listing order는 `publishedAt` descending, missing date last, article id ascendi
 Git-derived fallback을 위해 CI는 parent Site checkout을 shallow로 유지하고 Docs는 full history로 읽는다. PR validation (`main`/`develop`)과 manual OS compatibility는 매 실행 시 Docs `main` HEAD를 `apps/web/data/articles`에 checkout한다. Pages production은 build job 시작에 최신 Docs `main`을 한 번 immutable SHA로 resolve하고 exact SHA를 full-history checkout한다. build 도중 moving `main`을 다시 조회하지 않는다. runtime checkout은 Site의 저장된 gitlink를 수정하거나 commit하지 않으며, 저장된 gitlink는 local default 재현에 계속 사용한다. 각 job은 실제 Site/Docs SHA와 저장된 gitlink를 summary에 기록한다. production은 resolved Docs SHA를 release provenance로 사용한다. 기존 pinned-history 동작의 historical Evidence는 [#42](https://github.com/ooMia/oomia.github.io/issues/42)에 보존하며, production stored-pin 정책은 [coordination decision #67](https://github.com/ooMia/oomia.github.io.knowledge/issues/67)이 supersede한다.
 
 [Engine 수정 계약](https://github.com/ooMia/oomia.github.io.engine/blob/main/docs/content-modification-contract.md)은 후처리 시 파일을 수정·보존하는 방법을 소유한다. 이 링크는 참고용이며 입력 생산 도구에 대한 의존성이 아니다. Site는 Docs 파일을 자신의 입력 계약에 따라 기계적으로 렌더링하며 Engine 내부 처리나 처리 이력을 알 필요가 없다. Site의 소비 실패는 Engine이 원문을 삭제하거나 자동으로 고칠 권한이 되지 않는다.
+
+### Taxonomy
+
+[taxonomy-values.ts](../apps/web/src/lib/content/taxonomy-values.ts)가 카테고리와 태그의 유일한 목록이다. schema, 필터, 검색, RSS와 migration script가 모두 이 목록을 읽는다.
+
+- `category`: `Systems & Infra`, `Java & Engineering`, `Dev Log & Workflow` 중 정확히 하나
+- `tags`: 중복 없이 1~3개. `JAVA`, `JUNIT`, `TDD`, `REGEX`, `TROUBLESHOOT`, `INTELLIJ`, `ASTRO`, `CONTAINER`, `WSL`, `PRECOURSE`, `AUTOMATION`
+
+목록 밖의 값이나 누락된 필드는 해당 글을 지목하며 sync를 실패시킨다. Docs의 글 template이나 metadata 생성기를 바꿀 때도 이 목록을 따라야 한다. 기존 글은 Docs checkout에서 변환한다. 변환 규칙이 없는 값이 하나라도 있으면 아무 파일도 쓰지 않는다.
+
+```bash
+node apps/web/scripts/migrate-frontmatter.mjs --root <docs-checkout>/content/articles --dry-run
+```
+
+이전 Site도 `category`와 새 태그를 읽을 수 있지만 새 Site는 이전 frontmatter를 거부한다. 따라서 Docs를 먼저 변환한 뒤 Site를 배포한다.
 
 ## Publishing
 
@@ -147,6 +162,14 @@ The live consumer graph includes Article Markdown/MDX, their Docs Git history, `
 Docs owns `derived/article-previews.json` (`schemaVersion: 1`, `records`). Each record uses `sourcePath` under `content/articles/` as stable source identity, independent of its deployed URL. It includes `imagePath: derived/article-previews/<sha256>.png`, SHA-256, byte count, `mediaType: image/png`, width 1200 and height 630, plus producer/persistence provenance documented in Docs. Site validates identity, namespace containment, PNG header/dimensions and bytes/hash, then includes that binary at `/social-previews/<sha256>.png` and emits absolute `og:image` and `twitter:image`. Unsupported/corrupt preview data fails closed. When a preview is absent, Site rasterizes the Article's existing local cover to PNG at build time, preserving its aspect ratio. Articles without a dedicated cover reuse the existing Article visual renderer. The social head uses the selected binary's actual dimensions and MIME type. Existing Docs previews take priority and remain stable; Site does not trigger freshness or capture, call a provider, or write Docs artifacts.
 
 `@workspace/md/runtime` exposes lightweight render schema and URL normalization separately from build-time processors/native bindings. Site does not run article capture or generate Docs-owned preview artifacts during build. The only build-browser use is the local, network-blocked Mermaid rendering described below. Preview-present/absent output is covered by `apps/web/tests/article-preview-build.mjs`; full local E2E includes rendered article head assertions.
+
+## Activity statistics
+
+콘텐츠가 아닌 Home의 활동 통계만 build에서 외부 API를 읽는 예외다. [activity.ts](../apps/web/src/lib/activity.ts)가 build당 한 번 GitHub GraphQL `contributionsCollection`과 `solved.ac/api/v3/user/show`를 요청한다.
+
+- GitHub 조회는 optional server secret `ACTIVITY_GITHUB_TOKEN`이 있을 때만 한다. Pages 배포는 workflow의 `github.token`을 전달한다. 값은 client와 artifact에 포함되지 않는다.
+- timeout, 거부 또는 예상과 다른 응답은 경고만 남긴다. 통계 대신 프로필 안내가 표시되며 build와 Article publishability에는 영향이 없다.
+- 수치는 배포 시점의 snapshot이며 화면에 날짜를 표시한다. 다음 배포 전까지 갱신되지 않는다.
 
 ## Native code, tables and Mermaid
 

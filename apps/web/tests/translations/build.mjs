@@ -79,7 +79,7 @@ const english = body
   .replace("인용문입니다.", "This is a quotation.")
   .replace("설명", "Description");
 const source = (format) =>
-  `---\ntitle: 원문 ${format}\ndescription: 원문 설명\nauthor: oomia\ntags: [Native]\ndraft: false\n---\n${body}${format === "mdx" ? '\n<Callout type="info">한글 안내입니다.</Callout>\n' : ""}`;
+  `---\ntitle: 원문 ${format}\ndescription: 원문 설명\nauthor: oomia\ncategory: Dev Log & Workflow\ntags: [astro]\ndraft: false\n---\n${body}${format === "mdx" ? '\n<Callout type="info">한글 안내입니다.</Callout>\n' : ""}`;
 const translated = (format) =>
   `---\ntitle: English ${format}\ndescription: Translated description\nauthor: deliberately-untrusted\ntags: [Translated]\ndraft: true\nsourcePath: content/articles/wrong.md\noriginalDocsRevision: ${"f".repeat(40)}\nsourceSha256: ${"e".repeat(64)}\ntranslationSha256: ${"d".repeat(64)}\n---\n${english}${format === "mdx" ? '\n<Callout type="info">This is a translated note.</Callout>\n' : ""}`;
 const unescape = (text) =>
@@ -192,7 +192,7 @@ const {original,translation}=Astro.props;const {Content,headings}=await render(t
     );
     assert.match(html, new RegExp(`English ${format}`));
     assert.match(html, /data-author[^>]*>oomia<\/p>/);
-    assert.match(html, /data-tags[^>]*>Native<\/p>/);
+    assert.match(html, /data-tags[^>]*>ASTRO<\/p>/);
     assert.doesNotMatch(html, /deliberately-untrusted|>Translated<|lang="ko"/);
     assert.match(
       html,

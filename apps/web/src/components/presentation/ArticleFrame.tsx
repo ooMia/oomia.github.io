@@ -2,13 +2,11 @@ import type { TOCItemType } from "fumadocs-core/toc";
 
 import { AnchorProvider } from "fumadocs-core/toc";
 import { DocsBody } from "fumadocs-ui/layouts/docs/page";
-import { useRef } from "react";
+import { type ReactNode, useRef } from "react";
 
 import type { ArticleAuthor } from "@/lib/content/article-metadata";
-import type {
-  ArticleVisualModel,
-  CategoryId,
-} from "@/lib/presentation/articles";
+import type { Category, Tag } from "@/lib/content/taxonomy-values";
+import type { ArticleVisualModel } from "@/lib/presentation/articles";
 
 import type { SiteFrameProps } from "./SiteFrame";
 
@@ -16,6 +14,7 @@ import { ArticleTags } from "./ArticleTags";
 import { ArticleTOC } from "./ArticleTOC";
 import { ArticleVisual } from "./ArticleVisual";
 import { Icon } from "./Icon";
+import { MetadataText } from "./MetadataText";
 import { NativeCodeActions } from "./NativeCodeActions";
 import { ReadingProgress } from "./ReadingProgress";
 import { SiteFooter, SiteFrame } from "./SiteFrame";
@@ -29,13 +28,15 @@ interface ArticleFrameProps extends SiteFrameProps {
   author: ArticleAuthor;
   publishedAt?: string | undefined;
   updatedAt?: string | undefined;
-  tags: string[];
-  category?: CategoryId;
+  category: Category;
+  tags: readonly Tag[];
   readingMinutes: number;
   toc: TOCItemType[];
   originalUrl?: string;
   translated?: boolean;
   fallback?: boolean;
+  /** Astro passes its static `post-navigation` slot as this prop. */
+  postNavigation?: ReactNode;
 }
 
 function formatDate(value: string, locale: "ko" | "en") {
@@ -43,19 +44,6 @@ function formatDate(value: string, locale: "ko" | "en") {
     dateStyle: "medium",
     timeZone: "Asia/Seoul",
   }).format(new Date(value));
-}
-
-// Frontmatter backticks use the same visible inline-code convention as Home.
-function metadataText(text: string) {
-  return text
-    .split(/(`[^`]+`)/g)
-    .map((part, index) =>
-      part.startsWith("`") && part.endsWith("`") ? (
-        <code key={index}>{part.slice(1, -1)}</code>
-      ) : (
-        part
-      )
-    );
 }
 
 export function ArticleFrame({
@@ -66,6 +54,7 @@ export function ArticleFrame({
   author,
   publishedAt,
   updatedAt,
+  category,
   tags,
   category,
   readingMinutes,
@@ -74,6 +63,7 @@ export function ArticleFrame({
   translated = false,
   fallback = false,
   locale = "ko",
+  postNavigation,
   children,
   ...site
 }: ArticleFrameProps) {
@@ -101,10 +91,14 @@ export function ArticleFrame({
           ) : null}
           <div className="article-heading-content" lang={contentLanguage}>
             <p className="article-eyebrow" lang="en">
-              FIELD NOTES
+              FIELD NOTES / {category}
             </p>
-            <h1>{metadataText(title)}</h1>
-            <p className="article-description">{metadataText(description)}</p>
+            <h1>
+              <MetadataText text={title} />
+            </h1>
+            <p className="article-description">
+              <MetadataText text={description} />
+            </p>
             <div className="article-metadata" lang={locale}>
               <a href={author.profileUrl} rel="author">
                 {author.handle}
@@ -175,6 +169,7 @@ export function ArticleFrame({
                 {children}
               </DocsBody>
               <NativeCodeActions bodyRef={body} locale={locale} />
+              {postNavigation}
             </div>
             <ArticleTOC
               items={toc}

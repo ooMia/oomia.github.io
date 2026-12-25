@@ -359,8 +359,8 @@ async function interactionEvidence(url, mode) {
           return { invalidJSON: true };
         }
       }),
-      featuredImage: (() => {
-        const img = document.querySelector(".home-featured img");
+      firstCardImage: (() => {
+        const img = document.querySelector("[data-article-card] img");
         return img
           ? {
               src: img.getAttribute("src"),
@@ -412,69 +412,30 @@ async function interactionEvidence(url, mode) {
     await theme.press("Enter");
     await page.locator("html.dark").waitFor();
     const themeKeyboard = await page.locator("html").getAttribute("class");
-    const picker = page.locator(".home-tag-picker");
-    const summary = picker.locator("summary");
-    await summary.focus();
-    await summary.press("ArrowDown");
-    const options = picker.locator("button");
-    const firstFocused = await options
-      .first()
+    const tag = page.locator("[data-filter-tag]").first();
+    await tag.focus();
+    await tag.press("Enter");
+    const tagFilterKeyboard = {
+      selectedText: await tag.textContent(),
+      filteredUrl: page.url(),
+      pressed: await tag.getAttribute("aria-pressed"),
+      status: await page.locator("[data-filter-count]").textContent(),
+    };
+    await tag.press("Enter");
+    const searchTrigger = page.locator("[data-search-open]");
+    await searchTrigger.focus();
+    await searchTrigger.press("Enter");
+    await page.getByRole("dialog").getByRole("option").first().waitFor();
+    const inputFocused = await page
+      .getByRole("combobox", { name: "검색어" })
       .evaluate((el) => el === document.activeElement);
-    await options.first().press("End");
-    const lastFocused = await options
-      .last()
-      .evaluate((el) => el === document.activeElement);
-    await options.last().press("Escape");
-    const escapeReturned = await summary.evaluate(
-      (el) => el === document.activeElement
-    );
-    const closed = !((await picker.getAttribute("open")) === "");
-    await summary.press("Enter");
-    const selected = options.nth(1);
-    const selectedText = await selected.textContent();
-    await selected.press("Enter");
-    const filteredUrl = page.url();
-    const pressed = await selected.getAttribute("aria-pressed");
-    // Restore all articles without navigation before exercising the tag overflow.
-    await summary.press("Enter");
-    await options.first().press("Enter");
-    const expander = page.locator(".tag-more:visible").first();
-    let constrainedWidth = false;
-    if (!(await expander.count())) {
-      // Current real content need not overflow at these viewports. Exercise the
-      // same component at a constrained width without inventing article data.
-      await page
-        .locator(".tag-collection")
-        .first()
-        .evaluate((el) => (el.style.width = "40px"));
-      await page.waitForTimeout(200);
-      constrainedWidth = true;
-    }
-    let overflow = { present: false, constrainedWidth };
-    if (await expander.count()) {
-      await expander.focus();
-      await expander.press("Enter");
-      const expanded = await expander.getAttribute("aria-expanded");
-      const focusInMenu = await page.evaluate(() =>
-        Boolean(document.activeElement?.closest(".tag-overflow"))
-      );
-      await page.keyboard.press("Escape");
-      overflow = {
-        present: true,
-        constrainedWidth,
-        expanded,
-        focusInMenu,
-        escapedToTrigger: await expander.evaluate(
-          (el) => el === document.activeElement
-        ),
-        closed: (await expander.getAttribute("aria-expanded")) === "false",
-      };
-    }
-    if (constrainedWidth)
-      await page
-        .locator(".tag-collection")
-        .first()
-        .evaluate((el) => el.style.removeProperty("width"));
+    await page.keyboard.press("Escape");
+    const searchKeyboard = {
+      inputFocused,
+      focusReturned: await searchTrigger.evaluate(
+        (el) => el === document.activeElement
+      ),
+    };
     const frame = page.getByTitle("gravatar card");
     await frame.scrollIntoViewIfNeeded();
     await page.waitForTimeout(1500);
@@ -495,16 +456,8 @@ async function interactionEvidence(url, mode) {
       indicators,
       focusOrder,
       themeKeyboard,
-      tagPickerKeyboard: {
-        firstFocused,
-        lastFocused,
-        escapeReturned,
-        closed,
-        selectedText,
-        filteredUrl,
-        pressed,
-      },
-      tagOverflowKeyboard: overflow,
+      tagFilterKeyboard,
+      searchKeyboard,
       gravatarRequestsBeforeScroll: beforeScroll.filter((item) =>
         /gravatar\.com/.test(item.url)
       ),

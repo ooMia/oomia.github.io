@@ -3,6 +3,8 @@ import type { InferGetStaticPropsType } from "astro";
 import { getCollection } from "astro:content";
 import ArticleSocialHead from "@/components/ArticleSocialHead.astro";
 import Callout from "@/components/Callout.astro";
+import PostNavigation from "@/components/PostNavigation.astro";
+import SeasonSwitcher from "@/components/SeasonSwitcher.astro";
 import LinkCard from "@/components/LinkCard.astro";
 import { ArticleFrame } from "@/components/presentation/ArticleFrame";
 import RootLayout from "@/layouts/RootLayout.astro";
@@ -11,12 +13,8 @@ import { readArticleSocialImages } from "@/lib/content/article-social-images";
 import { articleSourcePath } from "@/lib/content/article-source";
 import { getArticleRecords } from "@/lib/content/articles";
 import render from "@/lib/content/render";
-import {
-  articleVisual,
-  buildTagIndex,
-  articleCategory,
-  presentationTags,
-} from "@/lib/presentation/articles";
+import { articleVisual } from "@/lib/presentation/articles";
+import { getArticleStories } from "@/lib/presentation/stories";
 import {
   localizedArticleUrl,
   localizedHomeUrl,
@@ -28,7 +26,7 @@ export async function getStaticPaths() {
   const records = await getArticleRecords();
   const images = await readArticleSocialImages(records);
   const localized = await getCollection("articleTranslations");
-  const tagIndex = buildTagIndex(records.map(({ metadata }) => metadata));
+  const stories = (await getArticleStories("en")).map(({ story }) => story);
   return records.map(({ entry, metadata }) => {
     const translated = localized.find(
       (x) => x.data.sourcePath === articleSourcePath(entry.filePath),
@@ -41,14 +39,14 @@ export async function getStaticPaths() {
         metadata,
         translated,
         descriptor,
-        tagIndex,
+        stories,
         socialImage: images.get(entry.id)?.image,
       },
     };
   });
 }
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
-const { post, metadata, translated, descriptor, tagIndex, socialImage } =
+const { post, metadata, translated, descriptor, stories, socialImage } =
   Astro.props as Props;
 const originalUrl = localizedArticleUrl(
   post.id,
@@ -141,14 +139,16 @@ const toc = article.headings.map((h) => ({
     author={metadata.author}
     publishedAt={metadata.publishedAt?.toISOString()}
     updatedAt={metadata.updatedAt?.toISOString()}
-    tags={presentationTags(metadata.tags, tagIndex)}
-    category={articleCategory({ id: post.id, tags: metadata.tags })}
+    category={metadata.category}
+    tags={metadata.tags}
     readingMinutes={Math.ceil(
       article.remarkPluginFrontmatter.readingTime.minutes,
     )}
     {toc}
     client:load
   >
+    <SeasonSwitcher slot="season-switcher" locale="en" />
     <article.Content components={{ Callout, LinkCard }} />
+    <PostNavigation slot="post-navigation" id={post.id} {stories} locale="en" />
   </ArticleFrame></RootLayout
 >

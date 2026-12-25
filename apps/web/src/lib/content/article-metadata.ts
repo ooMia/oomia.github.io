@@ -1,4 +1,5 @@
 import type { ArticleGitHistory } from "./article-history";
+import type { Category, Tag } from "./taxonomy-values";
 
 export interface ArticleAuthor {
   readonly id: string;
@@ -13,7 +14,8 @@ export interface ArticleMetadata {
   readonly title: string;
   readonly description: string;
   readonly author: ArticleAuthor;
-  readonly tags: readonly string[];
+  readonly category: Category;
+  readonly tags: readonly Tag[];
   readonly publishedAt: Date | undefined;
   readonly updatedAt: Date | undefined;
   readonly draft: boolean;
@@ -24,7 +26,8 @@ export interface SourceArticleMetadata {
   readonly title: string;
   readonly description: string;
   readonly author: string;
-  readonly tags?: readonly string[] | null | undefined;
+  readonly category: Category;
+  readonly tags: readonly Tag[];
   readonly date?: Date | undefined;
   readonly updatedDate?: Date | undefined;
   readonly draft?: boolean | undefined;
@@ -69,7 +72,8 @@ export function mapArticleMetadata(
     title: source.title,
     description: source.description,
     author: resolveArticleAuthor(source.author),
-    tags: source.tags ?? [],
+    category: source.category,
+    tags: source.tags,
     publishedAt: dates.publishedAt,
     updatedAt: dates.updatedAt,
     draft: source.draft === true,

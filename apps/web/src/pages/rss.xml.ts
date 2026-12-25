@@ -4,6 +4,7 @@ import rss from "@astrojs/rss";
 
 import { publicSiteUrl } from "@/lib/content/article-social";
 import { getArticleRecords } from "@/lib/content/articles";
+import { plainSummary, plainText } from "@/lib/content/plain-text";
 import { localizedArticleUrl } from "@/lib/presentation/locale";
 
 export const GET: APIRoute = async ({ site }) => {
@@ -16,11 +17,11 @@ export const GET: APIRoute = async ({ site }) => {
     site: url("/"),
     customData: "<language>ko-KR</language>",
     items: articles.map(({ metadata }) => ({
-      title: metadata.title,
-      description: metadata.description,
+      title: plainText(metadata.title),
+      description: plainSummary(metadata.description),
       link: url(localizedArticleUrl(metadata.id, "ko")),
       ...(metadata.publishedAt ? { pubDate: metadata.publishedAt } : {}),
-      categories: [...metadata.tags],
+      categories: [metadata.category, ...metadata.tags],
     })),
   });
 };
