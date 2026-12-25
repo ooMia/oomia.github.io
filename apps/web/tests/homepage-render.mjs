@@ -35,32 +35,15 @@ try {
     const activity = page.locator(
       'section[aria-labelledby="profile-activity"]'
     );
-    for (const img of await activity.locator("img").all()) {
-      await img.locator("..").scrollIntoViewIfNeeded();
-      await img.evaluate(
-        (el) =>
-          new Promise((done) => {
-            if (el.complete) return done();
-            const timer = setTimeout(done, 8000);
-            const finish = () => {
-              clearTimeout(timer);
-              done();
-            };
-            el.addEventListener("load", finish, { once: true });
-            el.addEventListener("error", finish, { once: true });
-          })
+    const linkCards = await activity
+      .locator(".home-activity-card")
+      .evaluateAll((cards) =>
+        cards.map((card) => ({
+          label: card.querySelector(".home-activity-card-label")?.textContent,
+          href: card.getAttribute("href"),
+        }))
       );
-    }
-    const providers = await activity.locator("img").evaluateAll((images) =>
-      images.map((img) => ({
-        src: img.getAttribute("src"),
-        loaded: img.complete && img.naturalWidth > 0,
-        width: img.naturalWidth,
-        height: img.naturalHeight,
-        hidden: img.hidden,
-        fallbackVisible: !img.nextElementSibling.hidden,
-      }))
-    );
+    const externalBadges = await activity.locator("img").count();
     const gravatarFrame = activity.getByTitle("gravatar card");
     await gravatarFrame.scrollIntoViewIfNeeded();
     const gravatar = await gravatarFrame.evaluate((frame) => {
@@ -98,7 +81,8 @@ try {
         viewport: name,
         theme,
         dimensions,
-        providers,
+        linkCards,
+        externalBadges,
         gravatar,
       });
     }

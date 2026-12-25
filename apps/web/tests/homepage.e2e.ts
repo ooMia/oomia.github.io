@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import { readdir } from "node:fs/promises";
 
 const base = (process.env["PRESENTATION_BASE"] ?? "").replace(/\/$/, "");
-const providers = [
+const removedProviders = [
   "ghstats.dev",
   "streak-stats.demolab.com",
   "github-readme-solvedac.hyp3rflow.vercel.app",
@@ -13,7 +13,7 @@ const activitySelector = 'section[aria-labelledby="profile-activity"]';
 const articlesSelector = 'section[aria-labelledby="recent-articles"]';
 const gravatarUrl = "https://gravatar.com/oomia6.card";
 const gravatarFixture = `<!doctype html><html lang="en"><head><meta charset="utf-8">
-  <style>html,body{margin:0;width:351px;height:436px}body{position:relative;background:#e3eafc}
+  <style>html,body{margin:0;width:336px;height:402px}body{position:relative;background:#e3eafc}
   a{position:absolute;right:15px;bottom:15px}img{width:80px;height:80px}</style></head>
   <body><img alt="" src="https://gravatar.com/card-fixture.svg"><a href="https://gravatar.com/oomia6">View profile</a></body></html>`;
 
@@ -23,8 +23,7 @@ async function noOverflow(page: Page) {
   ).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
 }
 
-// Deterministic layout stress; these fixtures do not establish provider availability.
-async function mockProviders(page: Page, failedHost?: string) {
+async function mockGravatar(page: Page) {
   await page.route(gravatarUrl, (route) =>
     route.fulfill({ contentType: "text/html", body: gravatarFixture })
   );
@@ -34,23 +33,18 @@ async function mockProviders(page: Page, failedHost?: string) {
       body: '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"/>',
     })
   );
-  for (const host of providers) {
-    await page.route(`https://${host}/**`, (route) =>
-      host === failedHost
-        ? route.abort()
-        : route.fulfill({
-            contentType: "image/svg+xml",
-            body: '<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="300"><rect width="1400" height="300" fill="#282828"/></svg>',
-          })
-    );
-  }
 }
 
 test(
   "editorial homepage keeps discovery primary, contacts and shared theme",
   { tag: "@compat" },
   async ({ page }) => {
-    await mockProviders(page);
+    await mockGravatar(page);
+    const external: string[] = [];
+    page.on("request", (request) => {
+      const host = new URL(request.url()).hostname;
+      if (removedProviders.includes(host)) external.push(request.url());
+    });
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto(`${base}/`);
@@ -87,17 +81,23 @@ test(
       await link.focus();
       await expect(link).toBeFocused();
     }
-    await page.locator(activitySelector).scrollIntoViewIfNeeded();
-    for (const img of await page.locator(`${activitySelector} img`).all()) {
-      await img.locator("..").scrollIntoViewIfNeeded();
-      await expect(img).toHaveAttribute("alt", "");
-      await expect(img).toHaveAttribute("referrerpolicy", "no-referrer");
-      await expect(img).toHaveAttribute("width", "700");
-      await expect(img).toHaveAttribute("height", /^(80|195|150)$/);
-      await expect
-        .poll(() => img.evaluate((el) => (el as HTMLImageElement).naturalWidth))
-        .toBe(1400);
+    // Static profile link cards replaced third-party badge images; nothing in
+    // the Activity region can break or fall back to an error caption.
+    const activity = page.locator(activitySelector);
+    await activity.scrollIntoViewIfNeeded();
+    await expect(activity.locator("img")).toHaveCount(0);
+    await expect(activity).not.toContainText(
+      "활동 이미지를 불러올 수 없습니다"
+    );
+    for (const [name, href] of [
+      [/^GitHub @ooMia/, "https://github.com/ooMia"],
+      [/^solved\.ac hs1891179/, "https://solved.ac/profile/hs1891179"],
+    ] as const) {
+      const card = activity.getByRole("link", { name });
+      await expect(card).toHaveAttribute("href", href);
+      await expect(card).toHaveAttribute("target", "_blank");
     }
+    expect(external).toEqual([]);
     await noOverflow(page);
     await page.getByRole("button", { name: "Toggle Theme" }).click();
     await expect(page.locator("html")).toHaveClass(/dark/);
@@ -108,13 +108,139 @@ test(
   }
 );
 
-test("Gravatar official card defers its document and images until nearby", async ({
+test("cards use an eyebrow, grouped years and consolidated tags", async ({
   page,
 }) => {
-  await mockProviders(page);
-  // Native lazy loading is allowed to start within the browser's preload
-  // margin. At this narrow viewport the real homepage places Activity well
-  // below that margin; a short desktop layout may legitimately load earlier.
+  await mockGravatar(page);
+  await page.goto(`${base}/`);
+  // No reverse list numbers remain.
+  await expect(page.locator(".home-story-number")).toHaveCount(0);
+  await expect(page.locator(".home-year")).not.toHaveCount(0);
+  for (const group of await page.locator(".home-year").all()) {
+    await expect(group.locator(".home-year-heading")).not.toBeEmpty();
+    expect(await group.locator(".home-story").count()).toBeGreaterThan(0);
+  }
+  // Eyebrow (date · reading time) precedes the title, then the description.
+  const order = await page
+    .locator(".home-story-copy")
+    .first()
+    .evaluate((copy) => {
+      const eyebrow = copy.querySelector(".home-story-eyebrow");
+      const title = copy.querySelector(".home-story-title");
+      const description = copy.querySelector(".home-story-description");
+      const tags = copy.querySelector(".tag-collection");
+      const follows = (a: Element | null, b: Element | null) =>
+        Boolean(
+          a &&
+          b &&
+          a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING
+        );
+      return {
+        eyebrowHasTime: Boolean(eyebrow?.querySelector("time")),
+        eyebrowHasReading: /\d+\s*min read/.test(eyebrow?.textContent ?? ""),
+        eyebrowBeforeTitle: follows(eyebrow, title),
+        titleBeforeDescription: follows(title, description),
+        descriptionBeforeTags: follows(description, tags),
+      };
+    });
+  expect(order).toEqual({
+    eyebrowHasTime: true,
+    eyebrowHasReading: true,
+    eyebrowBeforeTitle: true,
+    titleBeforeDescription: true,
+    descriptionBeforeTags: true,
+  });
+  // Each card shows one category chip and at most three tags.
+  for (const tags of await page
+    .locator(".home-story-copy .tag-collection")
+    .all()) {
+    await expect(tags.locator(".tag-category")).toHaveCount(1);
+    expect(await tags.locator('a[href*="?tag="]').count()).toBeLessThanOrEqual(
+      3
+    );
+    expect(await tags.locator(".tag-overflow, .tag-more").count()).toBe(0);
+  }
+  // The tag picker is consolidated and no longer lists one-off tags.
+  const tagButtons = page.locator(".home-tag-pane button").filter({
+    hasText: /^#/,
+  });
+  const tagCount = await tagButtons.count();
+  expect(tagCount).toBeGreaterThanOrEqual(8);
+  expect(tagCount).toBeLessThanOrEqual(14);
+  await expect(
+    page.locator(".home-tag-pane button", { hasText: "#UTIL" })
+  ).toHaveCount(0);
+  await expect(
+    page.locator(".home-tag-pane button", { hasText: "#MAP" })
+  ).toHaveCount(0);
+});
+
+test("category, tag and year filters stay in the URL with an empty reset", async ({
+  page,
+}) => {
+  await mockGravatar(page);
+  await page.goto(`${base}/`);
+  const tabs = page.getByRole("group", { name: "카테고리", exact: true });
+  const java = tabs.getByRole("button", { name: /^Java · 테스트/ });
+  await java.click();
+  await expect
+    .poll(() => new URL(page.url()).searchParams.get("category"))
+    .toBe("java");
+  await expect(
+    page.getByRole("heading", { name: "Java · 테스트", level: 2 })
+  ).toBeVisible();
+  await expect(page.locator(".home-featured")).toHaveCount(0);
+  const count = await page
+    .locator(articlesSelector)
+    .getByRole("heading", { level: 3 })
+    .count();
+  expect(count).toBeGreaterThan(0);
+  // Every visible year group has at least one Article (empty years never render).
+  for (const group of await page.locator(".home-year").all())
+    expect(await group.locator(".home-story").count()).toBeGreaterThan(0);
+  // A tag that never co-occurs with the category yields the empty state.
+  await page.locator(".home-tag-picker summary").press("Enter");
+  await page
+    .locator(".home-tag-pane button")
+    .filter({ hasText: /^#NETWORK\s*\(/ })
+    .click();
+  await expect
+    .poll(() => new URL(page.url()).searchParams.get("tag"))
+    .toBe("NETWORK");
+  await expect(page.locator(".home-empty")).toBeVisible();
+  await expect(page.locator(".home-empty")).toContainText(
+    "선택한 조건에 맞는 글이 없습니다"
+  );
+  await expect(page.locator(".home-year")).toHaveCount(0);
+  await page.getByRole("button", { name: "필터 초기화" }).click();
+  await expect
+    .poll(() => new URL(page.url()).searchParams.get("category"))
+    .toBeNull();
+  await expect
+    .poll(() => new URL(page.url()).searchParams.get("tag"))
+    .toBeNull();
+  await expect(page.locator(".home-featured")).toBeVisible();
+  // Category filter survives reload; authored aliases resolve to canonical tags.
+  await java.click();
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Java · 테스트", level: 2 })
+  ).toBeVisible();
+  await page.goto(`${base}/?tag=util#recent-articles`);
+  await expect(
+    page.getByRole("heading", { name: "#JAVA", exact: true })
+  ).toBeVisible();
+  await noOverflow(page);
+});
+
+test("Gravatar official card keeps its lazy iframe contract and reserved geometry", async ({
+  page,
+}) => {
+  await mockGravatar(page);
+  // Native lazy loading is browser-owned: Chromium's lazy-frame margin reaches
+  // 4000px on fast connections, so the frame may already be loading before the
+  // reader scrolls on a shorter homepage. The durable contract is the lazy
+  // attribute, a reserved box, and the official document loading on demand.
   await page.setViewportSize({ width: 320, height: 844 });
   const requests: string[] = [];
   page.on("request", (request) => {
@@ -130,8 +256,6 @@ test("Gravatar official card defers its document and images until nearby", async
   await expect(frame).not.toHaveAttribute("srcdoc");
   const reserved = await frame.locator("..").boundingBox();
   expect(reserved!.height).toBeGreaterThan(0);
-  expect(reserved!.y).toBeGreaterThan(844 + 3000);
-  expect(requests).toEqual([]);
 
   await frame.scrollIntoViewIfNeeded();
   const profile = page
@@ -145,7 +269,8 @@ test("Gravatar official card defers its document and images until nearby", async
   await noOverflow(page);
 
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await expect.poll(async () => (await frame.boundingBox())!.width).toBe(351);
+  // The card uses the deliberate 336×402 viewport (not oEmbed's 351×436).
+  await expect.poll(async () => (await frame.boundingBox())!.width).toBe(336);
   await page.setViewportSize({ width: 320, height: 844 });
   await frame.scrollIntoViewIfNeeded();
   await expect
@@ -180,11 +305,11 @@ test("Gravatar profile remains reachable without site JavaScript", async ({
   });
   try {
     const page = await context.newPage();
-    await mockProviders(page);
+    await mockGravatar(page);
     await page.goto(`${base}/`);
     const profile = page
       .locator(activitySelector)
-      .getByRole("link", { name: "Gravatar profile", exact: true });
+      .getByRole("link", { name: "Gravatar 프로필", exact: true });
     await expect(profile).toHaveAttribute(
       "href",
       "https://gravatar.com/oomia6"
@@ -202,7 +327,7 @@ test("Gravatar profile remains reachable without site JavaScript", async ({
 });
 
 test("email keyboard activation", async ({ page }) => {
-  await mockProviders(page);
+  await mockGravatar(page);
   await page.goto(`${base}/`);
   const contacts = page.getByRole("navigation", { name: "연락처" });
   // Verify activation without leaving the test or opening the OS mail client.
@@ -226,7 +351,7 @@ test("email keyboard activation", async ({ page }) => {
 test("discovery metadata agrees with canonical article pages and ordering", async ({
   page,
 }) => {
-  await mockProviders(page);
+  await mockGravatar(page);
   await page.goto(`${base}/`);
   const entries = await page
     .locator(".home-featured-copy, .home-story-copy")
@@ -241,6 +366,10 @@ test("discovery metadata agrees with canonical article pages and ordering", asyn
         reading: Number(
           node.textContent!.match(/(\d+)\s*(?:min read|분 읽기)/)![1]
         ),
+        category: new URL(
+          node.querySelector(".tag-category a")!.getAttribute("href")!,
+          location.href
+        ).searchParams.get("category"),
         tags: [
           ...new Set(
             Array.from(
@@ -295,6 +424,11 @@ test("discovery metadata agrees with canonical article pages and ordering", asyn
         ),
       ]);
     expect(tags).toEqual(entry.tags);
+    const category = new URL(
+      (await header.locator(".tag-category a").getAttribute("href"))!,
+      page.url()
+    ).searchParams.get("category");
+    expect(category).toBe(entry.category);
   }
 });
 
@@ -302,7 +436,7 @@ test(
   "shared tag URLs survive reload and image links open the article",
   { tag: "@compat" },
   async ({ page }) => {
-    await mockProviders(page);
+    await mockGravatar(page);
     await page.goto(`${base}/?tag=%20java%20#recent-articles`);
     await expect(
       page.getByRole("heading", { name: "#JAVA", exact: true })
@@ -354,7 +488,7 @@ test(
   "locale navigation opens the same article and returns to its original",
   { tag: "@compat" },
   async ({ page }) => {
-    await mockProviders(page);
+    await mockGravatar(page);
     await page.goto(`${base}/`);
     const originalTitle = await page.locator(".home-featured h2").textContent();
     const originalUrl = await page
@@ -395,93 +529,3 @@ test(
     await expect(page.locator("article header h1")).toHaveText(originalTitle!);
   }
 );
-
-for (const host of providers) {
-  test(
-    `activity remains isolated when ${host} fails`,
-    { tag: host === providers[0] ? "@compat" : [] },
-    async ({ page }) => {
-      await mockProviders(page, host);
-      await page.goto(`${base}/`);
-      const titles = await page
-        .locator(`${articlesSelector} h3`)
-        .allTextContents();
-      for (const img of await page.locator(`${activitySelector} img`).all()) {
-        await img.locator("..").scrollIntoViewIfNeeded();
-        await expect
-          .poll(() => img.evaluate((el) => (el as HTMLImageElement).complete))
-          .toBe(true);
-        const failed = (await img.getAttribute("src"))!.includes(host);
-        expect(
-          await img.evaluate((el) => (el as HTMLImageElement).naturalWidth)
-        ).toBe(failed ? 0 : 1400);
-        const fallback = img.locator("..");
-        if (failed) {
-          await expect(img).toBeHidden();
-          await expect(fallback.locator("p")).toBeVisible();
-          await expect(fallback).toContainText(
-            "활동 이미지를 불러올 수 없습니다"
-          );
-        } else {
-          await expect(img).toBeVisible();
-          await expect(fallback.locator("p")).toBeHidden();
-        }
-      }
-      await expect(
-        page.locator(`${activitySelector} figcaption a`)
-      ).toHaveCount(4);
-      expect(
-        await page.locator(`${articlesSelector} h3`).allTextContents()
-      ).toEqual(titles);
-      await noOverflow(page);
-      await page.locator(`${articlesSelector} h3 a`).first().click();
-      await expect(page.locator("article header h1")).toHaveText(titles[0]!);
-    }
-  );
-}
-
-test("activity reserves geometry before provider load and failure", async ({
-  page,
-}) => {
-  let release!: () => void;
-  const pending = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  for (const host of providers) {
-    await page.route(`https://${host}/**`, async (route) => {
-      await pending;
-      if (host === providers[0]) await route.abort();
-      else
-        await route.fulfill({
-          contentType: "image/svg+xml",
-          body: '<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="300"/>',
-        });
-    });
-  }
-  await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
-  const images = page.locator(`${activitySelector} img`);
-  const geometry = () =>
-    images.evaluateAll((nodes) =>
-      nodes.map((img) => {
-        const box = img.parentElement!.getBoundingClientRect();
-        return { width: box.width, height: box.height };
-      })
-    );
-  try {
-    for (const img of await images.all())
-      await img.locator("..").scrollIntoViewIfNeeded();
-    const before = await geometry();
-    expect(before.every((box) => box.width > 0 && box.height > 0)).toBe(true);
-    release();
-    await expect(images.first()).toBeHidden();
-    for (const img of (await images.all()).slice(1)) {
-      await expect
-        .poll(() => img.evaluate((el) => (el as HTMLImageElement).naturalWidth))
-        .toBe(1400);
-    }
-    expect(await geometry()).toEqual(before);
-    await noOverflow(page);
-  } finally {
-    release();
-  }
-});

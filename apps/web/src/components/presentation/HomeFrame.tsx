@@ -1,10 +1,14 @@
 import type { KeyboardEvent, ReactNode } from "react";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+
+import type { CategoryId } from "@/lib/presentation/articles";
 
 import {
+  canonicalTag,
+  CATEGORIES,
+  categoryLabel,
   type HomeStory,
-  normalizeTag,
   type TagIndex,
 } from "@/lib/presentation/articles";
 import { localeDate, type SiteLocale } from "@/lib/presentation/locale";
@@ -38,23 +42,47 @@ function metadataText(text: string) {
     );
 }
 
-function StoryMetadata({
+function storyYear(
+  publishedAt: string | undefined,
+  locale: SiteLocale
+): string {
+  if (!publishedAt) return locale === "en" ? "Undated" : "연도 미상";
+  return new Intl.DateTimeFormat("en", {
+    year: "numeric",
+    timeZone: "Asia/Seoul",
+  }).format(new Date(publishedAt));
+}
+
+function StoryEyebrow({
   story,
   locale,
+  prefix,
 }: {
   story: HomeStory;
   locale: SiteLocale;
+  prefix?: string;
 }) {
   return (
-    <div className="home-story-meta">
+    <p className="home-story-meta home-story-eyebrow">
+      {prefix && (
+        <>
+          <span className="home-featured-label">{prefix}</span>
+          <span aria-hidden="true">·</span>
+        </>
+      )}
       {story.publishedAt && (
         <time dateTime={story.publishedAt}>
           {localeDate(story.publishedAt, locale)}
         </time>
       )}
+      {story.publishedAt && <span aria-hidden="true">·</span>}
       <span>{story.readingMinutes} min read</span>
-    </div>
+    </p>
   );
+}
+
+function isCategoryId(value: string): value is CategoryId {
+  return CATEGORIES.some((category) => category.id === value);
 }
 
 export function HomeFrame({
@@ -67,17 +95,20 @@ export function HomeFrame({
   children,
 }: HomeFrameProps) {
   const [selectedTag, setSelectedTag] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<CategoryId | "">("");
   const picker = useRef<HTMLDetailsElement>(null);
   const recent = useRef<HTMLHeadingElement>(null);
+  const yearId = useId();
   const text = (ko: string, en: string) => (locale === "en" ? en : ko);
 
   useEffect(() => {
     // Static SSR and the first client render match; the URL is applied after hydration.
     const restoreFilter = () => {
-      const tag = normalizeTag(
-        new URLSearchParams(window.location.search).get("tag") ?? ""
-      );
-      setSelectedTag(Object.hasOwn(tagIndex.counts, tag) ? tag : "");
+      const params = new URLSearchParams(window.location.search);
+      const tag = canonicalTag(params.get("tag") ?? "") ?? "";
+      const category = params.get("category") ?? "";
+      setSelectedTag(tag && Object.hasOwn(tagIndex.counts, tag) ? tag : "");
+      setSelectedCategory(isCategoryId(category) ? category : "");
     };
     const closeOutside = (event: MouseEvent) => {
       if (
@@ -96,15 +127,16 @@ export function HomeFrame({
     };
   }, [tagIndex]);
 
-  function selectTag(tag: string) {
-    const next = normalizeTag(tag);
-    setSelectedTag(next);
+  function syncUrl(tag: string, category: CategoryId | "") {
     const url = new URL(window.location.href);
-    if (next) url.searchParams.set("tag", next);
+    if (tag) url.searchParams.set("tag", tag);
     else url.searchParams.delete("tag");
+    if (category) url.searchParams.set("category", category);
+    else url.searchParams.delete("category");
     window.history.replaceState(null, "", url);
-    if (picker.current) picker.current.open = false;
-    picker.current?.querySelector("summary")?.focus({ preventScroll: true });
+  }
+
+  function scrollToRecent() {
     // Filtering adds/removes the featured section; measure after React commits it.
     window.requestAnimationFrame(() =>
       recent.current?.scrollIntoView({
@@ -114,6 +146,30 @@ export function HomeFrame({
         block: "start",
       })
     );
+  }
+
+  function selectTag(tag: string) {
+    const next = canonicalTag(tag) ?? "";
+    const value = next && Object.hasOwn(tagIndex.counts, next) ? next : "";
+    setSelectedTag(value);
+    syncUrl(value, selectedCategory);
+    if (picker.current) picker.current.open = false;
+    picker.current?.querySelector("summary")?.focus({ preventScroll: true });
+    scrollToRecent();
+  }
+
+  function selectCategory(category: CategoryId | "") {
+    setSelectedCategory(category);
+    syncUrl(selectedTag, category);
+    scrollToRecent();
+  }
+
+  function clearFilters() {
+    setSelectedTag("");
+    setSelectedCategory("");
+    syncUrl("", "");
+    if (picker.current) picker.current.open = false;
+    scrollToRecent();
   }
 
   function pickerKeys(event: KeyboardEvent<HTMLDetailsElement>) {
@@ -151,14 +207,37 @@ export function HomeFrame({
     }
   }
 
-  const featured = stories[0];
+  const hasFilter = Boolean(selectedCategory || selectedTag);
+  const featured = hasFilter ? undefined : stories[0];
   const originalCount = stories.filter(
     (story) => (story.language ?? "ko") === "ko"
   ).length;
   const translatedCount = stories.length - originalCount;
-  const listed = selectedTag
-    ? stories.filter((story) => story.tags.includes(selectedTag))
+  const listed = hasFilter
+    ? stories.filter(
+        (story) =>
+          (!selectedCategory || story.category === selectedCategory) &&
+          (!selectedTag || story.tags.includes(selectedTag))
+      )
     : stories.slice(1);
+  const categoryCounts = new Map<CategoryId, number>();
+  for (const story of stories)
+    categoryCounts.set(
+      story.category,
+      (categoryCounts.get(story.category) ?? 0) + 1
+    );
+  const yearGroups: { year: string; stories: HomeStory[] }[] = [];
+  for (const story of listed) {
+    const year = storyYear(story.publishedAt, locale);
+    const group = yearGroups[yearGroups.length - 1];
+    if (group?.year === year) group.stories.push(story);
+    else yearGroups.push({ year, stories: [story] });
+  }
+  const headingLabel = selectedTag
+    ? `#${selectedTag}`
+    : selectedCategory
+      ? categoryLabel(selectedCategory, locale)
+      : text("최근 글", "Recent notes");
 
   return (
     <SiteFrame
@@ -200,15 +279,17 @@ export function HomeFrame({
           </p>
         )}
 
-        {featured && !selectedTag && (
+        {featured && (
           <section
             className="home-featured"
             aria-label={text("최근 Article", "Latest article")}
           >
             <div className="home-featured-copy">
-              <p className="home-featured-label">
-                {text("최근 Article", "Latest article")}
-              </p>
+              <StoryEyebrow
+                story={featured}
+                locale={locale}
+                prefix={text("최근 Article", "Latest article")}
+              />
               <h2 className="home-story-title" lang={featured.language ?? "ko"}>
                 <a href={featured.url}>{metadataText(featured.title)}</a>
               </h2>
@@ -218,15 +299,15 @@ export function HomeFrame({
               >
                 {metadataText(featured.description)}
               </p>
-              <StoryMetadata story={featured} locale={locale} />
               <ArticleTags
                 tags={featured.tags}
+                category={featured.category}
                 homeUrl={homeUrl}
                 locale={locale}
               />
             </div>
             <a
-              className="home-cover"
+              className="home-cover home-featured-cover"
               lang={featured.language ?? "ko"}
               href={featured.url}
               aria-label={featured.title}
@@ -240,125 +321,179 @@ export function HomeFrame({
           <section className="home-latest" aria-labelledby="recent-articles">
             <div className="home-section-heading">
               <h2 id="recent-articles" ref={recent} tabIndex={-1}>
-                {selectedTag
-                  ? `#${selectedTag}`
-                  : text("최근 글", "Recent notes")}
+                {headingLabel}
               </h2>
               <span aria-live="polite">
                 {listed.length} {text("개의 글", "articles")}
               </span>
             </div>
             <div className="home-filter-bar">
-              <details
-                ref={picker}
-                className="home-tag-picker"
-                onKeyDown={pickerKeys}
-                onBlur={(event) => {
-                  if (!event.currentTarget.contains(event.relatedTarget))
-                    event.currentTarget.open = false;
-                }}
+              <div
+                className="home-category-tabs"
+                role="group"
+                aria-label={text("카테고리", "Categories")}
               >
-                <summary>
-                  <span>
-                    {selectedTag
-                      ? `#${selectedTag}`
-                      : text("모든 태그", "All tags")}
-                  </span>
-                  <Icon name="chevron-down" />
-                </summary>
-                <div
-                  className="home-tag-pane"
-                  role="group"
-                  aria-label={text(
-                    "태그별 글 모아보기",
-                    "Browse articles by tag"
-                  )}
-                  data-scroll-surface
+                <button
+                  type="button"
+                  aria-pressed={!selectedCategory}
+                  onClick={() => selectCategory("")}
                 >
+                  {text("전체", "All")}
+                </button>
+                {CATEGORIES.map((category) => (
                   <button
                     type="button"
-                    onClick={() => selectTag("")}
-                    aria-pressed={!selectedTag}
+                    key={category.id}
+                    aria-pressed={selectedCategory === category.id}
+                    onClick={() => selectCategory(category.id)}
                   >
-                    <span>{text("전체 글", "All articles")}</span>
-                    <span>({stories.length})</span>
+                    <span>{categoryLabel(category.id, locale)}</span>
+                    <span className="home-category-count">
+                      {categoryCounts.get(category.id) ?? 0}
+                    </span>
                   </button>
-                  {tagIndex.order.map((tag) => (
+                ))}
+              </div>
+              <div className="home-tag-filter">
+                <details
+                  ref={picker}
+                  className="home-tag-picker"
+                  onKeyDown={pickerKeys}
+                  onBlur={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget))
+                      event.currentTarget.open = false;
+                  }}
+                >
+                  <summary>
+                    <span>
+                      {selectedTag
+                        ? `#${selectedTag}`
+                        : text("모든 태그", "All tags")}
+                    </span>
+                    <Icon name="chevron-down" />
+                  </summary>
+                  <div
+                    className="home-tag-pane"
+                    role="group"
+                    aria-label={text(
+                      "태그별 글 모아보기",
+                      "Browse articles by tag"
+                    )}
+                    data-scroll-surface
+                  >
                     <button
                       type="button"
-                      key={tag}
-                      onClick={() => selectTag(tag)}
-                      aria-pressed={selectedTag === tag}
+                      onClick={() => selectTag("")}
+                      aria-pressed={!selectedTag}
                     >
-                      <span>#{tag}</span>
-                      <span>({tagIndex.counts[tag]})</span>
+                      <span>{text("전체 글", "All articles")}</span>
+                      <span>({stories.length})</span>
                     </button>
-                  ))}
-                </div>
-              </details>
-              {selectedTag ? (
-                <button
-                  className="home-filter-clear"
-                  type="button"
-                  onClick={() => selectTag("")}
-                >
-                  {text("전체 글 보기", "All articles")}
-                  <Icon name="arrow-right" />
-                </button>
-              ) : (
-                <p className="home-filter-hint">
-                  {text("주제별로 읽어보세요.", "Find a thread to follow.")}
-                </p>
-              )}
-            </div>
-            <ul className="home-stories">
-              {listed.map((story) => (
-                <li
-                  className="home-story"
-                  key={story.id}
-                  data-article-id={story.id}
-                >
-                  <span className="home-story-number" aria-hidden="true">
-                    {String(stories.indexOf(story) + 1).padStart(2, "0")}
-                  </span>
-                  <div className="home-story-copy">
-                    <h3
-                      className="home-story-title"
-                      lang={story.language ?? "ko"}
-                    >
-                      <a href={story.url}>{metadataText(story.title)}</a>
-                    </h3>
-                    <p
-                      className="home-story-description"
-                      lang={story.language ?? "ko"}
-                    >
-                      {metadataText(story.description)}
-                    </p>
-                    <StoryMetadata story={story} locale={locale} />
-                    <ArticleTags
-                      tags={story.tags}
-                      homeUrl={homeUrl}
-                      locale={locale}
-                    />
+                    {tagIndex.order.map((tag) => (
+                      <button
+                        type="button"
+                        key={tag}
+                        onClick={() => selectTag(tag)}
+                        aria-pressed={selectedTag === tag}
+                      >
+                        <span>#{tag}</span>
+                        <span>({tagIndex.counts[tag]})</span>
+                      </button>
+                    ))}
                   </div>
-                  <a
-                    className="home-cover"
-                    lang={story.language ?? "ko"}
-                    href={story.url}
-                    aria-label={story.title}
+                </details>
+                {hasFilter ? (
+                  <button
+                    className="home-filter-clear"
+                    type="button"
+                    onClick={clearFilters}
                   >
-                    <ArticleVisual visual={story.visual} />
-                  </a>
-                </li>
-              ))}
-            </ul>
-            {!stories.length && (
-              <p className="home-empty">
-                {text(
-                  "아직 공개된 글이 없습니다.",
-                  "No articles are available yet."
+                    {text("전체 글 보기", "All articles")}
+                    <Icon name="arrow-right" />
+                  </button>
+                ) : (
+                  <p className="home-filter-hint">
+                    {text("주제별로 읽어보세요.", "Find a thread to follow.")}
+                  </p>
                 )}
-              </p>
+              </div>
+            </div>
+            {yearGroups.map((group, groupIndex) => {
+              const headingId = `${yearId}-year-${groupIndex}`;
+              return (
+                <section
+                  className="home-year"
+                  key={group.year}
+                  aria-labelledby={headingId}
+                >
+                  <p className="home-year-heading" id={headingId}>
+                    {group.year}
+                  </p>
+                  <ul className="home-stories">
+                    {group.stories.map((story) => (
+                      <li
+                        className="home-story"
+                        key={story.id}
+                        data-article-id={story.id}
+                      >
+                        <div className="home-story-copy">
+                          <StoryEyebrow story={story} locale={locale} />
+                          <h3
+                            className="home-story-title"
+                            lang={story.language ?? "ko"}
+                          >
+                            <a href={story.url}>{metadataText(story.title)}</a>
+                          </h3>
+                          <p
+                            className="home-story-description"
+                            lang={story.language ?? "ko"}
+                          >
+                            {metadataText(story.description)}
+                          </p>
+                          <ArticleTags
+                            tags={story.tags}
+                            category={story.category}
+                            homeUrl={homeUrl}
+                            locale={locale}
+                          />
+                        </div>
+                        <a
+                          className="home-cover home-cover-mini"
+                          lang={story.language ?? "ko"}
+                          href={story.url}
+                          aria-label={story.title}
+                        >
+                          <ArticleVisual visual={story.visual} />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              );
+            })}
+            {!listed.length && (
+              <div className="home-empty" role="status">
+                <p>
+                  {!stories.length
+                    ? text(
+                        "아직 공개된 글이 없습니다.",
+                        "No articles are available yet."
+                      )
+                    : text(
+                        "선택한 조건에 맞는 글이 없습니다.",
+                        "No articles match the selected filters."
+                      )}
+                </p>
+                {stories.length > 0 && (
+                  <button
+                    type="button"
+                    className="home-empty-reset"
+                    onClick={clearFilters}
+                  >
+                    {text("필터 초기화", "Reset filters")}
+                  </button>
+                )}
+              </div>
             )}
           </section>
 
@@ -423,7 +558,7 @@ export function HomeFrame({
           </aside>
         </div>
         {children && (
-          <div className="home-activity" lang="ko">
+          <div className="home-activity" lang={locale === "en" ? "en" : "ko"}>
             {children}
           </div>
         )}

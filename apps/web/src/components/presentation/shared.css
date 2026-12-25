@@ -150,26 +150,20 @@
 .tag-collection .tags {
   display: flex;
   align-items: center;
-  flex-wrap: nowrap;
-  gap: 6px;
-  height: 28px;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-height: 28px;
   margin: 0;
   padding: 0;
-  overflow: hidden;
   list-style: none;
 }
 .tag-collection .tag {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-width: 0;
   font-size: 10px;
   white-space: nowrap;
 }
-/* Preserve intrinsic widths for read-only fitting, without exposing folded links. */
-.tag-collection [data-folded="true"] {
-  position: absolute;
-  visibility: hidden;
-}
-.tag-collection .tag a,
-.tag-collection .tag button {
+.tag-collection .tag a {
   display: inline-flex;
   align-items: center;
   min-height: 28px;
@@ -181,43 +175,20 @@
 .tag-collection .tag a:hover {
   color: var(--focus);
 }
-.tag-more {
-  min-width: 28px;
-  color: var(--focus) !important;
-  cursor: pointer;
+.tag-collection .tag-category {
+  flex: 0 0 auto;
 }
-.tag-overflow {
-  --component-bg: var(--surface);
-  position: absolute;
-  left: 0;
-  top: calc(100% + 7px);
-  z-index: 35;
-  width: min(280px, 100%);
-  max-height: min(240px, 45vh);
-  overflow: auto;
+.tag-collection .tag-category a {
+  min-height: 24px;
+  padding: 2px 9px;
   border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface);
-  box-shadow: 0 10px 25px #101c1018;
-  padding: 7px;
-  display: grid;
-  gap: 2px;
+  border-radius: 999px;
+  color: var(--ink);
+  letter-spacing: 0.01em;
 }
-.tag-overflow a {
-  display: block;
-  text-align: left;
-  min-height: 36px;
-  width: 100%;
-  font-size: 11px;
-  border: 0;
-  border-radius: 5px;
-  padding: 7px 10px;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-.tag-overflow a:hover,
-.tag-overflow a:focus-visible {
-  background: var(--paper);
+.tag-collection .tag-category a:hover {
+  border-color: var(--focus);
+  color: var(--focus);
 }
 [data-scroll-surface] {
   --sb-track: var(--component-bg, var(--paper));

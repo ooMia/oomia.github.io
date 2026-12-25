@@ -5,7 +5,10 @@ import { DocsBody } from "fumadocs-ui/layouts/docs/page";
 import { useRef } from "react";
 
 import type { ArticleAuthor } from "@/lib/content/article-metadata";
-import type { ArticleVisualModel } from "@/lib/presentation/articles";
+import type {
+  ArticleVisualModel,
+  CategoryId,
+} from "@/lib/presentation/articles";
 
 import type { SiteFrameProps } from "./SiteFrame";
 
@@ -27,6 +30,7 @@ interface ArticleFrameProps extends SiteFrameProps {
   publishedAt?: string | undefined;
   updatedAt?: string | undefined;
   tags: string[];
+  category?: CategoryId;
   readingMinutes: number;
   toc: TOCItemType[];
   originalUrl?: string;
@@ -63,6 +67,7 @@ export function ArticleFrame({
   publishedAt,
   updatedAt,
   tags,
+  category,
   readingMinutes,
   toc,
   originalUrl,
@@ -122,7 +127,12 @@ export function ArticleFrame({
                 {locale === "en" ? " min read" : "분 읽기"}
               </span>
             </div>
-            <ArticleTags tags={tags} homeUrl={site.homeUrl} locale={locale} />
+            <ArticleTags
+              tags={tags}
+              category={category}
+              homeUrl={site.homeUrl}
+              locale={locale}
+            />
           </div>
         </header>
         {fallback || translated ? (

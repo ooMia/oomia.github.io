@@ -12,7 +12,8 @@ import { getArticleRecords } from "@/lib/content/articles";
 import {
   articleVisual,
   buildTagIndex,
-  sortedTags,
+  articleCategory,
+  presentationTags,
 } from "@/lib/presentation/articles";
 import { localizedArticleUrl } from "@/lib/presentation/locale";
 import render from "@/lib/content/render";
@@ -93,7 +94,8 @@ const toc = article.headings.map((heading) => ({
     articleId={post.id}
     visual={articleVisual(metadata)}
     localeUrl={localizedArticleUrl(post.id, "en", import.meta.env.BASE_URL)}
-    tags={sortedTags(metadata.tags, tagIndex)}
+    tags={presentationTags(metadata.tags, tagIndex)}
+    category={articleCategory({ id: post.id, tags: metadata.tags })}
     readingMinutes={Math.ceil(
       article.remarkPluginFrontmatter.readingTime.minutes,
     )}

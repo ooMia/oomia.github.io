@@ -9,20 +9,20 @@ for (const locale of ["ko", "en"] as const) {
     await page.goto(`${base}/${locale === "en" ? "en/" : ""}`);
     await page.evaluate(() => document.fonts.ready);
     const families = await page.evaluate(() =>
-      [...document.fonts].map((font) => font.family.replaceAll(/["']/g, "")),
+      [...document.fonts].map((font) => font.family.replaceAll(/["']/g, ""))
     );
     expect(families.some((name) => name.startsWith("Workshop Display"))).toBe(
-      true,
+      true
     );
     expect(families.some((name) => /Gowun|Literata|Geist/.test(name))).toBe(
-      false,
+      false
     );
     const preloads = page.locator('link[rel="preload"][as="font"]');
     expect(await preloads.count()).toBeGreaterThan(0);
     for (const preload of await preloads.all()) {
       const href = await preload.getAttribute("href");
       expect(new URL(href!, page.url()).origin).toBe(
-        new URL(page.url()).origin,
+        new URL(page.url()).origin
       );
       await expect(preload).toHaveAttribute("crossorigin");
     }
@@ -45,16 +45,16 @@ for (const locale of ["ko", "en"] as const) {
     await page.goto(articleUrl!);
     await page.evaluate(() => document.fonts.ready);
     const articleFamilies = await page.evaluate(() =>
-      [...document.fonts].map((font) => font.family.replaceAll(/["']/g, "")),
+      [...document.fonts].map((font) => font.family.replaceAll(/["']/g, ""))
     );
     expect(
-      articleFamilies.some((name) => name.startsWith("Gowun Batang")),
+      articleFamilies.some((name) => name.startsWith("Gowun Batang"))
     ).toBe(true);
     expect(
-      articleFamilies.some((name) => name.startsWith("Literata Variable")),
+      articleFamilies.some((name) => name.startsWith("Literata Variable"))
     ).toBe(true);
     expect(
-      articleFamilies.some((name) => name.startsWith("Workshop Display")),
+      articleFamilies.some((name) => name.startsWith("Workshop Display"))
     ).toBe(false);
     const decoration = page.locator(".article-hero-art img");
     await expect(decoration).toHaveAttribute("loading", "lazy");
@@ -64,14 +64,28 @@ for (const locale of ["ko", "en"] as const) {
     page,
   }) => {
     await page.goto(`${base}/${locale === "en" ? "en/" : ""}`);
-    const tagLinks = page.locator(".tag-collection a:visible");
+    const categoryLinks = page.locator(
+      ".tag-collection .tag-category a:visible"
+    );
+    expect(await categoryLinks.count()).toBeGreaterThan(0);
+    for (const link of await categoryLinks.all()) {
+      const label = (await link.textContent())!.trim();
+      await expect(link).toHaveAccessibleName(
+        locale === "en"
+          ? `Browse the ${label} category`
+          : `${label} 카테고리 글 모아보기`
+      );
+    }
+    const tagLinks = page.locator(
+      ".tag-collection .tag:not(.tag-category) a:visible"
+    );
     expect(await tagLinks.count()).toBeGreaterThan(0);
     for (const link of await tagLinks.all()) {
       const tag = (await link.textContent())!.replace(/^#/, "").trim();
       await expect(link).toHaveAccessibleName(
         locale === "en"
           ? `Browse articles tagged ${tag}`
-          : `${tag} 태그 글 모아보기`,
+          : `${tag} 태그 글 모아보기`
       );
     }
     for (const [name, href] of [
@@ -85,33 +99,35 @@ for (const locale of ["ko", "en"] as const) {
               ? `${name} official website`
               : `${name} 공식 사이트`,
           exact: true,
-        }),
+        })
       ).toHaveAttribute("href", href);
     }
   });
 }
 
-test("tag fitting remeasures folded tags on resize and retains overflow keyboard access", async ({
+test("tag rows stay compact without folding or an overflow menu", async ({
   page,
 }) => {
   await page.goto(`${base}/`);
   await page.evaluate(() => document.fonts.ready);
-  const collection = page.locator(".tag-collection").first();
-  const railLinks = collection.locator(".tags a:visible");
-  const allTags = await collection.locator(".tag-overflow a").count();
-  expect(allTags).toBeGreaterThan(1);
-  await collection.evaluate((el) => (el.style.width = "60px"));
-  await expect.poll(() => railLinks.count()).toBeLessThan(allTags);
-  const foldedCount = await railLinks.count();
-  const more = collection.getByRole("button", { name: /태그 .*개 모두 보기/ });
-  await expect(more).toBeVisible();
-  await more.press("Enter");
-  const overflow = collection.getByRole("group", { name: "모든 태그" });
-  await expect(overflow.getByRole("link")).toHaveCount(allTags);
-  await expect(overflow.getByRole("link").first()).toBeFocused();
-  await page.keyboard.press("Escape");
-  await expect(more).toBeFocused();
-  await expect(overflow).toBeHidden();
-  await collection.evaluate((el) => (el.style.width = "100%"));
-  await expect.poll(() => railLinks.count()).toBeGreaterThan(foldedCount);
+  const collections = page.locator(".tag-collection");
+  expect(await collections.count()).toBeGreaterThan(0);
+  for (const collection of await collections.all()) {
+    await expect(collection.locator(".tag-overflow")).toHaveCount(0);
+    await expect(collection.locator(".tag-more")).toHaveCount(0);
+    await expect(collection.locator(".tag-category")).toHaveCount(1);
+    const tagCount = await collection
+      .locator(".tag:not(.tag-category)")
+      .count();
+    expect(tagCount).toBeLessThanOrEqual(3);
+    expect(await collection.locator(".tags a:visible").count()).toBe(
+      tagCount + 1
+    );
+  }
+  const picker = page.locator(".home-tag-pane button").filter({
+    hasText: /^#/,
+  });
+  const optionCount = await picker.count();
+  expect(optionCount).toBeGreaterThanOrEqual(8);
+  expect(optionCount).toBeLessThanOrEqual(14);
 });
