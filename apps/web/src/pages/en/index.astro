@@ -8,10 +8,11 @@ import { articleSourcePath } from "@/lib/content/article-source";
 import { getCollection } from "astro:content";
 import render from "@/lib/content/render";
 import {
+  articleCategory,
   articleVisual,
   buildTagIndex,
-  sortedTags,
   type HomeStory,
+  presentationTags,
 } from "@/lib/presentation/articles";
 import {
   localizedArticleUrl,
@@ -37,7 +38,8 @@ const stories: HomeStory[] = await Promise.all(
       readingMinutes: Math.ceil(
         rendered.remarkPluginFrontmatter.readingTime.minutes,
       ),
-      tags: sortedTags(metadata.tags, tagIndex),
+      tags: presentationTags(metadata.tags, tagIndex),
+      category: articleCategory({ id: entry.id, tags: metadata.tags }),
       visual: articleVisual(metadata),
       language: translated ? "en" : "ko",
     };
@@ -58,6 +60,6 @@ const stories: HomeStory[] = await Promise.all(
     localeUrl={localizedHomeUrl("ko", import.meta.env.BASE_URL)}
     {stories}
     {tagIndex}
-    client:load><ProfileActivity /></HomeFrame
+    client:load><ProfileActivity locale="en" /></HomeFrame
   >
 </RootLayout>

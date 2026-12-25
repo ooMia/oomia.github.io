@@ -1,100 +1,82 @@
 ---
 import GravatarCard from "@/components/GravatarCard.astro";
 
-// Browser-loaded visual supplements; captions own semantics and provider colors
-// remain theme-independent. Dimensions come from the recorded provider render.
+interface Props {
+  locale?: "ko" | "en";
+}
+
+// Static profile link cards replace third-party badge images that broke or
+// themed themselves independently. Build and render contact no provider; the
+// Gravatar card remains the one official, lazy iframe that already degrades
+// without site JavaScript.
+const locale = Astro.props.locale === "en" ? "en" : "ko";
+const copy =
+  locale === "en"
+    ? {
+        github: "Repositories and commit history",
+        solvedac: "Algorithm problem-solving record",
+        gravatar: "Gravatar profile",
+        open: "Opens in a new tab",
+      }
+    : {
+        github: "저장소와 커밋 기록",
+        solvedac: "알고리즘 문제 풀이 기록",
+        gravatar: "Gravatar 프로필",
+        open: "새 창에서 열림",
+      };
 const profiles = [
   {
-    label: "90일 GitHub 활동",
-    src: "https://ghstats.dev/api/sparkline?username=oomia&days=90&width=700",
+    label: "GitHub",
+    handle: "@ooMia",
+    description: copy.github,
     href: "https://github.com/ooMia",
-    width: 700,
-    height: 80,
-  },
-  {
-    label: "GitHub streak",
-    src: "https://streak-stats.demolab.com?user=oomia&theme=dark&card_width=700",
-    href: "https://github.com/ooMia",
-    width: 700,
-    height: 195,
   },
   {
     label: "solved.ac",
-    src: "https://github-readme-solvedac.hyp3rflow.vercel.app/api/?handle=hs1891179",
+    handle: "hs1891179",
+    description: copy.solvedac,
     href: "https://solved.ac/profile/hs1891179",
-    width: 700,
-    height: 150,
   },
 ];
 ---
 
-<section
-  aria-labelledby="profile-activity"
-  class="mt-10 border-t border-fd-border pt-8"
->
-  <h2
-    id="profile-activity"
-    class="text-base font-medium text-fd-muted-foreground"
-  >
-    Profile / Activity
-  </h2>
-  <div class="mt-5 grid min-w-0 gap-5 sm:grid-cols-2">
+<section aria-labelledby="profile-activity" class="home-activity-section">
+  <h2 id="profile-activity" class="home-activity-title">Profile / Activity</h2>
+  <ul class="home-activity-cards">
     {
-      profiles.map(({ label, src, href, width, height }, index) => (
-        <figure class:list={["min-w-0", { "sm:col-span-2": index === 0 }]}>
-          <figcaption class="mb-2 text-xs text-fd-muted-foreground">
-            <a href={href} class="hover:underline underline-offset-4">
-              {label}
-            </a>
-          </figcaption>
-          <div
-            class="relative max-w-full rounded-md"
-            style={{ width: `${width}px`, aspectRatio: `${width} / ${height}` }}
+      profiles.map((profile) => (
+        <li>
+          <a
+            class="home-activity-card"
+            href={profile.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${profile.label} ${profile.handle} — ${profile.description} (${copy.open})`}
           >
-            <img
-              src={src}
-              alt=""
-              width={width}
-              height={height}
-              loading="lazy"
-              decoding="async"
-              referrerpolicy="no-referrer"
-              data-activity-image
-              class="h-full w-full max-w-full rounded-md object-contain"
-            />
-            <p
-              hidden
-              class="absolute inset-0 m-0 content-center rounded-md bg-fd-muted px-3 text-center text-xs text-fd-muted-foreground"
-            >
-              활동 이미지를 불러올 수 없습니다. 위 프로필 링크를 확인해 주세요.
-            </p>
-          </div>
-        </figure>
+            <span class="home-activity-card-head">
+              <span class="home-activity-card-label">{profile.label}</span>
+              <span class="home-activity-card-arrow" aria-hidden="true">
+                ↗
+              </span>
+            </span>
+            <span class="home-activity-card-handle">{profile.handle}</span>
+            <span class="home-activity-card-description">
+              {profile.description}
+            </span>
+          </a>
+        </li>
       ))
     }
-  </div>
-  <figure class="mt-5 min-w-0">
-    <figcaption class="mb-2 text-xs text-fd-muted-foreground">
+  </ul>
+  <figure class="home-activity-gravatar">
+    <figcaption class="home-activity-gravatar-caption">
       <a
         href="https://gravatar.com/oomia6"
         class="hover:underline underline-offset-4"
       >
-        Gravatar profile
+        {copy.gravatar}
       </a>
     </figcaption>
     <GravatarCard username="oomia6" />
   </figure>
 </section>
-
-<script>
-  function showActivityFallback(image: HTMLImageElement) {
-    image.hidden = true;
-    const fallback = image.nextElementSibling;
-    if (fallback instanceof HTMLElement) fallback.hidden = false;
-  }
-  for (const image of document.querySelectorAll<HTMLImageElement>("[data-activity-image]")) {
-    image.addEventListener("error", () => showActivityFallback(image));
-    // A cached failure can precede this deferred module's listener.
-    if (image.complete && image.naturalWidth === 0) showActivityFallback(image);
-  }
-</script>

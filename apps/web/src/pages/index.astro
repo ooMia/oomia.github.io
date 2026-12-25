@@ -6,10 +6,11 @@ import RootLayout from "@/layouts/RootLayout.astro";
 import { getArticleRecords } from "@/lib/content/articles";
 import render from "@/lib/content/render";
 import {
+  articleCategory,
   articleVisual,
   buildTagIndex,
   type HomeStory,
-  sortedTags,
+  presentationTags,
 } from "@/lib/presentation/articles";
 import { withBasePath } from "@/lib/utils";
 
@@ -29,7 +30,8 @@ const stories: HomeStory[] = await Promise.all(
       readingMinutes: Math.ceil(
         rendered.remarkPluginFrontmatter.readingTime.minutes,
       ),
-      tags: sortedTags(metadata.tags, tagIndex),
+      tags: presentationTags(metadata.tags, tagIndex),
+      category: articleCategory({ id: entry.id, tags: metadata.tags }),
       visual: articleVisual(metadata),
     };
   }),
@@ -49,6 +51,6 @@ const stories: HomeStory[] = await Promise.all(
     {tagIndex}
     client:load
   >
-    <ProfileActivity />
+    <ProfileActivity locale="ko" />
   </HomeFrame>
 </RootLayout>

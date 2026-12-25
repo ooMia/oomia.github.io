@@ -14,7 +14,8 @@ import render from "@/lib/content/render";
 import {
   articleVisual,
   buildTagIndex,
-  sortedTags,
+  articleCategory,
+  presentationTags,
 } from "@/lib/presentation/articles";
 import {
   localizedArticleUrl,
@@ -140,7 +141,8 @@ const toc = article.headings.map((h) => ({
     author={metadata.author}
     publishedAt={metadata.publishedAt?.toISOString()}
     updatedAt={metadata.updatedAt?.toISOString()}
-    tags={sortedTags(metadata.tags, tagIndex)}
+    tags={presentationTags(metadata.tags, tagIndex)}
+    category={articleCategory({ id: post.id, tags: metadata.tags })}
     readingMinutes={Math.ceil(
       article.remarkPluginFrontmatter.readingTime.minutes,
     )}
