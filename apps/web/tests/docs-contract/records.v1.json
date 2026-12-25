@@ -18,7 +18,7 @@
       "locale": "ko-KR",
       "maxCharactersPerLine": 24,
       "state": "available",
-      "generationKey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "generationKey": "4309e4bf06e694d6ba132312f27518fbee965fc13576c32b9a1def56f8047a2d",
       "summaryLines": ["첫 번째 핵심", "두 번째 핵심", "세 번째 핵심"],
       "method": "inference"
     }
@@ -48,7 +48,7 @@
       "locale": "ko-KR",
       "maxCharactersPerLine": 24,
       "state": "unavailable",
-      "generationKey": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "generationKey": "2b8067286f6569cc5191277bdd8945f598b4cbf635b136658c263cfcd56926d1",
       "reason": "missing-summary"
     }
   }

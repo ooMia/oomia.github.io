@@ -259,6 +259,11 @@ const tampering: [string, string, (docs: Snapshot) => void][] = [
       docs.setUnavailable([{ ...unavailableV1[0], failure: "unknown" }]),
   ],
   [
+    "provider response body in an unavailable candidate",
+    "unavailable-candidate-invalid",
+    (docs) => docs.setUnavailable([{ ...unavailableV1[0], body: "<html>" }]),
+  ],
+  [
     "stage outside the contract",
     "unavailable-candidate-invalid",
     (docs) => docs.setUnavailable([{ ...unavailableV1[0], stage: "extract" }]),

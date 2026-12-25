@@ -256,6 +256,8 @@ export function verifyDocsConsumption(docsRoot = resolve("data/articles")) {
       (value["semanticRecoveryId"] !== undefined &&
         (typeof value["semanticRecoveryId"] !== "string" ||
           !/^[a-z0-9][a-z0-9-]{0,63}$/.test(value["semanticRecoveryId"]))) ||
+      // The contract bans provider response bodies even where unknown keys are ignored.
+      "body" in value ||
       (schemaVersion === 1 &&
         Object.keys(value).some((key) => !unavailableKeys.includes(key))) ||
       successfulUrls.has(url) ||
