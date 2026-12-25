@@ -6,6 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { mdx } from "@workspace/md";
 import { defineConfig, envField } from "astro/config";
 import { mergeWith } from "es-toolkit";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -88,10 +89,32 @@ const environmentConfig: AstroUserConfig = {
   ],
 };
 
+let builtSite: { outDir: URL; base: string } | undefined;
+
+/** English fallback pages emit noindex; listing them would contradict it. */
+function isIndexable(page: string) {
+  if (!builtSite) throw new Error("Sitemap requires the resolved Site output");
+  const path = new URL(page).pathname.slice(builtSite.base.length);
+  const html = readFileSync(
+    new URL(`${path}index.html`, builtSite.outDir),
+    "utf8"
+  );
+  return !/<meta name="robots" content="[^"]*\bnoindex\b/.test(html);
+}
+
 // https://docs.astro.build/ko/guides/integrations-guide/sitemap/#구성
 const sitemapConfig: AstroUserConfig = {
   integrations: [
+    {
+      name: "sitemap-output",
+      hooks: {
+        "astro:config:done": ({ config }) => {
+          builtSite = { outDir: config.outDir, base: config.base };
+        },
+      },
+    },
     sitemap({
+      filter: isIndexable,
       namespaces: {
         news: false,
         video: false,

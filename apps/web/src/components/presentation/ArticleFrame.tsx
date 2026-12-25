@@ -56,7 +56,6 @@ export function ArticleFrame({
   updatedAt,
   category,
   tags,
-  category,
   readingMinutes,
   toc,
   originalUrl,
@@ -121,12 +120,7 @@ export function ArticleFrame({
                 {locale === "en" ? " min read" : "분 읽기"}
               </span>
             </div>
-            <ArticleTags
-              tags={tags}
-              category={category}
-              homeUrl={site.homeUrl}
-              locale={locale}
-            />
+            <ArticleTags tags={tags} homeUrl={site.homeUrl} locale={locale} />
           </div>
         </header>
         {fallback || translated ? (

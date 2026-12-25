@@ -6,7 +6,6 @@ import "./article-tags.css";
 /** The schema limits an Article to three tags, so every badge always fits. */
 export function ArticleTags({
   tags,
-  category,
   homeUrl,
   locale = "ko",
 }: {

@@ -112,7 +112,7 @@ vp run --filter web test:e2e:evidence
 
 The manual workflow keeps `profile=compat` as its default; select `profile=full` to run the existing `test:e2e` regression on the same OS matrix.
 
-PR Promotion also runs `test:native-rendering`, a network-blocked native Markdown/MDX fixture covering static diagrams, original source copying, no-JavaScript reading, tables, theme and narrow widths. `test:built-site` checks the completed artifact's Article metadata, generated navigation, local assets and original/English route pairs before upload. It does not reinterpret authored prose links. The production and compatibility builds install Chromium before content sync. Full browser regression remains the separate manual profile above.
+PR Promotion also runs `test:native-rendering`, a network-blocked native Markdown/MDX fixture covering static diagrams, original source copying, no-JavaScript reading, tables, theme and narrow widths. `test:built-site` checks the completed artifact's Article metadata, generated navigation, local assets and original/English route pairs before upload. It also parses `robots.txt`, the sitemap, `llms.txt` and `rss.xml`, and requires absolute URLs under the configured Site/base that match each page's canonical link. It does not reinterpret authored prose links. The production and compatibility builds install Chromium before content sync. Full browser regression remains the separate manual profile above.
 
 The config owns preview lifecycle on port 4321. Evidence capture starts/stops its own preview; run it after tests finish. Default output is ignored `test-results/homepage`; `PRESENTATION_EVIDENCE_DIR` selects another directory. Capture records the Git revision, viewport/theme, dimensions and the live Gravatar frame. Run from a clean revision and record build settings, exact tested SHA, commands, PASS result, scope and limits in the PR. Also reference the commit that established the profile split.
 
@@ -131,5 +131,7 @@ Optional KO/EN article consumption and native translation fixture: [Article tran
 ## Discovery
 
 `robots.txt` allows crawling and links to the configured Site/base sitemap. `llms.txt` follows the [llms.txt proposal](https://llmstxt.org/) with a Site introduction and canonical Article links/descriptions. It reuses Article visibility and listing order, so English fallback routes do not duplicate the originals. This index is informational and does not define crawler access or content licensing.
+
+The sitemap lists indexable pages only. English routes that fall back to the Korean original emit `noindex` and stay out of it until a validated translation gives them their own canonical URL.
 
 `rss.xml` uses Astro's official `@astrojs/rss` helper and the same Article collection policy. It publishes one item per visible original with its title, description, canonical URL, tags and available publication date, in the Site's listing order. The feed contains summaries only and does not parse or render Markdown/MDX bodies. Every page advertises the feed in its head and footer.
