@@ -1,0 +1,24 @@
+[
+  {
+    "url": "https://example.com/v2-direct",
+    "title": "Record extracted directly",
+    "generatedAt": "2026-12-25T00:00:00.000Z",
+    "summary": "Full source summary.",
+    "extraction": { "extractor": "direct-html", "via": "direct" }
+  },
+  {
+    "url": "https://example.com/v2-mcp",
+    "title": "Record extracted through another path",
+    "generatedAt": "2026-12-25T00:00:00.000Z",
+    "summary": "Full source summary.",
+    "extraction": { "extractor": "readray", "via": "mcp" },
+    "presentation": {
+      "locale": "ko-KR",
+      "maxCharactersPerLine": 24,
+      "state": "available",
+      "generationKey": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "summaryLines": ["첫 번째 핵심", "두 번째 핵심", "세 번째 핵심"],
+      "method": "inference"
+    }
+  }
+]

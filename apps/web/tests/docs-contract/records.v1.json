@@ -1,0 +1,55 @@
+[
+  {
+    "url": "https://example.com/v1-inference",
+    "title": "Inference record",
+    "generatedAt": "2026-10-07T11:34:17.388Z",
+    "summary": "Full source summary.",
+    "semanticRecoveryId": "recovery-2026-10-07",
+    "lilys": { "projectId": 1, "sourceId": 2, "noteId": 3 },
+    "preview": {
+      "state": "available",
+      "title": "Preview title",
+      "image": "https://example.com/image.webp",
+      "siteName": "example.com",
+      "resolvedUrl": "https://example.com/v1-inference",
+      "fetchedAt": "2026-10-07T05:09:19.603Z"
+    },
+    "presentation": {
+      "locale": "ko-KR",
+      "maxCharactersPerLine": 24,
+      "state": "available",
+      "generationKey": "4309e4bf06e694d6ba132312f27518fbee965fc13576c32b9a1def56f8047a2d",
+      "summaryLines": ["첫 번째 핵심", "두 번째 핵심", "세 번째 핵심"],
+      "method": "inference"
+    }
+  },
+  {
+    "url": "https://example.com/v1-legacy",
+    "title": "Record written before presentation states",
+    "generatedAt": "2026-10-06T00:00:00Z",
+    "presentation": {
+      "locale": "ko-KR",
+      "maxCharactersPerLine": null,
+      "summaryLines": ["첫 줄", "둘째 줄", "셋째 줄"],
+      "method": "fallback"
+    }
+  },
+  {
+    "url": "https://example.com/v1-presentation-unavailable",
+    "title": "Record without renderable lines",
+    "generatedAt": "2026-10-06T00:00:00Z",
+    "preview": {
+      "state": "unavailable",
+      "resolvedUrl": "https://example.com/v1-presentation-unavailable",
+      "fetchedAt": "2026-10-07T05:09:19.603Z",
+      "failure": "timeout"
+    },
+    "presentation": {
+      "locale": "ko-KR",
+      "maxCharactersPerLine": 24,
+      "state": "unavailable",
+      "generationKey": "2b8067286f6569cc5191277bdd8945f598b4cbf635b136658c263cfcd56926d1",
+      "reason": "missing-summary"
+    }
+  }
+]

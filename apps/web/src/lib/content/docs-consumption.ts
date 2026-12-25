@@ -13,12 +13,68 @@ const manifests = [
   "derived/article-previews.json",
 ];
 
+// Contract v2 adds the reasons after "timeout"; v1 and v2 candidates can share one array.
+const unavailableFailures = [
+  "provider-failure",
+  "timeout",
+  "auth",
+  "rate-limited",
+  "blocked",
+  "unsupported",
+  "empty",
+  "quota",
+];
+const unavailableKeys = [
+  "url",
+  "state",
+  "failure",
+  "stage",
+  "semanticRecoveryId",
+  "extraction",
+];
+
+export type DocsConsumptionErrorCode =
+  | "attestation-missing"
+  | "attestation-malformed"
+  | "unsupported-schema-version"
+  | "canonical-tree-mismatch"
+  | "canonical-content-dirty"
+  | "engine-provenance-invalid"
+  | "candidate-coverage-invalid"
+  | "artifact-missing"
+  | "artifact-entry-invalid"
+  | "artifact-path-escape"
+  | "artifact-bytes-mismatch"
+  | "artifact-unattested"
+  | "preview-source-mismatch"
+  | "external-links-invalid"
+  | "unavailable-candidate-invalid";
+
+/** Names the gate that refused a Docs snapshot, so callers need not parse the message. */
+export class DocsConsumptionError extends Error {
+  readonly code: DocsConsumptionErrorCode;
+
+  constructor(code: DocsConsumptionErrorCode, reason: string, action: string) {
+    super(
+      `Docs snapshot is not ready for production: ${reason}. ${action} [${code}]`
+    );
+    this.name = "DocsConsumptionError";
+    this.code = code;
+  }
+}
+
 /** Validate the Docs-owned preparation attestation within one immutable checkout. */
 export function verifyDocsConsumption(docsRoot = resolve("data/articles")) {
-  const fail: (reason: string) => never = (reason) => {
-    throw new Error(
-      `Docs snapshot is not ready for production: ${reason}. Wait for Docs main preparation to converge, then start a new release.`
-    );
+  const fail: (
+    code: DocsConsumptionErrorCode,
+    reason: string,
+    action?: string
+  ) => never = (
+    code,
+    reason,
+    action = "Wait for Docs main preparation to converge, then start a new release."
+  ) => {
+    throw new DocsConsumptionError(code, reason, action);
   };
   const git = (...args: string[]) =>
     execFileSync("git", ["-C", docsRoot, ...args], {
@@ -29,30 +85,54 @@ export function verifyDocsConsumption(docsRoot = resolve("data/articles")) {
     const absolute = realpathSync(resolve(docsRoot, path));
     const inside = relative(realpathSync(docsRoot), absolute);
     if (isAbsolute(inside) || inside === ".." || inside.startsWith(`..${sep}`))
-      fail("consumed file escapes the Docs checkout");
+      fail("artifact-path-escape", "consumed file escapes the Docs checkout");
     return absolute;
   };
   const path = resolve(docsRoot, "derived/site-consumption.json");
-  if (!existsSync(path)) fail("missing derived/site-consumption.json");
-  const marker: unknown = JSON.parse(
-    readFileSync(checkedFile("derived/site-consumption.json"), "utf8")
+  if (!existsSync(path))
+    fail("attestation-missing", "missing derived/site-consumption.json");
+  const attestation = readFileSync(
+    checkedFile("derived/site-consumption.json"),
+    "utf8"
   );
-  if (
-    !isRecord(marker) ||
-    marker["schemaVersion"] !== 1 ||
-    marker["canonicalTree"] !== git("rev-parse", "HEAD:content") ||
-    git("status", "--porcelain", "--untracked-files=all", "--", "content")
-  )
-    fail("canonical content does not match the prepared content tree");
+  let marker: unknown;
+  try {
+    marker = JSON.parse(attestation);
+  } catch {
+    fail("attestation-malformed", "derived/site-consumption.json is not JSON");
+  }
+  if (!isRecord(marker))
+    fail(
+      "attestation-malformed",
+      "derived/site-consumption.json is not an object"
+    );
+  const schemaVersion = marker["schemaVersion"];
+  if (schemaVersion !== 1 && schemaVersion !== 2)
+    fail(
+      "unsupported-schema-version",
+      `attestation schemaVersion ${JSON.stringify(schemaVersion)} is unknown; this Site supports 1 and 2`,
+      "Deploy a Site that supports this version before releasing the snapshot."
+    );
+  if (marker["canonicalTree"] !== git("rev-parse", "HEAD:content"))
+    fail(
+      "canonical-tree-mismatch",
+      "canonical content does not match the prepared content tree"
+    );
+  if (git("status", "--porcelain", "--untracked-files=all", "--", "content"))
+    fail(
+      "canonical-content-dirty",
+      "canonical content has changes outside the prepared content tree"
+    );
   const engine = marker["engine"];
-  if (
-    !isRecord(engine) ||
-    typeof engine["revision"] !== "string" ||
-    !/^[a-f0-9]{40}$/.test(engine["revision"]) ||
-    typeof engine["runId"] !== "string" ||
-    !/^[1-9][0-9]*$/.test(engine["runId"])
-  )
-    fail("invalid Engine artifact provenance");
+  const engineAttested =
+    isRecord(engine) &&
+    typeof engine["revision"] === "string" &&
+    /^[a-f0-9]{40}$/.test(engine["revision"]) &&
+    typeof engine["runId"] === "string" &&
+    /^[1-9][0-9]*$/.test(engine["runId"]);
+  // Provenance is informational in v2. Tree, coverage and byte gates below stay required.
+  if (schemaVersion === 1 && !engineAttested)
+    fail("engine-provenance-invalid", "invalid Engine artifact provenance");
   const counts = marker["externalLinks"];
   if (
     !isRecord(counts) ||
@@ -63,9 +143,13 @@ export function verifyDocsConsumption(docsRoot = resolve("data/articles")) {
     counts["candidates"] !==
       Number(counts["successful"]) + Number(counts["unavailable"])
   )
-    fail("invalid external-link candidate coverage");
+    fail(
+      "candidate-coverage-invalid",
+      "invalid external-link candidate coverage"
+    );
   const artifacts = marker["artifacts"];
-  if (!Array.isArray(artifacts)) fail("missing artifact digests");
+  if (!Array.isArray(artifacts))
+    fail("artifact-entry-invalid", "missing artifact digests");
   for (const value of manifests) {
     if (existsSync(resolve(docsRoot, value))) checkedFile(value);
   }
@@ -83,6 +167,7 @@ export function verifyDocsConsumption(docsRoot = resolve("data/articles")) {
           .digest("hex") !== record.sourceSha256
       )
         fail(
+          "preview-source-mismatch",
           `article preview does not match its canonical source: ${record.sourcePath}`
         );
     }
@@ -93,13 +178,14 @@ export function verifyDocsConsumption(docsRoot = resolve("data/articles")) {
   ]);
   // The producer always persists both success and unavailable sets, including [].
   for (const value of manifests.slice(0, 2)) {
-    if (!required.has(value)) fail(`missing ${value}`);
+    if (!required.has(value)) fail("artifact-missing", `missing ${value}`);
   }
   const seen = new Set<string>();
   let previous = "";
   const namespace = realpathSync(resolve(docsRoot, "derived"));
   for (const artifact of artifacts) {
-    if (!isRecord(artifact)) fail("invalid artifact digest entry");
+    if (!isRecord(artifact))
+      fail("artifact-entry-invalid", "invalid artifact digest entry");
     const value = artifact["path"];
     const digest = artifact["sha256"];
     if (
@@ -110,21 +196,27 @@ export function verifyDocsConsumption(docsRoot = resolve("data/articles")) {
       typeof digest !== "string" ||
       !/^[a-f0-9]{64}$/.test(digest)
     )
-      fail("unknown, duplicate, unsorted or invalid artifact digest");
+      fail(
+        "artifact-entry-invalid",
+        "unknown, duplicate, unsorted or invalid artifact digest"
+      );
     seen.add(value);
     previous = value;
     const absolute = checkedFile(value);
     const inside = relative(namespace, absolute);
     if (isAbsolute(inside) || inside === ".." || inside.startsWith(`..${sep}`))
-      fail("artifact escapes the derived namespace");
+      fail("artifact-path-escape", "artifact escapes the derived namespace");
     if (
       createHash("sha256").update(readFileSync(absolute)).digest("hex") !==
       digest
     )
-      fail(`artifact bytes do not match the attestation: ${value}`);
+      fail(
+        "artifact-bytes-mismatch",
+        `artifact bytes do not match the attestation: ${value}`
+      );
   }
   if (required.size !== seen.size)
-    fail("consumed artifacts are not all attested");
+    fail("artifact-unattested", "consumed artifacts are not all attested");
   const records: unknown = JSON.parse(
     readFileSync(resolve(docsRoot, "derived/external-links.json"), "utf8")
   );
@@ -135,17 +227,21 @@ export function verifyDocsConsumption(docsRoot = resolve("data/articles")) {
     )
   );
   if (!Array.isArray(records) || !Array.isArray(unavailable))
-    fail("unsupported external-link manifest schema");
+    fail("external-links-invalid", "unsupported external-link manifest schema");
   const successfulUrls = new Set<string>();
   for (const record of records) {
     const projected = projectExternalLinkRecord(record);
     if (!projected || successfulUrls.has(projected.url))
-      fail("invalid or duplicate successful external-link metadata");
+      fail(
+        "external-links-invalid",
+        "invalid or duplicate successful external-link metadata"
+      );
     successfulUrls.add(projected.url);
   }
   const unavailableUrls = new Set<string>();
   for (const value of unavailable) {
-    if (!isRecord(value)) fail("invalid unavailable candidate");
+    if (!isRecord(value))
+      fail("unavailable-candidate-invalid", "invalid unavailable candidate");
     const url =
       typeof value["url"] === "string"
         ? externalHttpUrl(value["url"])
@@ -155,29 +251,32 @@ export function verifyDocsConsumption(docsRoot = resolve("data/articles")) {
       new URL(url).username ||
       new URL(url).password ||
       value["state"] !== "unavailable" ||
-      !["provider-failure", "timeout"].includes(String(value["failure"])) ||
+      !unavailableFailures.includes(String(value["failure"])) ||
       !["source", "note", "request"].includes(String(value["stage"])) ||
       (value["semanticRecoveryId"] !== undefined &&
         (typeof value["semanticRecoveryId"] !== "string" ||
           !/^[a-z0-9][a-z0-9-]{0,63}$/.test(value["semanticRecoveryId"]))) ||
-      Object.keys(value).some(
-        (key) =>
-          !["url", "state", "failure", "stage", "semanticRecoveryId"].includes(
-            key
-          )
-      ) ||
+      // The contract bans provider response bodies even where unknown keys are ignored.
+      "body" in value ||
+      (schemaVersion === 1 &&
+        Object.keys(value).some((key) => !unavailableKeys.includes(key))) ||
       successfulUrls.has(url) ||
       unavailableUrls.has(url)
     )
-      fail("unsupported, duplicate or overlapping unavailable candidate");
+      fail(
+        "unavailable-candidate-invalid",
+        "unsupported, duplicate or overlapping unavailable candidate"
+      );
     unavailableUrls.add(url);
   }
   return {
+    schemaVersion,
     canonicalTree: marker["canonicalTree"],
     candidates: counts["candidates"],
     successful: counts["successful"],
     unavailable: counts["unavailable"],
     artifacts: seen.size,
+    engineProvenance: engineAttested ? "attested" : "unattested",
   };
 }
 

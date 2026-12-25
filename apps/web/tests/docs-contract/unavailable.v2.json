@@ -1,0 +1,42 @@
+[
+  {
+    "url": "https://example.com/v2-auth",
+    "state": "unavailable",
+    "failure": "auth",
+    "stage": "source",
+    "extraction": { "extractor": "direct-html", "via": "direct" }
+  },
+  {
+    "url": "https://example.com/v2-rate-limited",
+    "state": "unavailable",
+    "failure": "rate-limited",
+    "stage": "request"
+  },
+  {
+    "url": "https://example.com/v2-blocked",
+    "state": "unavailable",
+    "failure": "blocked",
+    "stage": "source",
+    "extraction": { "extractor": "readray", "via": "mcp" }
+  },
+  {
+    "url": "https://example.com/v2-unsupported",
+    "state": "unavailable",
+    "failure": "unsupported",
+    "stage": "source"
+  },
+  {
+    "url": "https://example.com/v2-empty",
+    "state": "unavailable",
+    "failure": "empty",
+    "stage": "source",
+    "semanticRecoveryId": "recovery-2026-12-25"
+  },
+  {
+    "url": "https://example.com/v2-quota",
+    "state": "unavailable",
+    "failure": "quota",
+    "stage": "request",
+    "futureField": "Consumers keep or ignore keys they do not know"
+  }
+]

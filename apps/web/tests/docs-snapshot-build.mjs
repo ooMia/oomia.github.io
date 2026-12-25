@@ -296,6 +296,135 @@ try {
   });
   assert.equal(nested.status, 0, nested.stderr + nested.stdout);
   verifyBuiltAssets(nestedBase);
+
+  // Contract v2: the same pages build from a schemaVersion 2 attestation without
+  // Engine provenance, and every hard gate still stops the production build.
+  const contract = (name) =>
+    JSON.parse(
+      readFileSync(
+        new URL(`./docs-contract/${name}.json`, import.meta.url),
+        "utf8"
+      )
+    );
+  const writeDerived = (path, value) =>
+    writeFileSync(join(docs, "derived", path), JSON.stringify(value));
+  const recordsV2 = [
+    ...JSON.parse(metadata).map((record) => ({
+      ...record,
+      extraction: { extractor: "readray", via: "mcp" },
+    })),
+    ...contract("records.v1"),
+    ...contract("records.v2"),
+  ];
+  const unavailableV2 = [
+    {
+      url: "https://example.com/unavailable",
+      state: "unavailable",
+      failure: "rate-limited",
+      stage: "source",
+      extraction: { extractor: "direct-html", via: "direct" },
+    },
+    ...contract("unavailable.v1"),
+    ...contract("unavailable.v2"),
+  ];
+  const attestV2 = (paths = []) => ({
+    schemaVersion: 2,
+    canonicalTree: git(docs, "rev-parse", "HEAD:content"),
+    externalLinks: {
+      candidates: recordsV2.length + unavailableV2.length,
+      successful: recordsV2.length,
+      unavailable: unavailableV2.length,
+    },
+    artifacts: [
+      ...paths,
+      "derived/external-links-unavailable.json",
+      "derived/external-links.json",
+    ].map((path) => ({ path, sha256: hash(readFileSync(join(docs, path))) })),
+  });
+  const buildRevision = (revision) =>
+    spawnSync(process.execPath, [cli, "build", "--root", web], {
+      ...buildOptions,
+      env: { ...buildOptions.env, DOCS_CHECKOUT_REVISION: revision },
+    });
+  writeDerived("external-links.json", recordsV2);
+  writeDerived("external-links-unavailable.json", unavailableV2);
+  writeDerived("site-consumption.json", attestV2());
+  const preparedV2 = commit(docs, "Prepared contract v2 Docs snapshot");
+  const v2 = buildRevision(preparedV2);
+  assert.equal(v2.status, 0, v2.stderr + v2.stdout);
+  verifyBuiltAssets("/");
+  const richV2 = readFileSync(
+    join(web, "dist/articles/latest/index.html"),
+    "utf8"
+  );
+  assert.ok(richV2.includes('content="' + preparedV2 + '"'));
+  assert.ok(richV2.includes("Prepared metadata title"));
+  for (const line of ["첫 번째 의미", "두 번째 의미", "세 번째 의미"])
+    assert.ok(richV2.includes(line));
+  assert.match(
+    richV2,
+    /<a href="https:\/\/example.com\/unavailable">Unavailable <strong>authored fallback<\/strong><\/a>/
+  );
+  for (const internal of ["extraction", "readray", "direct-html"])
+    assert.ok(!richV2.includes(internal), `${internal} reached the page`);
+
+  const refusedV2 = [];
+  const refuse = (code, tamper) => {
+    git(docs, "checkout", "--quiet", "--detach", preparedV2);
+    tamper();
+    const revision = commit(docs, `Tampered: ${code}`);
+    const refused = buildRevision(revision);
+    assert.notEqual(refused.status, 0, `${code}: tampered snapshot was built`);
+    assert.ok(
+      (refused.stderr + refused.stdout).includes(`[${code}]`),
+      `${code}: ${refused.stderr + refused.stdout}`
+    );
+    refusedV2.push(code);
+  };
+  refuse("artifact-bytes-mismatch", () =>
+    writeDerived("external-links.json", recordsV2.slice(1))
+  );
+  refuse("canonical-tree-mismatch", () =>
+    writeFileSync(join(docs, "content/articles/latest.mdx"), mdx + "Changed\n")
+  );
+  refuse("candidate-coverage-invalid", () => {
+    const value = attestV2();
+    value.externalLinks.unavailable -= 1;
+    writeDerived("site-consumption.json", value);
+  });
+  refuse("artifact-unattested", () => {
+    const value = attestV2();
+    value.artifacts.pop();
+    writeDerived("site-consumption.json", value);
+  });
+  refuse("preview-source-mismatch", () => {
+    const png = Buffer.alloc(33);
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]).copy(png);
+    png.writeUInt32BE(1200, 16);
+    png.writeUInt32BE(630, 20);
+    const imagePath = `derived/article-previews/${hash(png)}.png`;
+    mkdirSync(join(docs, "derived/article-previews"));
+    writeFileSync(join(docs, imagePath), png);
+    writeDerived("article-previews.json", {
+      schemaVersion: 1,
+      records: [
+        {
+          sourcePath: "content/articles/latest.mdx",
+          sourceSha256: hash("another revision of the article"),
+          imagePath,
+          sha256: hash(png),
+          bytes: png.length,
+          width: 1200,
+          height: 630,
+          mediaType: "image/png",
+        },
+      ],
+    });
+    writeDerived(
+      "site-consumption.json",
+      attestV2(["derived/article-previews.json", imagePath])
+    );
+  });
   console.log(
     JSON.stringify(
       {
@@ -310,6 +439,8 @@ try {
         canonicalSourcePreserved: true,
         buildNetwork: "blocked",
         absoluteBuiltAssets: ["/", nestedBase],
+        attestationVersions: [1, 2],
+        refusedV2,
       },
       null,
       2
