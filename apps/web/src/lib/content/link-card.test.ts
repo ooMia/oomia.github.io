@@ -15,7 +15,7 @@ describe("LinkCard derived manifest adapter", () => {
         description: "Example description",
         generatedAt: "2026-10-04T00:00:00.000Z",
         summary: "# Provider summary",
-        lilys: {
+        legacyProvider: {
           projectId: 1,
           sourceId: 2,
           noteId: 3,
@@ -34,11 +34,6 @@ describe("LinkCard derived manifest adapter", () => {
         url: "https://example.com",
         title: "Example",
         generatedAt: "2026-10-04T00:00:00.000Z",
-        lilys: {
-          projectId: 1,
-          sourceId: 2,
-          noteId: 3,
-        },
       },
     ]);
 
