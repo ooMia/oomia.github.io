@@ -11,7 +11,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 
-import { DocsConsumptionError, verifyDocsConsumption } from "./docs-consumption";
+import {
+  DocsConsumptionError,
+  verifyDocsConsumption,
+} from "./docs-consumption";
 
 const sha256 = (bytes: Uint8Array | string) =>
   createHash("sha256").update(bytes).digest("hex");

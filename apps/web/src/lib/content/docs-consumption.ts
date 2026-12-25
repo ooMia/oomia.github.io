@@ -227,10 +227,7 @@ export function verifyDocsConsumption(docsRoot = resolve("data/articles")) {
     )
   );
   if (!Array.isArray(records) || !Array.isArray(unavailable))
-    fail(
-      "external-links-invalid",
-      "unsupported external-link manifest schema"
-    );
+    fail("external-links-invalid", "unsupported external-link manifest schema");
   const successfulUrls = new Set<string>();
   for (const record of records) {
     const projected = projectExternalLinkRecord(record);
