@@ -1,0 +1,335 @@
+---
+import { CATEGORIES, TAGS } from "@/lib/content/taxonomy-values";
+import type { ArticleStory } from "@/lib/presentation/articles";
+import type { SiteLocale } from "@/lib/presentation/locale";
+
+interface Props {
+  stories: readonly ArticleStory[];
+  locale: SiteLocale;
+}
+const { stories, locale } = Astro.props;
+const text = (ko: string, en: string) => (locale === "en" ? en : ko);
+const categories = CATEGORIES.map((category) => ({
+  category,
+  count: stories.filter((story) => story.category === category).length,
+}));
+const tags = TAGS.map((tag) => ({
+  tag,
+  count: stories.filter((story) => story.tags.includes(tag)).length,
+})).filter(({ count }) => count > 0);
+---
+
+<section
+  class="article-filter"
+  aria-labelledby="recent-articles"
+  data-article-filter
+  data-locale={locale}
+>
+  <div class="filter-heading">
+    <h2 id="recent-articles" tabindex="-1">{text("글", "Writing")}</h2>
+    <span role="status" data-filter-count>
+      {text(`${stories.length}개의 글`, `${stories.length} articles`)}
+    </span>
+  </div>
+  <div class="filter-controls">
+    <div
+      class="filter-categories"
+      role="group"
+      aria-label={text("카테고리", "Category")}
+    >
+      <button type="button" data-filter-category="" aria-pressed="true">
+        {text("전체", "All")}
+        <span>{stories.length}</span>
+      </button>
+      {
+        categories.map(({ category, count }) => (
+          <button
+            type="button"
+            data-filter-category={category}
+            aria-pressed="false"
+          >
+            {category}
+            <span>{count}</span>
+          </button>
+        ))
+      }
+    </div>
+    <div
+      class="filter-tags"
+      role="group"
+      aria-label={text("태그 (모두 포함)", "Tags (match all)")}
+    >
+      {
+        tags.map(({ tag, count }) => (
+          <button type="button" data-filter-tag={tag} aria-pressed="false">
+            #{tag}
+            <span>{count}</span>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+  <slot />
+  <div class="filter-empty" data-filter-empty hidden>
+    <p class="filter-empty-title" data-filter-empty-title></p>
+    <p data-filter-empty-hint></p>
+    <div class="filter-empty-actions" data-filter-empty-actions></div>
+  </div>
+</section>
+
+<script>
+  import type { Category, Tag } from "@/lib/content/taxonomy-values";
+  import {
+    type ArticleFilter,
+    EMPTY_FILTER,
+    type FilterableArticle,
+    filterSearch,
+    matchesFilter,
+    parseFilter,
+    relaxations,
+    toggleTag,
+  } from "@/lib/presentation/article-filter";
+
+  let filter = EMPTY_FILTER;
+
+  function filterRoot() {
+    return document.querySelector<HTMLElement>("[data-article-filter]");
+  }
+
+  function action(label: string, next: ArticleFilter) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    button.addEventListener("click", () => {
+      update(next);
+      // This button disappears with the empty state; keep focus nearby.
+      document.getElementById("recent-articles")?.focus();
+    });
+    return button;
+  }
+
+  function render() {
+    const root = filterRoot();
+    if (!root) return;
+    const english = root.dataset["locale"] === "en";
+    const cards = [
+      ...root.querySelectorAll<HTMLElement>("[data-article-card]"),
+    ].map((element) => ({
+      element,
+      // Build output from the validated schema.
+      article: {
+        category: element.dataset["category"] as Category,
+        tags: element.dataset["tags"]!.split(",") as Tag[],
+      } satisfies FilterableArticle,
+    }));
+
+    let visible = 0;
+    for (const { element, article } of cards) {
+      const matches = matchesFilter(article, filter);
+      element.hidden = !matches;
+      if (matches) visible++;
+    }
+    for (const group of root.querySelectorAll<HTMLElement>(
+      "[data-article-group]",
+    ))
+      group.hidden = !group.querySelector("[data-article-card]:not([hidden])");
+    for (const button of root.querySelectorAll<HTMLElement>(
+      "[data-filter-category]",
+    ))
+      button.ariaPressed = String(
+        button.dataset["filterCategory"] === (filter.category ?? ""),
+      );
+    for (const button of root.querySelectorAll<HTMLElement>(
+      "[data-filter-tag]",
+    ))
+      button.ariaPressed = String(
+        filter.tags.includes(button.dataset["filterTag"] as Tag),
+      );
+    root.querySelector("[data-filter-count]")!.textContent = english
+      ? `${visible} articles`
+      : `${visible}개의 글`;
+
+    const empty = root.querySelector<HTMLElement>("[data-filter-empty]")!;
+    empty.hidden = visible > 0;
+    if (visible > 0) return;
+    const conditions = [
+      ...(filter.category ? [filter.category] : []),
+      ...filter.tags.map((tag) => `#${tag}`),
+    ].join(" + ");
+    const options = relaxations(
+      cards.map(({ article }) => article),
+      filter,
+    );
+    empty.querySelector("[data-filter-empty-title]")!.textContent = !conditions
+      ? english
+        ? "No articles are available yet."
+        : "아직 공개된 글이 없습니다."
+      : english
+        ? `No articles match ${conditions}`
+        : `${conditions} 조건에 맞는 글이 없습니다`;
+    empty.querySelector("[data-filter-empty-hint]")!.textContent =
+      !options.length
+        ? ""
+        : english
+          ? "Remove one condition to see articles."
+          : "조건을 하나 빼면 글을 볼 수 있습니다.";
+    empty
+      .querySelector("[data-filter-empty-actions]")!
+      .replaceChildren(
+        ...options.map(({ label, count, filter: next }) =>
+          action(
+            english
+              ? `Without ${label} (${count})`
+              : `${label} 빼기 (${count})`,
+            next,
+          ),
+        ),
+        ...(conditions
+          ? [action(english ? "Clear filters" : "필터 초기화", EMPTY_FILTER)]
+          : []),
+      );
+  }
+
+  function update(next: ArticleFilter) {
+    filter = next;
+    const search = filterSearch(new URLSearchParams(location.search), filter);
+    history.replaceState(
+      history.state,
+      "",
+      `${location.pathname}${search}${location.hash}`,
+    );
+    render();
+  }
+
+  function restore() {
+    filter = parseFilter(new URLSearchParams(location.search));
+    render();
+  }
+
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
+    const button = event.target.closest<HTMLElement>(
+      "[data-filter-category], [data-filter-tag]",
+    );
+    if (!button) return;
+    const { filterCategory, filterTag } = button.dataset;
+    update(
+      filterTag
+        ? toggleTag(filter, filterTag as Tag)
+        : { ...filter, category: (filterCategory || null) as Category | null },
+    );
+  });
+  window.addEventListener("popstate", restore);
+  document.addEventListener("astro:page-load", restore);
+  restore();
+</script>
+
+<style>
+  .article-filter {
+    min-width: 0;
+  }
+  .filter-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+  }
+  h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.04em;
+    scroll-margin-top: 24px;
+  }
+  .filter-heading span {
+    color: var(--muted-foreground);
+    font-size: 11px;
+  }
+  .filter-controls {
+    display: grid;
+    gap: 14px;
+    margin-top: 16px;
+  }
+  /* The head script sets data-season, so its absence means no JavaScript:
+     all articles stay listed and inert controls are not offered. */
+  :global(html:not([data-season])) .filter-controls {
+    display: none;
+  }
+  .filter-categories {
+    display: flex;
+    gap: 22px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--line);
+    scrollbar-width: none;
+  }
+  button {
+    flex: none;
+    border: 0;
+    background: transparent;
+    color: var(--muted-foreground);
+    font-size: 12px;
+  }
+  button span {
+    margin-left: 3px;
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+  .filter-categories button {
+    min-height: 40px;
+    padding: 0;
+    border-bottom: 2px solid transparent;
+  }
+  .filter-categories button:focus-visible {
+    outline-offset: -3px;
+  }
+  .filter-categories button[aria-pressed="true"] {
+    border-color: var(--focus);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .filter-tags,
+  .filter-empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .filter-tags button,
+  .filter-empty :global(button) {
+    min-height: 30px;
+    padding: 3px 11px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 11px;
+  }
+  button:hover,
+  .filter-empty :global(button:hover) {
+    color: var(--focus);
+  }
+  .filter-tags button[aria-pressed="true"] {
+    border-color: var(--focus);
+    background: var(--focus);
+    color: var(--paper);
+  }
+  .filter-empty {
+    margin-top: 28px;
+    padding: 36px 24px;
+    border: 1px dashed var(--line);
+    border-radius: 14px;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    text-align: center;
+  }
+  .filter-empty p {
+    margin: 0 0 6px;
+  }
+  .filter-empty .filter-empty-title {
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .filter-empty-actions {
+    justify-content: center;
+    margin-top: 16px;
+  }
+</style>

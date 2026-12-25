@@ -1,5 +1,6 @@
 ---
 import { documentLanguage, type SiteLocale } from "@/lib/presentation/locale";
+import SearchModal from "@/components/SearchModal.astro";
 import "@/styles/global.css";
 import HeadLayout from "./HeadLayout.astro";
 interface Props {
@@ -18,5 +19,6 @@ const { title, description, locale = "ko" } = Astro.props;
   </HeadLayout>
   <body>
     <slot />
+    <SearchModal {locale} />
   </body>
 </html>

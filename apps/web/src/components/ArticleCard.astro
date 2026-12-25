@@ -1,0 +1,152 @@
+---
+import type { ArticleStory } from "@/lib/presentation/articles";
+import type { SiteLocale } from "@/lib/presentation/locale";
+import { ArticleTags } from "@/components/presentation/ArticleTags";
+import { Icon } from "@/components/presentation/Icon";
+import { MetadataText } from "@/components/presentation/MetadataText";
+import { localeDate } from "@/lib/presentation/locale";
+
+interface Props {
+  story: ArticleStory;
+  homeUrl: string;
+  locale: SiteLocale;
+}
+const { story, homeUrl, locale } = Astro.props;
+---
+
+<article
+  class="article-card"
+  data-article-card
+  data-article-id={story.id}
+  data-category={story.category}
+  data-tags={story.tags.join(",")}
+>
+  <div class="article-card-copy">
+    <p class="article-card-meta">
+      <span class="article-card-category">{story.category}</span>
+      {
+        story.publishedAt && (
+          <time datetime={story.publishedAt.toISOString()}>
+            {localeDate(story.publishedAt, locale)}
+          </time>
+        )
+      }
+      <span>
+        {story.readingMinutes}{locale === "en" ? " min read" : "분 읽기"}
+      </span>
+    </p>
+    <h4 class="article-card-title" lang={story.language}>
+      <a href={story.url}><MetadataText text={story.title} /></a>
+    </h4>
+    <p class="article-card-description" lang={story.language}>
+      <MetadataText text={story.description} />
+    </p>
+    <ArticleTags tags={story.tags} {homeUrl} {locale} />
+  </div>
+  <div class="article-card-icon" aria-hidden="true">
+    {
+      story.visual.src ? (
+        <img
+          src={story.visual.src}
+          alt=""
+          width="64"
+          height="64"
+          loading="lazy"
+          decoding="async"
+        />
+      ) : (
+        <Icon name="book" />
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .article-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 64px;
+    align-items: start;
+    gap: 20px;
+    padding-block: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .article-card-copy {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+  .article-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: 11px;
+    line-height: 1.6;
+  }
+  .article-card-meta > * + *::before {
+    content: "·";
+    margin-inline: 7px;
+  }
+  .article-card-category {
+    color: var(--focus);
+    font-weight: 600;
+  }
+  .article-card-title {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.45;
+    letter-spacing: -0.025em;
+  }
+  .article-card-title a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+  }
+  .article-card-description {
+    display: -webkit-box;
+    margin: 0 0 4px;
+    overflow: hidden;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    line-height: 1.75;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .article-card :global(code) {
+    padding: 1px 4px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--surface);
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.85em;
+    letter-spacing: 0;
+  }
+  .article-card-icon {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--focus);
+  }
+  .article-card-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  :global(.dark) .article-card-icon img {
+    opacity: 0.85;
+  }
+  @media (max-width: 540px) {
+    .article-card {
+      gap: 14px;
+    }
+    .article-card-title {
+      font-size: 17px;
+    }
+  }
+</style>

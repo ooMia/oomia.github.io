@@ -23,11 +23,17 @@ test("production CSP permits the application and rejects injected inline scripts
   expect(policy?.match(/script-src[^;]*/)?.[0]).not.toMatch(
     /unsafe-inline|unsafe-eval/
   );
+  await expect(page.locator("html")).toHaveAttribute("data-season", /.+/);
+  await page.keyboard.press("Control+k");
+  await expect(
+    page.getByRole("dialog").getByRole("option").first()
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Toggle Theme" }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
   await page.reload();
   await expect(page.locator("html")).toHaveClass(/dark/);
-  await page.locator(".home-featured h2 a").click();
+  await page.locator(".article-card-title a").first().click();
   await expect(page.locator(".article-body")).toBeVisible();
   await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
   // Native MDX can render external iframe elements; CSP must preserve that

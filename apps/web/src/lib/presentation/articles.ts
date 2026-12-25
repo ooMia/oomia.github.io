@@ -1,4 +1,8 @@
+import type { Category, Tag } from "../content/taxonomy-values";
+import type { SiteLocale } from "./locale";
+
 import { withBasePath } from "../utils";
+
 export interface ArticleVisualModel {
   kind: "flow" | "type" | "geometry" | "image";
   label: string;
@@ -6,51 +10,44 @@ export interface ArticleVisualModel {
   src?: string;
   alt?: string;
 }
-export interface HomeStory {
+export interface ArticleStory {
   id: string;
   title: string;
   description: string;
   url: string;
-  publishedAt?: string;
+  publishedAt?: Date | undefined;
   readingMinutes: number;
-  tags: string[];
+  category: Category;
+  tags: readonly Tag[];
   visual: ArticleVisualModel;
-  language?: "ko" | "en";
+  language: SiteLocale;
 }
-export interface TagIndex {
-  order: string[];
-  counts: Record<string, number>;
-}
-export function normalizeTag(tag: string) {
-  return tag.normalize("NFKC").trim().toUpperCase();
-}
-export function buildTagIndex(
-  articles: readonly { id: string; tags: readonly string[] }[]
-): TagIndex {
-  const membership = new Map<string, Set<string>>();
+
+/** Group an already ordered listing; undated articles stay last under `null`. */
+export function groupByYear<T extends { publishedAt?: Date | undefined }>(
+  articles: readonly T[]
+) {
+  const year = new Intl.DateTimeFormat("en-US", {
+    year: "numeric",
+    timeZone: "Asia/Seoul",
+  });
+  const groups = new Map<string | null, T[]>();
   for (const article of articles) {
-    for (const tag of new Set(article.tags.map(normalizeTag).filter(Boolean))) {
-      const ids = membership.get(tag) ?? new Set<string>();
-      ids.add(article.id);
-      membership.set(tag, ids);
-    }
+    const key = article.publishedAt ? year.format(article.publishedAt) : null;
+    groups.set(key, [...(groups.get(key) ?? []), article]);
   }
-  const counts = Object.fromEntries(
-    [...membership].map(([tag, ids]) => [tag, ids.size])
-  );
-  return {
-    counts,
-    order: Object.keys(counts).sort(
-      (a, b) => counts[b]! - counts[a]! || a.localeCompare(b, "en")
-    ),
-  };
+  return [...groups].map(([year, articles]) => ({ year, articles }));
 }
-export function sortedTags(tags: readonly string[], index: TagIndex) {
-  return [...new Set(tags.map(normalizeTag).filter(Boolean))].sort(
-    (a, b) =>
-      (index.counts[b] ?? 0) - (index.counts[a] ?? 0) ||
-      a.localeCompare(b, "en")
-  );
+
+/** Neighbors within one category of a newest-first listing. */
+export function adjacentArticles<T extends { id: string; category: Category }>(
+  articles: readonly T[],
+  id: string
+): { older: T | undefined; newer: T | undefined } {
+  const category = articles.find((article) => article.id === id)?.category;
+  const siblings = articles.filter((article) => article.category === category);
+  const index = siblings.findIndex((article) => article.id === id);
+  return { older: siblings[index + 1], newer: siblings[index - 1] };
 }
 // Reversible Site-owned cover choices, keyed by stable source identity, never list index.
 const choices: Record<string, "flow" | "type" | "geometry"> = {
@@ -71,7 +68,7 @@ export function articleVisual(
   cover?: string,
   basePath = import.meta.env.BASE_URL
 ): ArticleVisualModel {
-  const keyword = article.tags.map(normalizeTag).find(Boolean) ?? "FIELD NOTES";
+  const keyword = article.tags[0] ?? "FIELD NOTES";
   if (cover)
     return {
       kind: "image",

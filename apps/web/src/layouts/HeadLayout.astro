@@ -1,9 +1,17 @@
 ---
+import { createHash } from "node:crypto";
 import { publicSiteUrl } from "@/lib/content/article-social";
+import { seasonBootstrap } from "@/lib/presentation/season";
+
+// Inline scripts are blocked by CSP unless their exact bytes are authorized.
+Astro.csp?.insertScriptHash(
+  `sha256-${createHash("sha256").update(seasonBootstrap).digest("base64")}`,
+);
 ---
 
 <head>
   <meta charset="utf-8" />
+  <script is:inline set:html={seasonBootstrap} />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />

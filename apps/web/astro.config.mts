@@ -33,6 +33,12 @@ const environmentConfig: AstroUserConfig = {
         access: "public",
         default: "false",
       }),
+      // Read-only GraphQL access for the homepage activity widget.
+      ACTIVITY_GITHUB_TOKEN: envField.string({
+        context: "server",
+        access: "secret",
+        optional: true,
+      }),
     },
   },
   integrations: [

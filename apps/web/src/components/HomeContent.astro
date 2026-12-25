@@ -1,0 +1,129 @@
+---
+import type { SiteLocale } from "@/lib/presentation/locale";
+import ActivityStats from "@/components/ActivityStats.astro";
+import ArticleCard from "@/components/ArticleCard.astro";
+import ArticleFilter from "@/components/ArticleFilter.astro";
+import GravatarCard from "@/components/GravatarCard.astro";
+import SeasonAmbient from "@/components/SeasonAmbient.astro";
+import { Icon } from "@/components/presentation/Icon";
+import { SiteFooter } from "@/components/presentation/SiteFrame";
+import { groupByYear } from "@/lib/presentation/articles";
+import { localizedHomeUrl } from "@/lib/presentation/locale";
+import { getArticleStories } from "@/lib/presentation/stories";
+import "@/components/presentation/home.css";
+
+interface Props {
+  locale: SiteLocale;
+}
+const { locale } = Astro.props;
+const text = (ko: string, en: string) => (locale === "en" ? en : ko);
+const homeUrl = localizedHomeUrl(locale, import.meta.env.BASE_URL);
+const stories = (await getArticleStories(locale)).map(({ story }) => story);
+const translated = stories.filter(({ language }) => language === "en").length;
+const contacts = [
+  { name: "GitHub", icon: "github", href: "https://github.com/ooMia" },
+  {
+    name: "LinkedIn",
+    icon: "linkedin",
+    href: "https://www.linkedin.com/in/김현학/",
+  },
+  {
+    name: text("이메일 보내기", "Send email"),
+    icon: "mail",
+    href: "mailto:dev@oomia.click",
+  },
+];
+---
+
+<div id="homepage" class="home-page">
+  <header id="main" tabindex="-1" class="home-hero">
+    <SeasonAmbient />
+    <div class="home-hero-top">
+      <p class="home-eyebrow">Software / Writing / Experiments</p>
+      <span class="home-edition">FIELD NOTES</span>
+    </div>
+    <h1>
+      <span>Ideas into</span>
+      <br />
+      <em>systems.</em>
+    </h1>
+    <div class="home-hero-bottom">
+      <a class="home-explore" href="#recent-articles">
+        Explore the notes <Icon name="arrow-right" />
+      </a>
+      <span class="home-folio" aria-hidden="true">
+        {String(stories.length).padStart(2, "0")} NOTES · ALWAYS IN PROGRESS
+      </span>
+    </div>
+  </header>
+
+  {
+    locale === "en" && stories.length > 0 && (
+      <p class="home-language-notice" role="note">
+        <Icon name="languages" />
+        {translated === 0
+          ? "Articles are shown in the Korean original. English translations are not available yet."
+          : translated < stories.length
+            ? `${translated} of ${stories.length} articles have English translations. Other articles show the Korean original.`
+            : "English translations from Korean."}
+      </p>
+    )
+  }
+
+  <div class="home-below">
+    <ArticleFilter {stories} {locale}>
+      {
+        groupByYear(stories).map(({ year, articles }) => (
+          <div class="home-archive" data-article-group>
+            <h3>{year ? `${year} ARCHIVE` : text("날짜 미정", "UNDATED")}</h3>
+            {articles.map((story) => (
+              <ArticleCard {story} {homeUrl} {locale} />
+            ))}
+          </div>
+        ))
+      }
+    </ArticleFilter>
+
+    <aside class="home-profile" aria-labelledby="profile-title">
+      <span class="home-profile-mark" aria-hidden="true">m.</span>
+      <p class="home-eyebrow">Behind the notes</p>
+      <h2 id="profile-title">ooMia</h2>
+      <p class="home-profile-intro">
+        {
+          text(
+            "구조를 고민하고, 작게 실험하며, 오래 쓸 수 있는 소프트웨어를 만듭니다.",
+            "I think through structure, run small experiments, and build software that lasts.",
+          )
+        }
+      </p>
+      <nav class="home-contact" aria-label={text("연락처", "Contact")}>
+        {
+          contacts.map(({ name, icon, href }) => (
+            <a
+              {href}
+              aria-label={name}
+              title={name}
+              {...(href.startsWith("https:")
+                ? { target: "_blank", rel: "noopener noreferrer" }
+                : {})}
+            >
+              <Icon name={icon} />
+            </a>
+          ))
+        }
+      </nav>
+    </aside>
+  </div>
+
+  <section class="home-activity" aria-labelledby="profile-activity">
+    <h2 id="profile-activity">Profile / Activity</h2>
+    <ActivityStats {locale} />
+    <figure>
+      <figcaption>
+        <a href="https://gravatar.com/oomia6">Gravatar profile</a>
+      </figcaption>
+      <GravatarCard username="oomia6" />
+    </figure>
+  </section>
+  <SiteFooter {locale} />
+</div>

@@ -120,104 +120,11 @@
 .skip-link:focus {
   top: 12px;
 }
-.article-visual,
-.cover > img {
+.article-visual {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
-}
-.cover {
-  display: block;
-  aspect-ratio: 400/260;
-  border-radius: 14px;
-  overflow: hidden;
-  transition:
-    transform 0.18s,
-    box-shadow 0.18s;
-  background: var(--surface);
-}
-.cover:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px color-mix(in oklch, var(--ink), transparent 90%);
-}
-.tag-collection {
-  position: relative;
-  min-width: 0;
-  width: 100%;
-  font-family: var(--font-sans);
-}
-.tag-collection .tags {
-  display: flex;
-  align-items: center;
-  flex-wrap: nowrap;
-  gap: 6px;
-  height: 28px;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  list-style: none;
-}
-.tag-collection .tag {
-  flex: 0 0 auto;
-  font-size: 10px;
-  white-space: nowrap;
-}
-/* Preserve intrinsic widths for read-only fitting, without exposing folded links. */
-.tag-collection [data-folded="true"] {
-  position: absolute;
-  visibility: hidden;
-}
-.tag-collection .tag a,
-.tag-collection .tag button {
-  display: inline-flex;
-  align-items: center;
-  min-height: 28px;
-  padding: 2px 0;
-  color: var(--muted-foreground);
-  background: transparent;
-  border: 0;
-}
-.tag-collection .tag a:hover {
-  color: var(--focus);
-}
-.tag-more {
-  min-width: 28px;
-  color: var(--focus) !important;
-  cursor: pointer;
-}
-.tag-overflow {
-  --component-bg: var(--surface);
-  position: absolute;
-  left: 0;
-  top: calc(100% + 7px);
-  z-index: 35;
-  width: min(280px, 100%);
-  max-height: min(240px, 45vh);
-  overflow: auto;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface);
-  box-shadow: 0 10px 25px #101c1018;
-  padding: 7px;
-  display: grid;
-  gap: 2px;
-}
-.tag-overflow a {
-  display: block;
-  text-align: left;
-  min-height: 36px;
-  width: 100%;
-  font-size: 11px;
-  border: 0;
-  border-radius: 5px;
-  padding: 7px 10px;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-.tag-overflow a:hover,
-.tag-overflow a:focus-visible {
-  background: var(--paper);
 }
 [data-scroll-surface] {
   --sb-track: var(--component-bg, var(--paper));
@@ -314,4 +221,72 @@ html:not(.dark) .site-theme-toggle .theme-light,
 html.dark .site-theme-toggle .theme-dark {
   background: var(--surface);
   color: var(--ink);
+}
+
+.site-search,
+.season-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted-foreground);
+}
+.site-search {
+  padding: 0 10px;
+  background: transparent;
+}
+.site-search .ui-icon {
+  width: 16px;
+  height: 16px;
+}
+/* Reserve the label's space before the platform is known. */
+.site-search kbd {
+  min-width: 34px;
+  font-family: inherit;
+  font-size: 10px;
+}
+.season-switcher {
+  position: relative;
+}
+.season-swatch {
+  position: absolute;
+  left: 11px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent) 50%, var(--focus) 50%);
+  pointer-events: none;
+}
+.season-switcher select {
+  min-height: 34px;
+  padding: 0 10px 0 30px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.season-switcher option {
+  background: var(--paper);
+  color: var(--ink);
+}
+@media (max-width: 800px) {
+  .site-search kbd {
+    display: none;
+  }
+  /* The swatch is the visible control; the select keeps the full hit area. */
+  .season-switcher select {
+    width: 34px;
+    padding: 0;
+    color: transparent;
+    appearance: none;
+  }
+}
+@media (max-width: 540px) {
+  .site-nav-controls .notes-link {
+    display: none;
+  }
 }

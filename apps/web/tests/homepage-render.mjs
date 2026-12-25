@@ -35,32 +35,6 @@ try {
     const activity = page.locator(
       'section[aria-labelledby="profile-activity"]'
     );
-    for (const img of await activity.locator("img").all()) {
-      await img.locator("..").scrollIntoViewIfNeeded();
-      await img.evaluate(
-        (el) =>
-          new Promise((done) => {
-            if (el.complete) return done();
-            const timer = setTimeout(done, 8000);
-            const finish = () => {
-              clearTimeout(timer);
-              done();
-            };
-            el.addEventListener("load", finish, { once: true });
-            el.addEventListener("error", finish, { once: true });
-          })
-      );
-    }
-    const providers = await activity.locator("img").evaluateAll((images) =>
-      images.map((img) => ({
-        src: img.getAttribute("src"),
-        loaded: img.complete && img.naturalWidth > 0,
-        width: img.naturalWidth,
-        height: img.naturalHeight,
-        hidden: img.hidden,
-        fallbackVisible: !img.nextElementSibling.hidden,
-      }))
-    );
     const gravatarFrame = activity.getByTitle("gravatar card");
     await gravatarFrame.scrollIntoViewIfNeeded();
     const gravatar = await gravatarFrame.evaluate((frame) => {
@@ -81,7 +55,7 @@ try {
         await page.getByRole("button", { name: "Toggle Theme" }).click();
         await page.locator("html.dark").waitFor();
       }
-      // Provider SVGs can animate independently of the page's Web Animations API.
+      // Let the theme settle; the Gravatar frame paints independently.
       await page.waitForTimeout(2000);
       await page.evaluate(() => scrollTo(0, 0));
       await page.screenshot({
@@ -98,7 +72,6 @@ try {
         viewport: name,
         theme,
         dimensions,
-        providers,
         gravatar,
       });
     }
