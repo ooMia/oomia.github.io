@@ -150,17 +150,15 @@ jobs:
   performance:
     if: inputs.profile == 'performance'
     # Serialize controlled measurements without cancelling an in-flight run.
-    strategy:
-      fail-fast: false
-      matrix:
-        page: ['articles/tech/java/map/', 'articles/tech/log/tdd-dev-flow/']
-        first: [pr, main]
+    concurrency:
+      group: site-navigation-performance
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
       BASELINE_REVISION: ${{ inputs.baseline_revision }}
       THROTTLING_METHOD: ${{ inputs.throttling_method }}
-      DOCS_CHECKOUT_MODE: main
+      DOCS_CHECKOUT_MODE: resolved
       DOCS_CHECKOUT_REVISION: ${{ inputs.docs_revision }}
       SITE_URL: ${{ vars.SITE_URL || 'https://oomia.github.io' }}
       BASE_PATH: /
@@ -191,7 +189,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: ooMia/oomia.github.io.docs
-          ref: main
+          ref: ${{ inputs.docs_revision }}
           token: ${{ secrets.PRIVATES_GITHUB_PAT }}
           path: apps/web/data/articles
           fetch-depth: 0
@@ -200,7 +198,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: ooMia/oomia.github.io.docs
-          ref: main
+          ref: ${{ inputs.docs_revision }}
           token: ${{ secrets.PRIVATES_GITHUB_PAT }}
           path: test-results/lighthouse-baseline/apps/web/data/articles
           fetch-depth: 0
@@ -209,7 +207,8 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git -C test-results/lighthouse-baseline rev-parse HEAD)" = "$BASELINE_REVISION"
-          test "$(git -C apps/web/data/articles rev-parse HEAD)" = "$(git -C test-results/lighthouse-baseline/apps/web/data/articles rev-parse HEAD)"
+          test "$(git -C apps/web/data/articles rev-parse HEAD)" = "$DOCS_CHECKOUT_REVISION"
+          test "$(git -C test-results/lighthouse-baseline/apps/web/data/articles rev-parse HEAD)" = "$DOCS_CHECKOUT_REVISION"
           bash .github/scripts/record-content-revisions.sh
 
       - uses: pnpm/setup@v3
@@ -225,7 +224,6 @@ jobs:
         working-directory: test-results/lighthouse-baseline
         run: pnpm install --frozen-lockfile
 
-      - run: pnpm --filter web exec playwright install --with-deps chromium
       - name: Build baseline
         working-directory: test-results/lighthouse-baseline
         run: pnpm --filter web build
@@ -245,30 +243,12 @@ jobs:
       - name: Compare navigation performance
         run: |
           pnpm --filter web test:lighthouse \
-            --baseline-dist "$GITHUB_WORKSPACE/${{ matrix.first == 'pr' && 'apps/web/dist' || 'test-results/lighthouse-baseline/apps/web/dist' }}" \
-            --candidate-dist "$GITHUB_WORKSPACE/${{ matrix.first == 'pr' && 'test-results/lighthouse-baseline/apps/web/dist' || 'apps/web/dist' }}" \
-            --runs 12 --path "/${{ matrix.page }}" --modes mobile --interactions false \
+            --baseline-dist "$GITHUB_WORKSPACE/test-results/lighthouse-baseline/apps/web/dist" \
+            --candidate-dist "$GITHUB_WORKSPACE/apps/web/dist" \
+            --runs 3 --modes desktop,mobile --interactions false \
             --throttling-method "$THROTTLING_METHOD" \
             --output "$GITHUB_WORKSPACE/test-results/lighthouse-navigation"
 
-      - name: Print LCP detail
-        if: always()
-        run: |
-          cat > /tmp/detail.cjs <<'JS'
-          const fs = require("fs"), d = "test-results/lighthouse-navigation/";
-          const first = "${{ matrix.first }}", second = first === "pr" ? "main" : "pr";
-          for (const f of fs.readdirSync(d).filter((x) => /-mobile-\d+\.json$/.test(x))) {
-            const a = JSON.parse(fs.readFileSync(d + f)).audits;
-            const n = (id) => Math.round(a[id].numericValue);
-            const seen = [];
-            JSON.stringify(a["lcp-breakdown-insight"]?.details ?? null, (k, v) => { if (v && v.type === "node") seen.push([v.selector.slice(-70), v.nodeLabel.slice(0, 40), v.boundingRect]); return v; });
-            const fonts = a["network-requests"].details.items.filter((x) => x.resourceType === "Font").map((x) => Math.round(x.networkEndTime)).sort((x, y) => x - y);
-            const css = a["network-requests"].details.items.filter((x) => x.resourceType === "Stylesheet").map((x) => Math.round(x.networkEndTime));
-            const obs = a.metrics?.details?.items?.[0] ?? {};
-            console.log("LCP", JSON.stringify({ v: f.startsWith("baseline") ? first : second, f, fcp: n("first-contentful-paint"), lcp: n("largest-contentful-paint"), cls: a["cumulative-layout-shift"].numericValue, obsLcp: obs.observedLargestContentfulPaint, node: seen[0], css, fonts: [fonts[0], fonts.at(-1), fonts.length] }));
-          }
-          JS
-          node /tmp/detail.cjs
       - name: Publish medians and audit inventory
         if: always()
         run: |
@@ -290,12 +270,12 @@ jobs:
             audits,
           }, null, 2) + '\n');
           const rows = medians.map(({ variant, mode, successfulRuns, metrics, byType }) =>
-            `| ${variant} | ${mode} | ${successfulRuns}/5 | ${metrics.fcpMs ?? '-'} | ${metrics.lcpMs ?? '-'} | ${byType.Font?.transferBytes ?? '-'} | ${metrics.cls} | ${byType.Stylesheet?.transferBytes} |`);
+            `| ${variant} | ${mode} | ${successfulRuns}/3 | ${metrics.fcpMs ?? '-'} | ${metrics.lcpMs ?? '-'} | ${byType.Font?.transferBytes ?? '-'} |`);
           appendFileSync(process.env.GITHUB_STEP_SUMMARY, [
             '\n## Controlled navigation medians\n',
             `Docs snapshot: \`${process.env.DOCS_CHECKOUT_REVISION}\`\n`,
-            '| Build | Viewport | Successful runs | FCP ms | LCP ms | Font transfer B | CLS | CSS B |',
-            '| --- | --- | --- | --- | --- | --- | --- | --- |', ...rows, '',
+            '| Build | Viewport | Successful runs | FCP ms | LCP ms | Font transfer B |',
+            '| --- | --- | --- | --- | --- | --- |', ...rows, '',
             'Same runner, Chromium, Docs snapshot and local compressed server. This is not a deployed Pages audit. See the artifact for raw reports, warnings, traces and every audit ID.\n',
           ].join('\n'));
           NODE
@@ -303,6 +283,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: navigation-performance-${{ strategy.job-index }}
+          name: navigation-performance-${{ github.sha }}
           path: test-results/lighthouse-navigation/
           retention-days: 14
