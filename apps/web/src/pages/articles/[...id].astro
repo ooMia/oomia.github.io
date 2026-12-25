@@ -53,6 +53,7 @@ const social = articleSocial(
   import.meta.env["DOCS_REVISION"],
   socialImage,
 );
+const visual = articleVisual(metadata);
 const toc = article.headings.map((heading) => ({
   depth: heading.depth,
   title: heading.text,
@@ -62,6 +63,15 @@ const toc = article.headings.map((heading) => ({
 
 <RootLayout title={metadata.title} description={metadata.description}>
   <Font slot="head" cssVariable="--font-literata" />
+  {
+    /* This small cover is the largest contentful paint. Lazy loading alone finds
+      it after the fonts, whose downloads it would then wait behind. */
+  }
+  {
+    visual.src && (
+      <link slot="head" rel="preload" as="image" href={visual.src} />
+    )
+  }
   <ArticleSocialHead slot="head" {social} />
   {
     translated && (
@@ -92,7 +102,7 @@ const toc = article.headings.map((heading) => ({
     publishedAt={metadata.publishedAt?.toISOString()}
     updatedAt={metadata.updatedAt?.toISOString()}
     articleId={post.id}
-    visual={articleVisual(metadata)}
+    {visual}
     localeUrl={localizedArticleUrl(post.id, "en", import.meta.env.BASE_URL)}
     category={metadata.category}
     tags={metadata.tags}
