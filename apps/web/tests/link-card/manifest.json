@@ -23,11 +23,6 @@
         "🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍"
       ],
       "method": "inference"
-    },
-    "lilys": {
-      "projectId": 1,
-      "sourceId": 11,
-      "noteId": 111
     }
   },
   {
@@ -50,11 +45,6 @@
         "실제 적용으로 이어간다"
       ],
       "method": "fallback"
-    },
-    "lilys": {
-      "projectId": 2,
-      "sourceId": 22,
-      "noteId": 222
     }
   },
   {
@@ -62,12 +52,7 @@
     "title": "Basic <title>",
     "description": "v1 description",
     "generatedAt": "2026-10-07T00:00:00.000Z",
-    "summary": "First-slice compatible semantic record without optional v2 capabilities.",
-    "lilys": {
-      "projectId": 3,
-      "sourceId": 33,
-      "noteId": 333
-    }
+    "summary": "First-slice compatible semantic record without optional v2 capabilities."
   },
   {
     "url": "https://example.com/long-metadata",
@@ -79,11 +64,6 @@
       "siteName": "LongUnbrokenSiteNameLongUnbrokenSiteNameLongUnbrokenSiteNameLongUnbrokenSiteNameLongUnbrokenSiteNameLongUnbrokenSiteNameLongUnbrokenSiteNameLongUnbrokenSiteNameLongUnbrokenSiteNameLongUnbrokenSiteNameLongUnbrokenSiteNameLongUnbrokenSiteName",
       "resolvedUrl": "https://example.com/long-metadata",
       "fetchedAt": "2026-10-07T00:00:03.000Z"
-    },
-    "lilys": {
-      "projectId": 5,
-      "sourceId": 55,
-      "noteId": 555
     }
   }
 ]
