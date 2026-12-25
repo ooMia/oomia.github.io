@@ -131,3 +131,16 @@ describe("v2 optional presentation projection", () => {
       ).toEqual({ ...basic, presentation });
   });
 });
+
+describe("contract v2 extraction field", () => {
+  const basic = { url: "https://example.com/article", title: "Article" };
+  test.each([
+    { extractor: "direct-html", via: "direct" },
+    { extractor: "readray", via: "mcp", future: true },
+    { extractor: 42 },
+    "unexpected",
+    null,
+  ])("extraction %j never reaches or breaks the card", (extraction) => {
+    expect(projectExternalLinkRecord({ ...basic, extraction })).toEqual(basic);
+  });
+});

@@ -1,0 +1,15 @@
+[
+  {
+    "url": "https://example.com/v1-provider-failure",
+    "state": "unavailable",
+    "failure": "provider-failure",
+    "stage": "source"
+  },
+  {
+    "url": "https://example.com/v1-timeout",
+    "state": "unavailable",
+    "failure": "timeout",
+    "stage": "note",
+    "semanticRecoveryId": "recovery-2026-10-07"
+  }
+]
