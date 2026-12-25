@@ -12,7 +12,7 @@
     "prepare:content": "node scripts/prepare-content.mjs",
     "preview": "astro preview",
     "sync": "astro sync",
-    "test:built-site": "node tests/verify-article-social.mjs && node tests/verify-built-site.mjs",
+    "test:built-site": "node tests/verify-article-social.mjs && node tests/verify-built-site.mjs && node tests/verify-discovery.mjs",
     "test:docs-snapshot": "node tests/docs-snapshot-build.mjs",
     "test:e2e": "playwright test",
     "test:e2e:compat": "playwright test --grep @compat",
