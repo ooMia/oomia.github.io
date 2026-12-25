@@ -65,4 +65,14 @@ describe("Site environment input", () => {
       }).docsCheckoutRevision
     ).toBe("a".repeat(40));
   });
+
+  it("selects an installed diagram browser only when a channel is named", () => {
+    expect(
+      parseSiteEnvironment({ PLAYWRIGHT_CHANNEL: " chrome " }).browserChannel
+    ).toBe("chrome");
+    for (const PLAYWRIGHT_CHANNEL of [undefined, "", " "])
+      expect(
+        parseSiteEnvironment({ PLAYWRIGHT_CHANNEL }).browserChannel
+      ).toBeUndefined();
+  });
 });

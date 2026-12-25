@@ -8,7 +8,10 @@ import {
   articleProcessors,
   articleShikiConfig,
 } from "../../../src/lib/content/article-processors";
+import { setDiagramBrowser } from "../../../src/lib/content/mermaid";
 import resolveFixtureCard from "../resolver";
+
+setDiagramBrowser(process.env["PLAYWRIGHT_CHANNEL"]);
 const processors = articleProcessors(resolveFixtureCard);
 export default defineConfig({
   site: "https://example.test",

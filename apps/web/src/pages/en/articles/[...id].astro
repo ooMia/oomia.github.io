@@ -21,6 +21,7 @@ import {
 } from "@/lib/presentation/locale";
 import "@/styles/link-card.css";
 import { Font } from "astro:assets";
+import "virtual:article-fonts.css";
 import "@/styles/article-fonts.css";
 export async function getStaticPaths() {
   const records = await getArticleRecords();

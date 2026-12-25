@@ -14,6 +14,7 @@ import { loadEnv } from "vite-plus";
 
 import resolveLinkCardProps from "@/lib/content/link-card";
 
+import { articleFonts } from "./src/config/article-fonts";
 import { parseSiteEnvironment } from "./src/config/environment";
 import { fonts } from "./src/config/fonts";
 import {
@@ -22,6 +23,7 @@ import {
 } from "./src/lib/content/article-processors";
 import { verifyDocsConsumption } from "./src/lib/content/docs-consumption";
 import { resolvedDocsRevision } from "./src/lib/content/docs-revision";
+import { setDiagramBrowser } from "./src/lib/content/mermaid";
 import { themeCsp } from "./src/lib/security/theme-csp";
 
 const processors = articleProcessors(resolveLinkCardProps);
@@ -64,6 +66,7 @@ const environmentConfig: AstroUserConfig = {
             ...loadEnv(mode, webRoot, ""),
             ...process.env,
           });
+          setDiagramBrowser(environment.browserChannel);
           const docsRevision = resolvedDocsRevision(
             webRoot,
             environment.docsCheckoutMode,
@@ -147,7 +150,7 @@ const integrations = [
 ];
 
 const vite: AstroUserConfig["vite"] = {
-  plugins: [tailwindcss()],
+  plugins: [tailwindcss(), articleFonts()],
   build: {
     assetsInlineLimit: (path, content) => {
       // Small Unicode shards must remain same-origin font files. Vite's data:

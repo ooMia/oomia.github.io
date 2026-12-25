@@ -6,13 +6,23 @@ import { fromHtml } from "hast-util-from-html";
 import { createMermaidRenderer } from "mermaid-isomorphic";
 import { createHash } from "node:crypto";
 
+let browserChannel: string | undefined;
+
+/** Astro config names the installed browser before any diagram renders. */
+export function setDiagramBrowser(channel: string | undefined) {
+  browserChannel = channel;
+}
+
 // The renderer needs local package files only. Block browser network traffic,
 // including requests originating from authored Mermaid labels/configuration.
 const offlineChromium = new Proxy(chromium, {
   get(target, key) {
     if (key === "launch")
       return async (options: Parameters<BrowserType["launch"]>[0]) => {
-        const browser = await target.launch(options);
+        const browser = await target.launch({
+          ...options,
+          ...(browserChannel ? { channel: browserChannel } : {}),
+        });
         return new Proxy(browser, {
           get(browserTarget, browserKey) {
             if (browserKey === "newContext")
@@ -41,12 +51,7 @@ const offlineChromium = new Proxy(chromium, {
   },
 }) as BrowserType;
 
-const renderer = createMermaidRenderer({
-  browserType: offlineChromium,
-  launchOptions: process.env["PLAYWRIGHT_CHANNEL"]
-    ? { channel: process.env["PLAYWRIGHT_CHANNEL"] }
-    : {},
-});
+const renderer = createMermaidRenderer({ browserType: offlineChromium });
 const cache = new Map<
   string,
   Promise<{ light: DiagramImage; dark: DiagramImage; alt: string }>
