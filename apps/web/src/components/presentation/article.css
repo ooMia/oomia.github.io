@@ -89,8 +89,6 @@
   color: var(--muted-foreground);
   font-size: 17px;
   line-height: 1.9;
-  text-align: justify;
-  text-align-last: start;
 }
 
 .article-heading-content code {
@@ -117,7 +115,7 @@
   color: var(--focus);
   text-decoration: underline;
 }
-.article-header .tag-collection {
+.article-header .article-tags {
   margin-top: 12px;
 }
 .article-translation-notice {
@@ -370,13 +368,7 @@
   line-height: 1.55;
 }
 .article-body p {
-  text-align: justify;
-  text-align-last: start;
   text-indent: 1em;
-}
-/* Let long code wrap naturally without expanding its internal word spaces. */
-.article-body p:has(code) {
-  text-align: start;
 }
 .article-body :is(blockquote, li, td, th, figcaption, .callout, .link-card) p {
   text-indent: 0;
@@ -714,7 +706,7 @@
   .article-updated {
     display: none;
   }
-  .article-header .tag-collection {
+  .article-header .article-tags {
     margin-top: 8px;
   }
   .article-translation-notice {

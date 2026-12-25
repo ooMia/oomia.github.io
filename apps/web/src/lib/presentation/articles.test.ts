@@ -1,75 +1,55 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import {
-  articleCategory,
-  articleVisual,
-  buildTagIndex,
-  canonicalTag,
-  categoryLabel,
-  presentationTags,
-  sortedTags,
-} from "./articles";
+import type { Category } from "../content/taxonomy-values";
 
-describe("article presentation identity", () => {
-  it("consolidates authored tags into canonical presentation tags", () => {
-    const index = buildTagIndex([
-      { id: "a", tags: [" java ", "ＪＡＶＡ", "Map", "util", "Log"] },
-      { id: "a", tags: ["JAVA"] },
-      { id: "b", tags: ["java", "map", "junit", "annotation"] },
-      { id: "c", tags: ["other"] },
-    ]);
-    expect(index.counts).toEqual({ JAVA: 2, JUNIT: 1, OTHER: 1 });
-    expect(index.order).toEqual(["JAVA", "JUNIT", "OTHER"]);
-    expect(canonicalTag(" util ")).toBe("JAVA");
-    expect(canonicalTag("Log")).toBeNull();
-    expect(canonicalTag("unknown-tag")).toBe("UNKNOWN-TAG");
-    expect(sortedTags(["other", "map", "ＪＡＶＡ", "JAVA"], index)).toEqual([
-      "JAVA",
-      "OTHER",
-    ]);
-  });
+import { adjacentArticles, articleVisual, groupByYear } from "./articles";
 
-  it("caps each Article at three canonical tags in global order", () => {
-    const index = buildTagIndex([
-      { id: "a", tags: ["java", "junit", "docker", "macos"] },
-      { id: "b", tags: ["java", "junit"] },
-      { id: "c", tags: ["java"] },
-    ]);
-    expect(
-      presentationTags(["macos", "docker", "junit", "java"], index)
-    ).toEqual(["JAVA", "JUNIT", "DOCKER"]);
-  });
-
-  it("assigns one of three categories by stable Article identity", () => {
-    expect(articleCategory({ id: "tech/java/map", tags: ["java"] })).toBe(
-      "java"
-    );
-    expect(
-      articleCategory({
-        id: "tech/log/publishing-platform-1",
-        tags: ["astro"],
-      })
-    ).toBe("notes");
-    expect(
-      articleCategory({
-        id: "tech/troubleshoot/vscode-invalid-wsl-distribution",
-        tags: ["wsl"],
-      })
-    ).toBe("troubleshoot");
-    expect(articleCategory({ id: "new/article", tags: ["wsl"] })).toBe(
-      "troubleshoot"
-    );
-    expect(categoryLabel("java", "ko")).toBe("Java · 테스트");
-    expect(categoryLabel("java", "en")).toBe("Java & Testing");
-  });
-
+describe("article presentation", () => {
   it("keeps visual choices stable when listing order changes", () => {
     expect(
-      articleVisual({ id: "tech/java/map", title: "SortedMap", tags: ["java"] })
+      articleVisual({ id: "tech/java/map", title: "SortedMap", tags: ["JAVA"] })
         .kind
     ).toBe("flow");
     expect(
       articleVisual({ id: "new/article", title: "A `note`", tags: [] }).label
     ).toBe("A note");
+  });
+
+  it("groups by Seoul calendar year without reordering", () => {
+    const article = (id: string, date?: string) => ({
+      id,
+      publishedAt: date ? new Date(date) : undefined,
+    });
+    expect(
+      groupByYear([
+        article("a", "2025-12-31T15:00:00Z"),
+        article("b", "2025-12-31T14:59:59Z"),
+        article("c", "2025-01-01T00:00:00Z"),
+        article("d"),
+      ]).map(({ year, articles }) => [year, articles.map(({ id }) => id)])
+    ).toEqual([
+      ["2026", ["a"]],
+      ["2025", ["b", "c"]],
+      [null, ["d"]],
+    ]);
+  });
+
+  it("finds neighbors only within the same category", () => {
+    const article = (id: string, category: Category) => ({ id, category });
+    const listing = [
+      article("new", "Java & Engineering"),
+      article("infra", "Systems & Infra"),
+      article("middle", "Java & Engineering"),
+      article("old", "Java & Engineering"),
+    ];
+    const ids = (id: string) => {
+      const { older, newer } = adjacentArticles(listing, id);
+      return [older?.id, newer?.id];
+    };
+    expect(ids("new")).toEqual(["middle", undefined]);
+    expect(ids("middle")).toEqual(["old", "new"]);
+    expect(ids("old")).toEqual([undefined, "middle"]);
+    expect(ids("infra")).toEqual([undefined, undefined]);
+    expect(ids("missing")).toEqual([undefined, undefined]);
   });
 });

@@ -123,7 +123,7 @@ try {
   git(docs, "init");
   writeFileSync(
     join(docs, "content/articles/old.md"),
-    "---\ntitle: Old\ndescription: Old\nauthor: ooMia\n---\nOld pinned content.\n"
+    "---\ntitle: Old\ndescription: Old\nauthor: ooMia\ncategory: Dev Log & Workflow\ntags: [ASTRO]\n---\nOld pinned content.\n"
   );
   const stale = commit(docs, "Old Docs pin");
   git(
@@ -138,6 +138,8 @@ try {
     "title: Latest snapshot",
     "description: Fresh canonical content",
     "author: ooMia",
+    "category: Dev Log & Workflow",
+    "tags: [astro]",
     "---",
     "",
     "# Latest Docs canonical content",
@@ -152,6 +154,8 @@ try {
     "title: Native Markdown",
     "description: Native grammar",
     "author: ooMia",
+    "category: Dev Log & Workflow",
+    "tags: [astro]",
     "---",
     "",
     "[Native authored label](https://example.com/success)",

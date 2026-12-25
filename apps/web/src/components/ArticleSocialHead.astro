@@ -26,6 +26,7 @@ const { social, locale = "ko" } = Astro.props;
     <meta property="article:modified_time" content={social.modified} />
   )
 }
+<meta property="article:section" content={social.category} />
 {social.tags.map((tag) => <meta property="article:tag" content={tag} />)}
 <meta
   name="twitter:card"

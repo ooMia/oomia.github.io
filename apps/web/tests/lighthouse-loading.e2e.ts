@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 const base = (process.env["PRESENTATION_BASE"] ?? "").replace(/\/$/, "");
 
 for (const locale of ["ko", "en"] as const) {
-  test(`${locale} Home keeps prose fonts off its loading path and prioritizes its cover`, async ({
+  test(`${locale} Home keeps prose fonts off its loading path and defers card images`, async ({
     page,
   }) => {
     await page.goto(`${base}/${locale === "en" ? "en/" : ""}`);
@@ -27,20 +27,17 @@ for (const locale of ["ko", "en"] as const) {
       await expect(preload).toHaveAttribute("crossorigin");
     }
 
-    const cover = page.locator(".home-featured .home-cover img");
-    await expect(cover).toHaveAttribute("loading", "eager");
-    await expect(cover).toHaveAttribute("fetchpriority", "high");
-    await expect(cover).toHaveAttribute("width", "400");
-    await expect(cover).toHaveAttribute("height", "260");
-    for (const image of await page
-      .locator(".home-story .home-cover img")
-      .all()) {
+    const images = page.locator("[data-article-card] img");
+    expect(await images.count()).toBeGreaterThan(0);
+    for (const image of await images.all()) {
       await expect(image).toHaveAttribute("loading", "lazy");
-      await expect(image).not.toHaveAttribute("fetchpriority", "high");
+      await expect(image).toHaveAttribute("width", "64");
+      await expect(image).toHaveAttribute("height", "64");
     }
 
     const articleUrl = await page
-      .locator(".home-featured .home-cover")
+      .locator("[data-article-card]:has(img) .article-card-title a")
+      .first()
       .getAttribute("href");
     await page.goto(articleUrl!);
     await page.evaluate(() => document.fonts.ready);
@@ -64,21 +61,7 @@ for (const locale of ["ko", "en"] as const) {
     page,
   }) => {
     await page.goto(`${base}/${locale === "en" ? "en/" : ""}`);
-    const categoryLinks = page.locator(
-      ".tag-collection .tag-category a:visible"
-    );
-    expect(await categoryLinks.count()).toBeGreaterThan(0);
-    for (const link of await categoryLinks.all()) {
-      const label = (await link.textContent())!.trim();
-      await expect(link).toHaveAccessibleName(
-        locale === "en"
-          ? `Browse the ${label} category`
-          : `${label} 카테고리 글 모아보기`
-      );
-    }
-    const tagLinks = page.locator(
-      ".tag-collection .tag:not(.tag-category) a:visible"
-    );
+    const tagLinks = page.locator(".article-tags a:visible");
     expect(await tagLinks.count()).toBeGreaterThan(0);
     for (const link of await tagLinks.all()) {
       const tag = (await link.textContent())!.replace(/^#/, "").trim();
@@ -104,30 +87,3 @@ for (const locale of ["ko", "en"] as const) {
     }
   });
 }
-
-test("tag rows stay compact without folding or an overflow menu", async ({
-  page,
-}) => {
-  await page.goto(`${base}/`);
-  await page.evaluate(() => document.fonts.ready);
-  const collections = page.locator(".tag-collection");
-  expect(await collections.count()).toBeGreaterThan(0);
-  for (const collection of await collections.all()) {
-    await expect(collection.locator(".tag-overflow")).toHaveCount(0);
-    await expect(collection.locator(".tag-more")).toHaveCount(0);
-    await expect(collection.locator(".tag-category")).toHaveCount(1);
-    const tagCount = await collection
-      .locator(".tag:not(.tag-category)")
-      .count();
-    expect(tagCount).toBeLessThanOrEqual(3);
-    expect(await collection.locator(".tags a:visible").count()).toBe(
-      tagCount + 1
-    );
-  }
-  const picker = page.locator(".home-tag-pane button").filter({
-    hasText: /^#/,
-  });
-  const optionCount = await picker.count();
-  expect(optionCount).toBeGreaterThanOrEqual(8);
-  expect(optionCount).toBeLessThanOrEqual(14);
-});

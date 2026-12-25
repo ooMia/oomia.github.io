@@ -35,15 +35,6 @@ try {
     const activity = page.locator(
       'section[aria-labelledby="profile-activity"]'
     );
-    const linkCards = await activity
-      .locator(".home-activity-card")
-      .evaluateAll((cards) =>
-        cards.map((card) => ({
-          label: card.querySelector(".home-activity-card-label")?.textContent,
-          href: card.getAttribute("href"),
-        }))
-      );
-    const externalBadges = await activity.locator("img").count();
     const gravatarFrame = activity.getByTitle("gravatar card");
     await gravatarFrame.scrollIntoViewIfNeeded();
     const gravatar = await gravatarFrame.evaluate((frame) => {
@@ -64,7 +55,7 @@ try {
         await page.getByRole("button", { name: "Toggle Theme" }).click();
         await page.locator("html.dark").waitFor();
       }
-      // Provider SVGs can animate independently of the page's Web Animations API.
+      // Let the theme settle; the Gravatar frame paints independently.
       await page.waitForTimeout(2000);
       await page.evaluate(() => scrollTo(0, 0));
       await page.screenshot({
@@ -81,8 +72,6 @@ try {
         viewport: name,
         theme,
         dimensions,
-        linkCards,
-        externalBadges,
         gravatar,
       });
     }

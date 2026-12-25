@@ -1,56 +1,28 @@
 ---
-import { Font } from "astro:assets";
-import { HomeFrame } from "@/components/presentation/HomeFrame";
-import ProfileActivity from "@/components/presentation/ProfileActivity.astro";
+import HomeContent from "@/components/HomeContent.astro";
+import SeasonSwitcher from "@/components/SeasonSwitcher.astro";
+import { SiteFrame } from "@/components/presentation/SiteFrame";
 import RootLayout from "@/layouts/RootLayout.astro";
-import { getArticleRecords } from "@/lib/content/articles";
-import render from "@/lib/content/render";
-import {
-  articleCategory,
-  articleVisual,
-  buildTagIndex,
-  type HomeStory,
-  presentationTags,
-} from "@/lib/presentation/articles";
-import { withBasePath } from "@/lib/utils";
+import { localizedHomeUrl } from "@/lib/presentation/locale";
+import { Font } from "astro:assets";
 
-const records = await getArticleRecords();
-const tagIndex = buildTagIndex(records.map(({ metadata }) => metadata));
-const stories: HomeStory[] = await Promise.all(
-  records.map(async ({ entry, metadata }) => {
-    const rendered = await render(entry);
-    return {
-      id: entry.id,
-      title: metadata.title,
-      description: metadata.description,
-      url: withBasePath(`/articles/${entry.id}/`, import.meta.env.BASE_URL),
-      ...(metadata.publishedAt
-        ? { publishedAt: metadata.publishedAt.toISOString() }
-        : {}),
-      readingMinutes: Math.ceil(
-        rendered.remarkPluginFrontmatter.readingTime.minutes,
-      ),
-      tags: presentationTags(metadata.tags, tagIndex),
-      category: articleCategory({ id: entry.id, tags: metadata.tags }),
-      visual: articleVisual(metadata),
-    };
-  }),
-);
+const base = import.meta.env.BASE_URL;
 ---
 
 <RootLayout
   title="ooMia — 개발 기록과 실험"
   description="구조를 고민하고, 작게 실험하며, 오래 쓸 수 있는 소프트웨어를 만듭니다. ooMia의 개발 기록과 실험을 읽어보세요."
+  locale="ko"
 >
   <Font slot="head" cssVariable="--font-display" preload />
-  <HomeFrame
+  <SiteFrame
     pathname={Astro.url.pathname}
-    homeUrl={import.meta.env.BASE_URL}
-    localeUrl={withBasePath("/en/", import.meta.env.BASE_URL)}
-    {stories}
-    {tagIndex}
+    homeUrl={localizedHomeUrl("ko", base)}
+    locale="ko"
+    localeUrl={localizedHomeUrl("en", base)}
     client:load
   >
-    <ProfileActivity locale="ko" />
-  </HomeFrame>
+    <SeasonSwitcher slot="season-switcher" locale="ko" />
+    <HomeContent locale="ko" />
+  </SiteFrame>
 </RootLayout>

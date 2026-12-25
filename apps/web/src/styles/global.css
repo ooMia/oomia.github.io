@@ -2,6 +2,58 @@
 @import "fumadocs-ui/css/shadcn.css";
 @import "fumadocs-ui/css/preset.css";
 @import "@fontsource-variable/noto-sans-kr/index.css";
+/* Registered colors interpolate on the root alone, so a season change needs no
+   transition on any descendant. */
+@property --paper {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --surface {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --muted-foreground {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --line {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --focus {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --code-ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --code-bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --sb-thumb {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
 :root {
   --font-noto: "Noto Sans KR Variable", sans-serif;
   --hue: 145;
@@ -33,6 +85,58 @@
   --sb-thumb: oklch(0.46 0.025 var(--hue));
   color-scheme: dark;
 }
+/* Seasons change only hue and chroma around the shared lightness steps, which
+   keeps text contrast independent of the season and orthogonal to .dark. */
+:root[data-season="spring"] {
+  --hue: 150;
+  --focus: oklch(0.46 0.13 150);
+  --accent: oklch(0.88 0.14 128);
+}
+:root.dark[data-season="spring"] {
+  --focus: oklch(0.83 0.14 145);
+  --accent: oklch(0.42 0.09 145);
+}
+:root[data-season="summer"] {
+  --hue: 230;
+  --focus: oklch(0.45 0.13 250);
+  --accent: oklch(0.87 0.09 205);
+}
+:root.dark[data-season="summer"] {
+  --focus: oklch(0.82 0.1 220);
+  --accent: oklch(0.42 0.08 235);
+}
+:root[data-season="autumn"] {
+  --hue: 60;
+  --focus: oklch(0.46 0.12 42);
+  --accent: oklch(0.87 0.1 75);
+}
+:root.dark[data-season="autumn"] {
+  --focus: oklch(0.82 0.1 62);
+  --accent: oklch(0.42 0.08 48);
+}
+:root[data-season="winter"] {
+  --hue: 262;
+  --focus: oklch(0.44 0.1 272);
+  --accent: oklch(0.88 0.05 250);
+}
+:root.dark[data-season="winter"] {
+  --focus: oklch(0.82 0.08 262);
+  --accent: oklch(0.42 0.07 268);
+}
+/* Set briefly by SeasonSwitcher. Page load and light/dark changes stay instant. */
+:root[data-season-shift] {
+  transition:
+    --paper 1.2s ease-in-out,
+    --surface 1.2s ease-in-out,
+    --ink 1.2s ease-in-out,
+    --muted-foreground 1.2s ease-in-out,
+    --line 1.2s ease-in-out,
+    --focus 1.2s ease-in-out,
+    --accent 1.2s ease-in-out,
+    --code-ink 1.2s ease-in-out,
+    --code-bg 1.2s ease-in-out,
+    --sb-thumb 1.2s ease-in-out;
+}
 :root,
 :root.dark {
   --background: var(--paper);
@@ -62,6 +166,9 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
+  /* Korean wraps between words; overlong tokens may still break. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 [hidden] {
   display: none !important;

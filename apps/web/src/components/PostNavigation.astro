@@ -1,0 +1,111 @@
+---
+import { Icon } from "@/components/presentation/Icon";
+import { MetadataText } from "@/components/presentation/MetadataText";
+import type { ArticleStory } from "@/lib/presentation/articles";
+import { adjacentArticles } from "@/lib/presentation/articles";
+import type { SiteLocale } from "@/lib/presentation/locale";
+
+interface Props {
+  id: string;
+  stories: readonly ArticleStory[];
+  locale: SiteLocale;
+}
+const { id, stories, locale } = Astro.props;
+const text = (ko: string, en: string) => (locale === "en" ? en : ko);
+const { older, newer } = adjacentArticles(stories, id);
+const category = stories.find((story) => story.id === id)?.category;
+---
+
+{
+  (older || newer) && (
+    <nav
+      class="post-navigation"
+      aria-label={text(`${category} 이전/다음 글`, `More in ${category}`)}
+    >
+      <p>{category}</p>
+      {older && (
+        <a class="older" href={older.url} rel="prev">
+          <span>
+            <Icon name="arrow-left" />
+            {text("이전 글", "Previous")}
+          </span>
+          <strong lang={older.language}>
+            <MetadataText text={older.title} />
+          </strong>
+        </a>
+      )}
+      {newer && (
+        <a class="newer" href={newer.url} rel="next">
+          <span>
+            {text("다음 글", "Next")}
+            <Icon name="arrow-right" />
+          </span>
+          <strong lang={newer.language}>
+            <MetadataText text={newer.title} />
+          </strong>
+        </a>
+      )}
+    </nav>
+  )
+}
+
+<style>
+  .post-navigation {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 56px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+  p {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--focus);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  a {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    text-decoration: none;
+  }
+  a:hover {
+    border-color: var(--focus);
+  }
+  a span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted-foreground);
+    font-size: 11px;
+  }
+  a span :global(.ui-icon) {
+    width: 14px;
+    height: 14px;
+  }
+  strong {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.6;
+  }
+  .newer {
+    grid-column: 2;
+    text-align: right;
+  }
+  .newer span {
+    justify-content: flex-end;
+  }
+  @media (max-width: 540px) {
+    .post-navigation {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .newer {
+      grid-column: 1;
+    }
+  }
+</style>

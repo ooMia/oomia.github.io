@@ -1,0 +1,226 @@
+---
+// Decorative only. Four small line drawings share one box; CSS shows the active
+// season and animates transform/opacity alone, so nothing triggers layout.
+const range = (count: number) => Array.from({ length: count }, (_, i) => i);
+
+const petals = [
+  { x: 150, y: 70, r: 20 },
+  { x: 300, y: 40, r: -35 },
+  { x: 390, y: 150, r: 60 },
+  { x: 230, y: 210, r: 110 },
+  { x: 460, y: 250, r: -10 },
+];
+const branches = [
+  { from: [520, 380], to: [420, 262] },
+  { from: [420, 262], to: [330, 236] },
+  { from: [420, 262], to: [438, 152] },
+  { from: [438, 152], to: [352, 96] },
+  { from: [438, 152], to: [502, 74] },
+  { from: [330, 236], to: [262, 288] },
+] as const;
+
+// The pattern repeats every 160 units, matching the CSS drift distance.
+const contours = range(9).map((row) => {
+  const y = 40 + row * 38;
+  const wave = 10 + row * 1.6;
+  return `M-160 ${y}${range(5)
+    .map(() => `q40 ${-wave} 80 0t80 0`)
+    .join("")}`;
+});
+
+const cell = 52;
+const leaves = [
+  { column: 4, row: 1, r: 25 },
+  { column: 7, row: 2, r: -30 },
+  { column: 5, row: 4, r: 70 },
+  { column: 9, row: 5, r: 10 },
+  { column: 8, row: 0, r: 130 },
+];
+
+const flakes = [
+  { x: 400, y: 120, size: 74 },
+  { x: 250, y: 250, size: 40 },
+  { x: 500, y: 300, size: 30 },
+];
+const stars = [
+  [150, 90],
+  [230, 60],
+  [300, 130],
+  [250, 250],
+  [330, 330],
+  [500, 300],
+] as const;
+---
+
+<div class="season-ambient" aria-hidden="true">
+  <svg data-ambient="spring" viewBox="0 0 560 400">
+    {
+      branches.map(({ from: [x1, y1], to: [x2, y2] }) => (
+        <>
+          <path d={`M${x1} ${y1}Q${x1} ${(y1 + y2) / 2} ${x2} ${y2}`} />
+          <circle class="solid" cx={x2} cy={y2} r="4" />
+        </>
+      ))
+    }
+    {
+      petals.map(({ x, y, r }) => (
+        <g transform={`translate(${x} ${y}) rotate(${r})`}>
+          <path
+            class="tint drift"
+            d="M0 0C10 -14 26 -12 28 0C26 12 10 14 0 0Z"
+          />
+        </g>
+      ))
+    }
+  </svg>
+  <svg data-ambient="summer" viewBox="0 0 560 400">
+    <g class="tide">{contours.map((d) => <path d={d} />)}</g>
+  </svg>
+  <svg data-ambient="autumn" viewBox="0 0 560 400">
+    <g class="faint">
+      {range(11).map((i) => <path d={`M${i * cell} 0V400`} />)}
+      {range(8).map((i) => <path d={`M0 ${i * cell}H560`} />)}
+    </g>
+    {
+      leaves.map(({ column, row, r }) => (
+        <g transform={`translate(${column * cell} ${row * cell}) rotate(${r})`}>
+          <g class="sway">
+            <path class="tint" d="M0 0C4 -22 26 -34 48 -34C46 -12 30 4 0 0Z" />
+            <path d="M-10 8L34 -24" />
+          </g>
+        </g>
+      ))
+    }
+  </svg>
+  <svg data-ambient="winter" viewBox="0 0 560 400">
+    <path
+      class="faint"
+      d={`M${stars.map((point) => point.join(" ")).join("L")}`}></path>
+    {stars.map(([cx, cy]) => <circle class="solid" cx={cx} cy={cy} r="2.5" />)}
+    {
+      flakes.map(({ x, y, size }) => (
+        <g transform={`translate(${x} ${y}) scale(${size / 100})`}>
+          <g class="turn">
+            {range(6).map((arm) => (
+              <path
+                transform={`rotate(${arm * 60})`}
+                d="M0 0V-100M0 -45L-20 -65M0 -45L20 -65M0 -72L-14 -86M0 -72L14 -86"
+              />
+            ))}
+          </g>
+        </g>
+      ))
+    }
+  </svg>
+</div>
+
+<style>
+  .season-ambient {
+    position: absolute;
+    inset: 0 0 0 auto;
+    z-index: -1;
+    width: min(56%, 620px);
+    overflow: clip;
+    color: var(--focus);
+    pointer-events: none;
+    mask-image: linear-gradient(to right, transparent, #000 45%);
+  }
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    visibility: hidden;
+  }
+  :global([data-season="spring"]) [data-ambient="spring"],
+  :global([data-season="summer"]) [data-ambient="summer"],
+  :global([data-season="autumn"]) [data-ambient="autumn"],
+  :global([data-season="winter"]) [data-ambient="winter"] {
+    opacity: 0.4;
+    visibility: visible;
+  }
+  :global([data-season-shift]) svg {
+    transition:
+      opacity 1.2s ease-in-out,
+      visibility 1.2s;
+  }
+  path,
+  circle {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    vector-effect: non-scaling-stroke;
+  }
+  .solid {
+    fill: currentColor;
+    stroke: none;
+  }
+  .tint {
+    fill: var(--accent);
+  }
+  .faint {
+    opacity: 0.45;
+  }
+  .drift {
+    animation: drift 14s ease-in-out infinite alternate;
+  }
+  .tide {
+    animation: tide 24s linear infinite;
+  }
+  .sway {
+    animation: sway 9s ease-in-out infinite alternate;
+  }
+  .turn {
+    animation: turn 120s linear infinite;
+  }
+  /* Hidden seasons do no animation work. */
+  :global([data-season]:not([data-season="spring"])) .drift,
+  :global([data-season]:not([data-season="summer"])) .tide,
+  :global([data-season]:not([data-season="autumn"])) .sway,
+  :global([data-season]:not([data-season="winter"])) .turn {
+    animation: none;
+  }
+  g:nth-of-type(even) > :is(.drift, .sway) {
+    animation-delay: -6s;
+  }
+  @keyframes drift {
+    to {
+      transform: translate(-26px, 30px) rotate(50deg);
+    }
+  }
+  @keyframes tide {
+    to {
+      transform: translateX(160px);
+    }
+  }
+  @keyframes sway {
+    from {
+      transform: rotate(-9deg);
+    }
+    to {
+      transform: translateY(8px) rotate(9deg);
+    }
+  }
+  @keyframes turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @media (max-width: 800px) {
+    .season-ambient {
+      width: 72%;
+    }
+    :global([data-season]) svg[data-ambient] {
+      opacity: 0.22;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .drift,
+    .tide,
+    .sway,
+    .turn {
+      animation: none;
+    }
+  }
+</style>

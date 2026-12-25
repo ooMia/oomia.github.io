@@ -1,0 +1,228 @@
+---
+import { getActivity } from "@/lib/activity";
+import { localeDate, type SiteLocale } from "@/lib/presentation/locale";
+import { ACTIVITY_GITHUB_TOKEN } from "astro:env/server";
+
+interface Props {
+  locale: SiteLocale;
+}
+const { locale } = Astro.props;
+const text = (ko: string, en: string) => (locale === "en" ? en : ko);
+const { github, solvedac } = await getActivity(ACTIVITY_GITHUB_TOKEN);
+
+const number = new Intl.NumberFormat(locale === "en" ? "en-US" : "ko-KR");
+const days = (count: number) =>
+  text(`${number.format(count)}일`, `${number.format(count)} d`);
+const updated = localeDate(new Date(), locale);
+
+// One user unit per day keeps hover targets and the line on the same grid.
+const height = 32;
+const peak = Math.max(1, ...(github?.days.map(({ count }) => count) ?? []));
+const points = (github?.days ?? []).map((day, index) => ({
+  ...day,
+  x: index + 0.5,
+  y: height - 1 - (day.count / peak) * (height - 3),
+}));
+const line = points
+  .map(({ x, y }, index) => `${index ? "L" : "M"}${x} ${y.toFixed(2)}`)
+  .join("");
+const area = points.length
+  ? `${line}L${points.at(-1)!.x} ${height}L${points[0]!.x} ${height}Z`
+  : "";
+---
+
+<div class="activity-stats">
+  <section class="activity-card" data-activity="github">
+    <h3>
+      <a
+        href="https://github.com/ooMia"
+        target="_blank"
+        rel="noopener noreferrer">GitHub</a
+      >
+      <span>{text("최근 90일", "Last 90 days")}</span>
+    </h3>
+    {
+      github ? (
+        <>
+          <svg
+            class="activity-sparkline"
+            viewBox={`0 0 ${points.length} ${height}`}
+            preserveAspectRatio="none"
+            role="img"
+            aria-label={text(
+              `최근 90일 일별 기여. 합계 ${number.format(github.total)}회, 하루 최대 ${number.format(peak)}회`,
+              `Daily contributions over the last 90 days: ${number.format(github.total)} in total, at most ${number.format(peak)} in a day`,
+            )}
+          >
+            <path class="activity-area" d={area} />
+            <path class="activity-line" d={line} />
+            {points.map(({ date, count }, index) => (
+              <rect x={index} y="0" width="1" height={height}>
+                <title>{`${date}: ${number.format(count)}`}</title>
+              </rect>
+            ))}
+          </svg>
+          <dl>
+            <div>
+              <dt>{text("기여", "Contributions")}</dt>
+              <dd>{number.format(github.total)}</dd>
+            </div>
+            <div>
+              <dt>{text("현재 스트릭", "Current streak")}</dt>
+              <dd>{days(github.currentStreak)}</dd>
+            </div>
+            <div>
+              <dt>{text("1년 내 최장", "Longest in a year")}</dt>
+              <dd>{days(github.longestStreak)}</dd>
+            </div>
+          </dl>
+        </>
+      ) : (
+        <p class="activity-missing">
+          {text(
+            "활동 기록은 GitHub 프로필에서 볼 수 있습니다.",
+            "See the GitHub profile for recent activity.",
+          )}
+        </p>
+      )
+    }
+  </section>
+  <section class="activity-card" data-activity="solvedac">
+    <h3>
+      <a
+        href="https://solved.ac/profile/hs1891179"
+        target="_blank"
+        rel="noopener noreferrer">solved.ac</a
+      >
+      <span>{text("알고리즘", "Algorithms")}</span>
+    </h3>
+    {
+      solvedac ? (
+        <dl class="activity-solved">
+          <div class="activity-tier">
+            <dt>{text("티어", "Tier")}</dt>
+            <dd>{solvedac.tier}</dd>
+          </div>
+          <div>
+            <dt>{text("해결한 문제", "Solved")}</dt>
+            <dd>{number.format(solvedac.solvedCount)}</dd>
+          </div>
+          <div>
+            <dt>{text("최장 스트릭", "Longest streak")}</dt>
+            <dd>{days(solvedac.maxStreak)}</dd>
+          </div>
+        </dl>
+      ) : (
+        <p class="activity-missing">
+          {text(
+            "풀이 기록은 solved.ac 프로필에서 볼 수 있습니다.",
+            "See the solved.ac profile for solved problems.",
+          )}
+        </p>
+      )
+    }
+  </section>
+</div>
+{
+  (github || solvedac) && (
+    <p class="activity-updated">
+      {text(`${updated} 배포 시점 기준`, `As of the ${updated} release`)}
+    </p>
+  )
+}
+
+<style>
+  .activity-stats {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 20px;
+  }
+  .activity-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    min-width: 0;
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+  h3 {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  h3 a:hover {
+    color: var(--focus);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  h3 span,
+  dt,
+  .activity-missing,
+  .activity-updated {
+    color: var(--muted-foreground);
+    font-size: 11px;
+    font-weight: 400;
+  }
+  .activity-missing,
+  .activity-updated {
+    margin: 0;
+  }
+  .activity-updated {
+    margin-top: 10px;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+  }
+  dd {
+    margin: 2px 0 0;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .activity-solved {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .activity-tier {
+    grid-column: 1 / -1;
+  }
+  .activity-tier dd {
+    color: var(--focus);
+    font-size: 30px;
+    line-height: 1.3;
+  }
+  .activity-sparkline {
+    display: block;
+    width: 100%;
+    height: 56px;
+  }
+  .activity-line {
+    fill: none;
+    stroke: var(--focus);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .activity-area {
+    fill: var(--focus);
+    opacity: 0.12;
+  }
+  .activity-sparkline rect {
+    fill: transparent;
+  }
+  .activity-sparkline rect:hover {
+    fill: color-mix(in oklch, var(--ink), transparent 82%);
+  }
+  @media (max-width: 800px) {
+    .activity-stats {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

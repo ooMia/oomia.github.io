@@ -38,6 +38,7 @@ export function articleSocial(
     description: metadata.description,
     siteName: "ooMia",
     author: metadata.author.profileUrl,
+    category: metadata.category,
     tags: metadata.tags,
     published,
     modified,
@@ -55,7 +56,8 @@ export function articleSocial(
       },
       ...(published ? { datePublished: published } : {}),
       ...(modified ? { dateModified: modified } : {}),
-      ...(metadata.tags.length ? { keywords: metadata.tags.join(", ") } : {}),
+      articleSection: metadata.category,
+      keywords: metadata.tags.join(", "),
     }).replace(/</g, "\\u003c"),
   };
 }

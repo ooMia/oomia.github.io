@@ -141,7 +141,7 @@ test(
     await page.reload();
     await expect(page.locator("html")).toHaveClass(/dark/);
     await page.getByRole("button", { name: "Toggle Theme" }).click();
-    await page.locator(".home-featured .home-cover").click();
+    await page.locator(".article-card-title a").first().click();
     await expect(page).toHaveURL(new RegExp(`${base}/articles/`));
     await expect(page.locator("html")).not.toHaveClass(/dark/);
     await page.keyboard.press("d");
