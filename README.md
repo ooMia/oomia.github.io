@@ -93,7 +93,7 @@ This boundary follows [Astro environment variables](https://docs.astro.build/en/
 
 `FILTER_DRAFT_ARTICLES=true` excludes `draft: true` entries from both article discovery and generated routes. It remains opt-in and is currently left disabled, so Pages continues to expose the canonical draft corpus.
 
-Native Mermaid fences are rendered to SVG during content sync/build using local Chromium with browser network requests blocked. Install the matching Playwright browser before sync, typecheck or build; on Linux CI use `playwright install --with-deps chromium`. `PLAYWRIGHT_CHANNEL=chrome` can select installed Chrome locally. Reader pages do not load Mermaid. See the [rendering contract](docs/content-consumption-contract.md#native-code-tables-and-mermaid).
+Native Mermaid fences are rendered to SVG during content sync/build using local Chromium with browser network requests blocked. Install the matching Playwright browser before sync, typecheck or build; on Linux CI use `playwright install --with-deps chromium`. `PLAYWRIGHT_CHANNEL=chrome` can select installed Chrome locally, from the environment or `apps/web/.env`; config reads it through the same `environment.ts` boundary. Reader pages do not load Mermaid. See the [rendering contract](docs/content-consumption-contract.md#native-code-tables-and-mermaid).
 
 ## Browser validation
 

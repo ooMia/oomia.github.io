@@ -7,6 +7,7 @@ export interface SiteEnvironment {
   readonly filterDraftArticles: boolean;
   readonly docsCheckoutMode: DocsCheckoutMode;
   readonly docsCheckoutRevision: string | undefined;
+  readonly browserChannel: string | undefined;
 }
 
 export function draftFilterEnabled(value: string | undefined) {
@@ -46,5 +47,6 @@ export function parseSiteEnvironment(input: EnvironmentInput): SiteEnvironment {
     filterDraftArticles: draftFilterEnabled(input["FILTER_DRAFT_ARTICLES"]),
     docsCheckoutMode: mode as DocsCheckoutMode,
     docsCheckoutRevision: revision,
+    browserChannel: input["PLAYWRIGHT_CHANNEL"]?.trim() || undefined,
   };
 }

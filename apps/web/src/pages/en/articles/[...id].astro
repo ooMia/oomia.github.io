@@ -21,6 +21,7 @@ import {
 } from "@/lib/presentation/locale";
 import "@/styles/link-card.css";
 import { Font } from "astro:assets";
+import "virtual:article-fonts.css";
 import "@/styles/article-fonts.css";
 export async function getStaticPaths() {
   const records = await getArticleRecords();
@@ -83,6 +84,7 @@ const social = translated
       }).replace(/</g, "\\u003c"),
     }
   : originalSocial;
+const visual = articleVisual(metadata);
 const toc = article.headings.map((h) => ({
   depth: h.depth,
   title: h.text,
@@ -92,6 +94,15 @@ const toc = article.headings.map((h) => ({
 
 <RootLayout title={display.title} description={display.description} locale="en">
   <Font slot="head" cssVariable="--font-literata" />
+  {
+    /* This small cover is the largest contentful paint. Lazy loading alone finds
+      it after the fonts, whose downloads it would then wait behind. */
+  }
+  {
+    visual.src && (
+      <link slot="head" rel="preload" as="image" href={visual.src} />
+    )
+  }
   <ArticleSocialHead slot="head" {social} locale={translated ? "en" : "ko"} />
   {!translated && <meta slot="head" name="robots" content="noindex,follow" />}
   {
@@ -133,7 +144,7 @@ const toc = article.headings.map((h) => ({
     translated={!!translated}
     fallback={!translated}
     articleId={post.id}
-    visual={articleVisual(metadata)}
+    {visual}
     title={display.title}
     description={display.description}
     author={metadata.author}

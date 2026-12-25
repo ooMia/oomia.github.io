@@ -87,6 +87,10 @@ const base = `/${(args.get("base") ?? "").replace(/^\/+|\/+$/g, "")}`.replace(
   /\/$/,
   ""
 );
+// One page under the served base, e.g. "articles/tech/java/map/". Home by default.
+const pagePath = (args.get("path") ?? "").replace(/^\/+/, "");
+if (pagePath && args.get("interactions") !== "false")
+  throw new Error("--path measures navigation only; add --interactions false");
 const contentTypes = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -501,6 +505,7 @@ const metadata = {
   modes,
   profiles,
   basePath: base || "/",
+  pagePath: pagePath || "/",
   throttlingMethod,
   server: {
     compression: "gzip level 6 for text/JS/CSS/SVG/JSON/XML",
@@ -545,7 +550,7 @@ for (const variant of variants) {
             ],
           });
           try {
-            const result = await lighthouse(server.url, {
+            const result = await lighthouse(server.url + pagePath, {
               port: chrome.port,
               output: "json",
               logLevel: "error",

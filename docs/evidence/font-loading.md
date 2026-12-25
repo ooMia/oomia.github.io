@@ -43,3 +43,21 @@ In that final mobile comparison, initial transfer fell **477,370 → 453,076 B**
 The focused theme/CSP/loading check also exposed small fonts being inlined as `data:` URLs ([failed check](https://github.com/ooMia/oomia.github.io/actions/runs/38898334345)). The retained fix prevents font-file inlining and preserves `font-src 'self'`; the same ten desktop/mobile checks [passed at `800b181`](https://github.com/ooMia/oomia.github.io/actions/runs/38898575185). CSP was not relaxed to satisfy the test. Subsequent product changes only adjust the cover ratio.
 
 Mobile FCP ≤1.8s is met in the recorded candidate medians; reliable LCP ≤2.5s and elimination of the intermittent shift are **not established**. Provider internals, Pages CDN latency/headers and all Article routes remain outside this measurement. No merge, deployment or public performance audit is claimed. The earlier audit-ID cause/owner ledger remains in [the navigation evidence](lighthouse-navigation/README.md). [Astro Fonts](https://docs.astro.build/en/guides/fonts/) and [Fontsource](https://fontsource.org/docs/getting-started/introduction) own the supported loading paths.
+
+## Article follow-up, 2026-12-25
+
+The comparison above covers Home only. This one covers mobile Article navigation, with the same harness, Lighthouse version and request-level (`devtools`) throttling. Both builds used Docs `a5c07e3e3ac12c10db8621ab5c6395b580aa2d56` on the same runner. Baseline is main `129ab837d0c5224772a6a03d1ada9dab7b9bbad1`; candidate is `af7927ad`, whose workflow-only changes were removed afterwards. Each Article has 24 runs per build, half with each build measured first ([run](https://github.com/ooMia/oomia.github.io/actions/runs/51745732183)).
+
+| Mobile median (24 runs) | `tech/java/map` baseline → candidate | `tech/log/tdd-dev-flow` baseline → candidate |
+| --- | --- | --- |
+| FCP | 1.833 → 1.781 s | 1.824 → 1.768 s |
+| LCP | 2.428 → 1.781 s | 2.447 → 1.775 s |
+| Slowest LCP | 5.732 → 2.030 s | 4.318 → 2.091 s |
+| CLS | 0.119 → 0.118 | 0.000 → 0.000 |
+
+- **Header cover:** the Article LCP element is the decorative 1–2 KB header SVG. Lazy loading finds it only after layout, when 21–32 font files are already queued, so it sometimes arrived after all of them. A route-level image preload requests it from the head. The image element itself stays lazy.
+- **Stylesheet order:** Gowun Batang 400 and 700 repeat the same Unicode ranges more than gzip's 32 KB window apart. Listing both weights per subset, without the unused woff sources, reduces initial stylesheet transfer from 81,355 to 66,681 B. Font requests and bytes are unchanged.
+- **Why both:** in three earlier batches without the cover preload, mobile LCP exceeded 5 s in 5 of 88 candidate runs and 4 of 88 main runs ([first](https://github.com/ooMia/oomia.github.io/actions/runs/51741371277), [reversed order](https://github.com/ooMia/oomia.github.io/actions/runs/51742645266), [diagnosis](https://github.com/ooMia/oomia.github.io/actions/runs/51744124824)). The stylesheet change alone therefore did not cause or fix that delay. With the preload, none of 48 candidate runs exceeded 2.1 s.
+- **Home:** this change does not touch it. In ten mobile runs LCP stayed within 1.64–1.87 s and CLS at 0.0013, so the earlier intermittent shift did not recur; the featured cover that it involved is no longer on the page.
+
+Unresolved: Article text still moves when Korean fonts replace the system fallback, with mobile CLS up to 0.149 in both builds. The local server uses HTTP/1.1, so the size of the LCP gain on the public host is not established.
