@@ -6,6 +6,7 @@ import { CATEGORIES, CATEGORY_SLUGS } from "./taxonomy-values";
 describe("Article taxonomy", () => {
   test("normalizes authored tag case before validating the closed set", () => {
     expect(tagsSchema.parse(["java", " JUnit "])).toEqual(["JAVA", "JUNIT"]);
+    expect(tagsSchema.parse(["agent"])).toEqual(["AGENT"]);
     expect(tagsSchema.safeParse(["kotlin"]).success).toBe(false);
   });
 
