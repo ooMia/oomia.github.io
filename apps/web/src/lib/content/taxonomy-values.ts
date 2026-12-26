@@ -18,6 +18,7 @@ export const TAGS = [
   "WSL",
   "PRECOURSE",
   "AUTOMATION",
+  "AGENT",
 ] as const;
 
 export type Category = (typeof CATEGORIES)[number];

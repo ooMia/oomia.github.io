@@ -36,7 +36,7 @@ Git-derived fallback을 위해 CI는 parent Site checkout을 shallow로 유지�
 [taxonomy-values.ts](../apps/web/src/lib/content/taxonomy-values.ts)가 카테고리와 태그의 유일한 목록이다. schema, 필터, 검색, RSS와 migration script가 모두 이 목록을 읽는다.
 
 - `category`: `Systems & Infra`, `Java & Engineering`, `Dev Log & Workflow` 중 정확히 하나
-- `tags`: 중복 없이 1~3개. `JAVA`, `JUNIT`, `TDD`, `REGEX`, `TROUBLESHOOT`, `INTELLIJ`, `ASTRO`, `CONTAINER`, `WSL`, `PRECOURSE`, `AUTOMATION`
+- `tags`: 중복 없이 1~3개. `JAVA`, `JUNIT`, `TDD`, `REGEX`, `TROUBLESHOOT`, `INTELLIJ`, `ASTRO`, `CONTAINER`, `WSL`, `PRECOURSE`, `AUTOMATION`, `AGENT`
 
 목록 밖의 값이나 누락된 필드는 해당 글을 지목하며 sync를 실패시킨다. Docs의 글 template이나 metadata 생성기를 바꿀 때도 이 목록을 따라야 한다. 기존 글은 Docs checkout에서 변환한다. 변환 규칙이 없는 값이 하나라도 있으면 아무 파일도 쓰지 않는다.
 
