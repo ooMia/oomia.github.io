@@ -54,9 +54,18 @@ jobs:
           token: ${{ secrets.PRIVATES_GITHUB_PAT }}
           path: apps/web/data/articles
           fetch-depth: 0
+      - name: Resolve and verify report artifacts from canvas-core-mcp
+        if: steps.publication.outputs.publish == 'true'
+        env:
+          REPORTS_READ_TOKEN: ${{ secrets.PRIVATES_GITHUB_PAT }}
+          GITHUB_TOKEN: ${{ github.token }}
+          REPORTS_REQUIRED: "1"
+        run: node .github/scripts/resolve-reports.mjs
       - name: Record content revisions
         if: steps.publication.outputs.publish == 'true'
         shell: bash
+        env:
+          REPORTS_REQUIRED: "1"
         run: bash .github/scripts/record-content-revisions.sh
       - uses: withastro/action@v6
         if: steps.publication.outputs.publish == 'true'
