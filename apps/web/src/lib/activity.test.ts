@@ -1,11 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
-import {
-  getActivity,
-  parseGithubActivity,
-  parseSolvedacActivity,
-  tierName,
-} from "./activity";
+import { getActivity, parseGithubActivity } from "./activity";
 
 function calendar(counts: number[]) {
   const days = counts.map((contributionCount, index) => ({
@@ -62,34 +57,16 @@ describe("GitHub activity", () => {
   });
 });
 
-describe("solved.ac activity", () => {
-  it("names tier boundaries", () => {
-    expect([0, 1, 5, 6, 15, 16, 30, 31].map(tierName)).toEqual([
-      "Unrated",
-      "Bronze V",
-      "Bronze I",
-      "Silver V",
-      "Gold I",
-      "Platinum V",
-      "Ruby I",
-      "Master",
-    ]);
-  });
-
-  it("projects only displayed fields and rejects unexpected data", () => {
-    expect(
-      parseSolvedacActivity({ tier: 11, solvedCount: 3, maxStreak: 2, bio: "" })
-    ).toEqual({ tier: "Gold V", solvedCount: 3, maxStreak: 2 });
-    expect(() => parseSolvedacActivity({ tier: 99 })).toThrow();
-  });
-});
-
-it("turns provider failures into missing data and requests each provider once", async () => {
+it("shares a failed GitHub request between both homepages", async () => {
   const fetch = vi.fn(async () => new Response("challenge", { status: 403 }));
   vi.stubGlobal("fetch", fetch);
   vi.spyOn(console, "warn").mockImplementation(() => {});
-  const missing = { github: undefined, solvedac: undefined };
+  const missing = { github: undefined };
   expect(await getActivity("token")).toEqual(missing);
   expect(await getActivity("token")).toEqual(missing);
-  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(fetch).toHaveBeenCalledWith(
+    "https://api.github.com/graphql",
+    expect.objectContaining({ method: "POST" })
+  );
 });

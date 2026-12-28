@@ -72,19 +72,36 @@ test(
       await link.focus();
       await expect(link).toBeFocused();
     }
+    await expect(page.locator(".home-report")).toHaveAttribute(
+      "href",
+      `${base}/reports/2026/`
+    );
+    const surfaces = () =>
+      page.locator(".home-profile, .gravatar-surface").evaluateAll((items) =>
+        items.map((el) => {
+          const css = getComputedStyle(el);
+          return [css.backgroundColor, css.borderTopColor, css.borderTopWidth];
+        })
+      );
+    const light = await surfaces();
+    expect(light).toHaveLength(2);
+    expect(light[0]).toEqual(light[1]);
+    expect(light[0]![2]).toBe("1px");
     await page.locator(activitySelector).scrollIntoViewIfNeeded();
     // Statistics are part of the built page, never remote badge images.
     await expect(page.locator(`${activitySelector} img`)).toHaveCount(0);
-    for (const [name, href] of [
-      ["GitHub", "https://github.com/ooMia"],
-      ["solved.ac", "https://solved.ac/profile/hs1891179"],
-    ] as const)
-      await expect(
-        page.locator(activitySelector).getByRole("link", { name, exact: true })
-      ).toHaveAttribute("href", href);
+    const activity = page.locator(activitySelector);
+    await expect(activity.locator("[data-activity]")).toHaveCount(1);
+    await expect(
+      activity.getByRole("link", { name: "GitHub", exact: true })
+    ).toHaveAttribute("href", "https://github.com/ooMia");
     await noOverflow(page);
     await page.getByRole("button", { name: "Toggle Theme" }).click();
     await expect(page.locator("html")).toHaveClass(/dark/);
+    const dark = await surfaces();
+    expect(dark[0]).toEqual(dark[1]);
+    expect(dark[0]![0]).not.toBe(light[0]![0]);
+    expect(dark[0]![1]).not.toBe(light[0]![1]);
     await noOverflow(page);
     await page.reload();
     await expect(page.locator("html")).toHaveClass(/dark/);
@@ -99,20 +116,22 @@ test("cards use an eyebrow, grouped years and consolidated tags", async ({
   await page.goto(`${base}/`);
   // No reverse list numbers remain.
   await expect(page.locator(".home-story-number")).toHaveCount(0);
-  await expect(page.locator(".home-year")).not.toHaveCount(0);
-  for (const group of await page.locator(".home-year").all()) {
-    await expect(group.locator(".home-year-heading")).not.toBeEmpty();
-    expect(await group.locator(".home-story").count()).toBeGreaterThan(0);
+  await expect(page.locator("[data-article-group]")).not.toHaveCount(0);
+  for (const group of await page.locator("[data-article-group]").all()) {
+    await expect(group.locator("h3")).not.toBeEmpty();
+    expect(await group.locator("[data-article-card]").count()).toBeGreaterThan(
+      0
+    );
   }
   // Eyebrow (date · reading time) precedes the title, then the description.
   const order = await page
-    .locator(".home-story-copy")
+    .locator(".article-card-copy")
     .first()
     .evaluate((copy) => {
-      const eyebrow = copy.querySelector(".home-story-eyebrow");
-      const title = copy.querySelector(".home-story-title");
-      const description = copy.querySelector(".home-story-description");
-      const tags = copy.querySelector(".tag-collection");
+      const eyebrow = copy.querySelector(".article-card-meta");
+      const title = copy.querySelector(".article-card-title");
+      const description = copy.querySelector(".article-card-description");
+      const tags = copy.querySelector(".article-tags");
       const follows = (a: Element | null, b: Element | null) =>
         Boolean(
           a &&
@@ -121,7 +140,7 @@ test("cards use an eyebrow, grouped years and consolidated tags", async ({
         );
       return {
         eyebrowHasTime: Boolean(eyebrow?.querySelector("time")),
-        eyebrowHasReading: /\d+\s*min read/.test(eyebrow?.textContent ?? ""),
+        eyebrowHasReading: /\d+\s*분 읽기/.test(eyebrow?.textContent ?? ""),
         eyebrowBeforeTitle: follows(eyebrow, title),
         titleBeforeDescription: follows(title, description),
         descriptionBeforeTags: follows(description, tags),
@@ -134,86 +153,86 @@ test("cards use an eyebrow, grouped years and consolidated tags", async ({
     titleBeforeDescription: true,
     descriptionBeforeTags: true,
   });
-  // Each card shows one category chip and at most three tags.
-  for (const tags of await page
-    .locator(".home-story-copy .tag-collection")
-    .all()) {
-    await expect(tags.locator(".tag-category")).toHaveCount(1);
-    expect(await tags.locator('a[href*="?tag="]').count()).toBeLessThanOrEqual(
-      3
+  // The filter offers exactly the tags on the published cards, including singletons.
+  const tags = new Set<string>();
+  for (const card of await page.locator("[data-article-card]").all()) {
+    await expect(card.locator(".article-card-category")).toHaveText(
+      (await card.getAttribute("data-category"))!
     );
-    expect(await tags.locator(".tag-overflow, .tag-more").count()).toBe(0);
+    const badges = card.locator('.article-tags a[href*="?tags="]');
+    expect(await badges.count()).toBeLessThanOrEqual(3);
+    const labels = await badges.allTextContents();
+    expect(labels).toEqual(
+      (await card.getAttribute("data-tags"))!
+        .split(",")
+        .filter(Boolean)
+        .map((tag) => "#" + tag)
+    );
+    for (const label of labels) tags.add(label.slice(1));
   }
-  // The tag picker is consolidated and no longer lists one-off tags.
-  const tagButtons = page.locator(".home-tag-pane button").filter({
-    hasText: /^#/,
-  });
-  const tagCount = await tagButtons.count();
-  expect(tagCount).toBeGreaterThanOrEqual(8);
-  expect(tagCount).toBeLessThanOrEqual(14);
-  await expect(
-    page.locator(".home-tag-pane button", { hasText: "#UTIL" })
-  ).toHaveCount(0);
-  await expect(
-    page.locator(".home-tag-pane button", { hasText: "#MAP" })
-  ).toHaveCount(0);
+  const available = await page
+    .locator("[data-filter-tag]")
+    .evaluateAll((items) =>
+      items.map((el) => el.getAttribute("data-filter-tag"))
+    );
+  expect(available).toHaveLength(tags.size);
+  expect(new Set(available)).toEqual(tags);
 });
 
-test("category, tag and year filters stay in the URL with an empty reset", async ({
+test("category and tag filters preserve the URL, year groups and empty reset", async ({
   page,
 }) => {
   await mockGravatar(page);
   await page.goto(`${base}/`);
   const tabs = page.getByRole("group", { name: "카테고리", exact: true });
-  const java = tabs.getByRole("button", { name: /^Java · 테스트/ });
+  const java = tabs.getByRole("button", { name: /^Java & Engineering/ });
   await java.click();
   await expect
     .poll(() => new URL(page.url()).searchParams.get("category"))
-    .toBe("java");
-  await expect(
-    page.getByRole("heading", { name: "Java · 테스트", level: 2 })
-  ).toBeVisible();
-  await expect(page.locator(".home-featured")).toHaveCount(0);
-  const count = await page
-    .locator(articlesSelector)
-    .getByRole("heading", { level: 3 })
-    .count();
-  expect(count).toBeGreaterThan(0);
-  // Every visible year group has at least one Article (empty years never render).
-  for (const group of await page.locator(".home-year").all())
-    expect(await group.locator(".home-story").count()).toBeGreaterThan(0);
-  // A tag that never co-occurs with the category yields the empty state.
-  await page.locator(".home-tag-picker summary").press("Enter");
-  await page
-    .locator(".home-tag-pane button")
-    .filter({ hasText: /^#NETWORK\s*\(/ })
-    .click();
+    .toBe("java-engineering");
+  await expect(java).toHaveAttribute("aria-pressed", "true");
+  const groups = page.locator("[data-article-group]:visible");
+  expect(await groups.count()).toBeGreaterThan(0);
+  for (const group of await groups.all()) {
+    const cards = group.locator("[data-article-card]:visible");
+    expect(await cards.count()).toBeGreaterThan(0);
+    for (const card of await cards.all())
+      await expect(card).toHaveAttribute("data-category", "Java & Engineering");
+  }
+  // Choose a published tag absent from this category, without baking in tag counts.
+  const absent = await page.evaluate(() => {
+    const used = new Set(
+      [
+        ...document.querySelectorAll("[data-article-card]:not([hidden])"),
+      ].flatMap((card) => card.getAttribute("data-tags")!.split(","))
+    );
+    return [...document.querySelectorAll("[data-filter-tag]")]
+      .map((tag) => tag.getAttribute("data-filter-tag")!)
+      .find((tag) => !used.has(tag));
+  });
+  expect(absent).toBeTruthy();
+  await page.locator(`[data-filter-tag="${absent}"]`).press("Enter");
   await expect
-    .poll(() => new URL(page.url()).searchParams.get("tag"))
-    .toBe("NETWORK");
-  await expect(page.locator(".home-empty")).toBeVisible();
-  await expect(page.locator(".home-empty")).toContainText(
-    "선택한 조건에 맞는 글이 없습니다"
+    .poll(() => new URL(page.url()).searchParams.get("tags"))
+    .toBe(absent);
+  const empty = page.locator("[data-filter-empty]");
+  await expect(empty).toBeVisible();
+  await expect(empty).toContainText(
+    `Java & Engineering + #${absent} 조건에 맞는 글이 없습니다`
   );
-  await expect(page.locator(".home-year")).toHaveCount(0);
+  await expect(groups).toHaveCount(0);
   await page.getByRole("button", { name: "필터 초기화" }).click();
-  await expect
-    .poll(() => new URL(page.url()).searchParams.get("category"))
-    .toBeNull();
-  await expect
-    .poll(() => new URL(page.url()).searchParams.get("tag"))
-    .toBeNull();
-  await expect(page.locator(".home-featured")).toBeVisible();
-  // Category filter survives reload; authored aliases resolve to canonical tags.
+  await expect.poll(() => new URL(page.url()).search).toBe("");
+  await expect(empty).toBeHidden();
+  await expect(groups.first()).toBeVisible();
   await java.click();
   await page.reload();
-  await expect(
-    page.getByRole("heading", { name: "Java · 테스트", level: 2 })
-  ).toBeVisible();
-  await page.goto(`${base}/?tag=util#recent-articles`);
-  await expect(
-    page.getByRole("heading", { name: "#JAVA", exact: true })
-  ).toBeVisible();
+  await expect(java).toHaveAttribute("aria-pressed", "true");
+  await page.goto(`${base}/?tag=java#recent-articles`);
+  await expect(page.locator('[data-filter-tag="JAVA"]')).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  );
   await noOverflow(page);
 });
 
@@ -336,6 +355,8 @@ test("discovery metadata agrees with canonical article pages and ordering", asyn
 }) => {
   await mockGravatar(page);
   await page.goto(`${base}/`);
+  // This check opens every original once, including the large illustrated articles.
+  test.slow();
   const entries = await page
     .locator("[data-article-card]")
     .evaluateAll((nodes) =>
@@ -351,10 +372,9 @@ test("discovery metadata agrees with canonical article pages and ordering", asyn
         reading: Number(
           node.textContent!.match(/(\d+)\s*(?:min read|분 읽기)/)![1]
         ),
-        category: new URL(
-          node.querySelector(".tag-category a")!.getAttribute("href")!,
-          location.href
-        ).searchParams.get("category"),
+        category: node
+          .querySelector(".article-card-category")!
+          .textContent!.trim(),
         tags: [
           ...new Set(
             Array.from(
@@ -409,11 +429,9 @@ test("discovery metadata agrees with canonical article pages and ordering", asyn
         ),
       ]);
     expect(tags).toEqual(entry.tags);
-    const category = new URL(
-      (await header.locator(".tag-category a").getAttribute("href"))!,
-      page.url()
-    ).searchParams.get("category");
-    expect(category).toBe(entry.category);
+    await expect(header.locator(".article-eyebrow")).toHaveText(
+      `FIELD NOTES / ${entry.category}`
+    );
   }
 });
 
@@ -439,6 +457,9 @@ test(
     await expect(page.locator(".home-language-notice")).toContainText(
       /English translations/i
     );
+    await expect(
+      page.getByRole("link", { name: "Gravatar profile", exact: true })
+    ).toHaveAttribute("href", "https://gravatar.com/oomia6");
     const title = page.locator(".article-card-title").first();
     const language = await title.getAttribute("lang");
     expect(["ko", "en"]).toContain(language);

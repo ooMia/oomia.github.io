@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="ko" class="christmas light">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zuRN/JbzdnJCDW0Yj2PYY8KZ7/HadlPdggsqSi8zqBo='; script-src-attr 'none'; style-src 'sha256-HnOtP2Cjj36p7BMpZHrtbRG3HnLNplNqNA8/aF2s1NQ='; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="alternate" type="application/rss+xml" href="https://oomia.github.io/rss.xml" title="ooMia">
+<title>2026 연말 보고서 · ooMia Christmas Edition</title>
+<style>
+/* Component: christmas-edition-tokens */
+@layer paper {
+  html.christmas {
+    --paper: #f4f0e5;
+    --surface: #fcfaf3;
+    --ink: #18362e;
+    --display: #103d32;
+    --quiet: #475d53;
+    --line: #b9bcaa;
+    --mark: #9c3824;
+    --brass: #826326;
+    --wash: #e7e8db;
+    --ruled: #d7d8c9;
+    --scheme: light;
+    --serif: Georgia, "Times New Roman", "Noto Serif CJK KR", serif;
+    --mono: "D2Coding", "Sarasa Mono K", "Noto Sans Mono CJK KR", "Liberation Mono", monospace;
+  }
+  html.christmas.dark {
+    --paper: #0d201b;
+    --surface: #162e27;
+    --ink: #f0ecdd;
+    --display: #faf2df;
+    --quiet: #b1c3b8;
+    --line: #486057;
+    --mark: #f69c7c;
+    --brass: #d6ba80;
+    --wash: #203c33;
+    --ruled: #304b42;
+    --scheme: dark;
+  }
+  /* Important declarations in the first layer beat later unlayered host resets. */
+  html.christmas, .christmas :is(body, .edition, header, main, section, footer,
+    .spread, .chart, .track, .axis, .rail, .ledger, table, thead, tbody, tr, th, td) {
+    color-scheme: var(--scheme) !important;
+    background: var(--paper) !important;
+    color: var(--ink) !important;
+  }
+  .christmas .edition :is(.profile, .selection, .print, .credits[open], .ledger th) {
+    color-scheme: var(--scheme) !important;
+    background: var(--surface) !important;
+    color: var(--ink) !important;
+  }
+  .christmas .ledger tr.current td, .christmas .ledger tr:hover td {
+    background: var(--wash) !important;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; border-radius: 0; }
+html, body, h1, h2, h3, p, ul, figure, dl, dd { margin: 0; padding: 0; }
+body {
+  font: 14px/1.82 var(--mono);
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+p { text-align: justify; }
+a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a:hover, a:focus-visible { color: var(--mark); }
+button { font: inherit; cursor: pointer; border: 1px solid var(--line); padding: 0; background: var(--surface); color: var(--ink); }
+button:hover { border-color: var(--display); background: var(--wash); }
+button[aria-pressed="true"] { background: var(--display); color: var(--paper); border-color: var(--display); }
+:focus-visible { outline: 2px solid var(--mark); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.edition { width: min(100%, 1352px); margin: auto; padding: 0 clamp(16px, 4vw, 56px) 25px; }
+.micro { font: bold 11px/1.5 var(--mono); text-transform: uppercase; letter-spacing: .1em; }
+.muted { color: var(--quiet); }
+.mast, .brand, .tools, .switch, .row, .folio, .credits summary { display: flex; align-items: center; }
+.mast, .row, .folio { justify-content: space-between; gap: 16px; }
+.mast { border-bottom: 1px solid var(--ink); min-height: 78px; }
+.brand { gap: 17px; }
+.brand b { font: bold 30px/1 var(--serif); letter-spacing: -.055em; color: var(--display); }
+.brand .micro { border-left: 1px solid var(--line); padding-left: 17px; color: var(--mark); }
+.tools { gap: 28px; font-size: 13px; }
+.tools a { text-decoration: none; }
+.tools a:hover { text-decoration: underline; }
+.switch button { min-height: 35px; min-width: 65px; padding: 4px 12px; font: bold 12px/1.4 var(--mono); }
+.switch button + button { margin-left: -1px; }
+.switch button:is(:hover, [aria-pressed="true"]) { position: relative; }
+.spread { display: grid; grid-template-columns: minmax(0, 2.14fr) minmax(315px, 1fr); margin-top: 26px; }
+.print { min-width: 0; border: 1px solid var(--line); position: relative; isolation: isolate; container-type: inline-size; }
+.print .art { position: absolute; width: 48%; height: 100%; top: 0; right: 0; z-index: -1; color: var(--display); }
+.cover { display: flex; flex-direction: column; justify-content: space-between; gap: 25px; height: 100%; padding: 4.2cqw 4.8cqw; }
+.cover .micro { color: var(--brass); }
+h1 { color: var(--display); font: 400 8.1cqw/.99 var(--serif); letter-spacing: -.055em; }
+h1 span { display: block; font-size: 1.94em; line-height: .95; letter-spacing: -.065em; }
+h1 i { font-weight: normal; color: var(--mark); }
+.edition-note { font-size: 13px; max-width: 57%; }
+.edition-note strong { display: block; font-size: 15px; }
+.edition-note time { color: var(--quiet); }
+/* Component: christmas-profile-card */
+.profile { border: 1px solid var(--line); border-left: 0; padding: clamp(22px, 2.3vw, 34px); display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+.profile .micro { color: var(--mark); }
+.profile .row a { color: var(--quiet); font-size: 12px; }
+.profile h2 { font: 400 clamp(38px, 3.7vw, 54px)/1.14 var(--serif); color: var(--display); letter-spacing: -.04em; }
+.profile .role { font-weight: bold; }
+.bio { font-size: 13px; color: var(--quiet); }
+.skills, .contact { display: flex; flex-wrap: wrap; }
+.skills { list-style: none; gap: 5px; }
+.skills li { font: bold 11px/1.45 var(--mono); border: 1px solid var(--line); padding: 4px 7px; }
+.contact { font-size: 13px; gap: 9px 22px; padding-top: 13px; border-top: 1px solid var(--line); }
+/* Component: christmas-adaptive-timeline */
+.chapter { margin-top: 42px; border-top: 1px solid var(--ink); padding-top: 18px; scroll-margin-top: 14px; }
+.chapter h2 { color: var(--display); font: bold 23px/1.42 var(--mono); letter-spacing: -.04em; }
+.chapter h2 .micro { margin-right: 14px; color: var(--mark); vertical-align: 3px; }
+.chapter > .row { margin-bottom: 20px; flex-wrap: wrap; }
+.chart { --gutter: clamp(155px, 17vw, 215px); }
+.axis, .track { display: grid; grid-template-columns: var(--gutter) minmax(0, 1fr); }
+.axis { align-items: end; border-bottom: 1px solid var(--line); color: var(--quiet); }
+.axis > span { padding-bottom: 7px; font-size: 12px; }
+.ruler { display: grid; grid-template-columns: 12fr 24fr 24fr 40fr; }
+.ruler div { border-left: 1px solid var(--brass); padding: 0 0 8px 10px; font-size: 13px; font-weight: bold; }
+.ruler small { display: block; font-size: 11px; color: var(--quiet); font-weight: normal; }
+.ruler b { color: var(--mark); }
+.track { border-bottom: 1px solid var(--line); }
+.track h3 { align-self: center; font-size: 13px; font-weight: normal; padding-right: 8px; }
+.rail { position: relative; min-height: calc(var(--lanes, 1) * 36px + 14px); }
+.tick { position: absolute; height: 100%; border-left: 1px solid var(--ruled); }
+.tick.major { border-color: var(--line); }
+.rail::before { content: ""; position: absolute; top: 50%; left: 0; right: 0; border-top: 1px solid var(--line); }
+.node {
+  position: absolute; min-width: 0; width: 38px; height: 32px;
+  top: calc(9px + var(--lane) * 36px); left: var(--x);
+  transform: translateX(-50%); font: bold 12px/1 var(--mono); border-color: var(--quiet);
+}
+.node[aria-pressed="true"] { color: var(--paper); background: var(--mark); border-color: var(--mark); }
+.selection { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 20px; border: 1px solid var(--line); border-top: 0; padding: 18px 22px; }
+.selected-code { font: 400 38px/1 var(--serif); color: var(--mark); letter-spacing: -.05em; min-width: 1.6em; }
+.selection h3 { font-size: 15px; }
+.selection p { font-size: 13px; color: var(--quiet); }
+.selected-date { font-size: 12px; color: var(--quiet); text-align: right; }
+.legend { color: var(--quiet); font-size: 12px; margin-top: 12px; }
+.ledger { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ledger th, .ledger td { text-align: left; font-size: inherit; padding: 12px; border-block: 1px solid var(--line); }
+.ledger th { font-size: 12px; }
+.ledger .index { color: var(--mark); font-weight: bold; }
+.ledger a { font-weight: bold; }
+.ledger td:nth-child(3), .ledger time { color: var(--quiet); }
+.ledger td:last-child, .ledger th:last-child { text-align: right; }
+.ledger td:nth-last-child(2), .ledger th:nth-last-child(2) { text-align: right; }
+.folio { border-top: 1px solid var(--ink); margin-top: 38px; padding-top: 16px; align-items: baseline; font-size: 12px; }
+.credits summary { cursor: pointer; list-style: none; gap: 9px; min-height: 32px; width: fit-content; }
+.credits summary::-webkit-details-marker { display: none; }
+.credits summary:hover { color: var(--mark); }
+.credits[open] { padding: 10px 16px; border: 1px solid var(--line); }
+.credits p { max-width: 64ch; padding: 5px 0; }
+.credits svg { flex-shrink: 0; }
+.folio .row { gap: 24px; }
+@media (max-width: 1000px) {
+  .spread { grid-template-columns: minmax(0, 1.85fr) minmax(270px,1fr); }
+  .profile { gap: 12px; padding: 18px; }
+  .skills li { padding: 3px 5px; font-size: 10px; }
+  .contact { gap: 8px 16px; }
+  .cover { padding-block: 28px; }
+  .edition-note strong { font-size: 13px; }
+  .ledger td, .ledger th { padding-inline: 7px; }
+  .ledger { font-size: 12px; }
+}
+@media (max-width: 790px) {
+  .spread { grid-template-columns: minmax(0,1fr); margin-top: 18px; }
+  .profile { border-left: 1px solid var(--line); border-top: 0; padding: 22px; }
+  .bio span { display: inline; }
+  .profile h2 { font-size: 38px; }
+  .skills li { font-size: 11px; padding: 3px 7px; }
+  .chart { --gutter: 122px; }
+  .track h3 { font-size: 12px; }
+  .ruler div { padding-left: 6px; }
+  .selection { gap: 12px; padding: 16px; grid-template-columns: auto 1fr; }
+  .selected-code { font-size: 30px; min-width: 1.4em; }
+  .selected-date { grid-column: 2; text-align: left; }
+  .ledger thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .ledger, .ledger tbody { display: block; }
+  .ledger tr { border-top: 1px solid var(--line); display: grid; grid-template-columns: 3.6em minmax(0,1fr) auto; padding: 12px 0; }
+  .ledger tr:last-child { border-bottom: 1px solid var(--line); }
+  .ledger td { padding: 2px 5px; border: none; }
+  .ledger td:nth-child(2) { grid-column: 2/-1; font-size: 14px; }
+  .ledger td:nth-child(3) { grid-column: 2/-1; }
+  .ledger td:nth-child(4) { grid-column: 2; }
+  .ledger td:nth-last-child(2) { text-align: left; }
+  .ledger td:nth-child(n+4)::before { content: attr(data-label) " "; color: var(--quiet); }
+  .tools { gap: 16px; }
+}
+@media (max-width: 620px) {
+  .mast { min-height: 65px; gap: 8px; }
+  .brand { gap: 9px; }
+  .brand b { font-size: 23px; }
+  .brand .micro { font-size: 9px; letter-spacing: .04em; padding-left: 9px; }
+  .tools a { display: none; }
+  .switch button { min-width: 52px; padding: 4px 8px; }
+  .cover { min-height: 262px; padding: 21px 18px; gap: 34px; }
+  .cover .micro { font-size: 10px; letter-spacing: .05em; }
+  .edition-note { max-width: 100%; }
+  .edition-note strong { font-size: 13px; }
+  .edition-note time { font-size: 12px; }
+  .print .art { width: 47%; height: 82%; }
+  .profile { padding: 18px; gap: 14px; }
+  .contact { font-size: 12px; }
+  .chapter { margin-top: 30px; padding-top: 14px; }
+  .chapter h2 { font-size: 19px; }
+  .chapter h2 .micro { display: block; margin-bottom: 2px; }
+  .chapter > .row { margin-bottom: 14px; gap: 8px; }
+  .axis, .track { display: block; }
+  .track h3 { padding-top: 9px; font-weight: bold; }
+  .axis > span { display: block; }
+  .ruler div { font-size: 12px; padding-left: 4px; }
+  .ruler b { display: block; }
+  .ruler small { display: none; }
+  .selection { padding: 14px; }
+  .selected-code { display: none; }
+  .selection, .selected-date { display: block; }
+  .selected-date { margin-top: 6px; }
+  .folio { flex-wrap: wrap; gap: 12px; }
+}
+@media (max-width: 365px) {
+  .brand .micro { max-width: 68px; }
+  .ledger td:nth-last-child(-n+2) { grid-column: 2/-1; text-align: left; }
+  .chapter h2 { font-size: 17px; }
+}
+</style>
+</head>
+<body>
+<div class="edition">
+  <header class="mast">
+    <div class="brand"><b>ooMia</b><span class="micro">Christmas Edition</span></div>
+    <nav class="tools" aria-label="보고서">
+      <a href="#timeline">연표</a>
+      <a href="#essays">에세이</a>
+      <div class="switch" id="theme" hidden role="group" aria-label="화면 테마">
+        <button type="button" value="light" aria-pressed="true">Light</button>
+        <button type="button" value="dark" aria-pressed="false">Dark</button>
+      </div>
+    </nav>
+  </header>
+  <main>
+    <div class="spread">
+      <section class="print" aria-label="2026 연말 보고서">
+        <svg class="art" viewBox="0 0 420 394" preserveAspectRatio="xMidYMin meet" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <clipPath id="globe"><circle cx="206" cy="213" r="140"/></clipPath>
+            <pattern id="etch" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(22)">
+              <path stroke="currentColor" stroke-width=".8" d="M0 0V4"/>
+            </pattern>
+            <pattern id="grain" patternUnits="userSpaceOnUse" width="3" height="3">
+              <path stroke="#f5d99e" stroke-width=".55" d="M0 .5H3"/>
+            </pattern>
+            <g id="fir">
+              <path d="M0 0l-2 20-4 7 3-1-7 11 4-1-9 12 6-2-9 11 7-2-12 13 9-3-13 15 11-3-14 14 11-3-16 16 13-5-17 15 17-4-20 16 18-6-20 17 21-6-22 17 40-8v14h7v-14l40 8-22-17 21 6-20-17 18 6-20-16 17 4-17-15 13 5-16-16 11 3-14-14 11 3-13-15 9 3-12-13 7 2-9-11 6 2-9-12 4 1-7-11 3 1-4-7Z"/>
+              <path fill="#f5edda" d="M0 21l-8 16 6-5-10 13 9-5-13 15 14-8-17 19 16-11-21 23 17-9-18 18 20-10-24 21 22-12-26 23 23-13-24 24 26-16-31 28 32-20-33 31 36-22L1 90Zm5 12 8 14-7-4 11 13-11-7 15 17-14-9 19 21-14-8 17 19-20-14 24 24L8 83l29 26L7 93l33 28L9 103l33 29-35-19 33 30-36-24 3-13Z"/>
+              <path stroke="#ece0b9" stroke-width=".8" fill="none" d="M0 37v97M-1 97l-22 18M3 127l24 13M-4 125l-21 12M3 66l15 13"/>
+            </g>
+            <g id="needles" fill="none" stroke="currentColor" stroke-width=".9" stroke-linecap="round">
+              <path d="M0 0Q34-5 97-1" stroke-width="2"/>
+              <path d="M4-1L26-17M7 0L36-8M10-2L36-25M15-2L42-14M16-2L44-26M22-2L52-16M25-3L53-28M29-3L60-12M33-3L61-23M37-3L67-14M43-3L67-27M47-3L76-14M50-3L77-23M56-3L81-13M60-3L86-19M68-3L91-10M74-2L92-15M78-2L100-7M82-1L109-4M85-1L109 0M4 0L36 11M9 0L32 19M15-2L42 10M17-2L41 20M23-2L50 11M26-2L47 23M30-3L58 12M34-2L55 25M40-2L68 13M43-2L66 23M48-2L76 11M50-2L72 25M56-2L85 11M59-1L82 19M66-2L92 9M68-1L88 17M76-1L98 10M79-1L103 5M82-2L107 3"/>
+            </g>
+          </defs>
+          <g fill="none" stroke="#b18c49">
+            <path d="M206-2V55" stroke-width="1.6"/>
+            <circle cx="206" cy="57" r="6" stroke-width="2"/>
+            <circle cx="206" cy="213" r="151" stroke-width=".75"/>
+            <circle cx="206" cy="213" r="146" stroke-width="2"/>
+          </g>
+          <path fill="#b18c49" d="M184 65l5-5h34l5 5v11h-44z"/>
+          <path stroke="#f6e4be" fill="none" stroke-width="2" d="M185 66h42M191 68v7m6-7v7m6-7v7m6-7v7m6-7v7m6-7v7"/>
+          <g clip-path="url(#globe)">
+            <circle cx="206" cy="213" r="140" fill="#ae402b"/>
+            <path fill="url(#grain)" d="M60 66h291v221H60z"/>
+            <circle cx="240" cy="147" r="33" fill="#f6dfac"/>
+            <circle cx="240" cy="147" r="38" stroke="#f6dfac" stroke-width=".8" fill="none"/>
+            <path fill="none" stroke="#f3ce92" stroke-width="1.2" d="M145 127h44m-58 4h44m-14 5h32m-77 22h75m-82 4h43m118 9h47m-58 5h50m-30 5h42"/>
+            <g fill="#f4e8c4">
+              <circle cx="136" cy="146" r="1.7"/><circle cx="189" cy="110" r="1"/><circle cx="166" cy="114" r="1.6"/>
+              <circle cx="282" cy="153" r="1.4"/><circle cx="254" cy="95" r="1.4"/><circle cx="184" cy="148" r="1.2"/>
+              <circle cx="226" cy="99" r="1.6"/><circle cx="205" cy="93" r="1"/><circle cx="301" cy="155" r="1.8"/>
+            </g>
+            <path fill="#f4e9ce" d="M52 198l54-16 29 14 48-44 32 36 13-7 18 16 26-14 21 8 26-20 39 32v168H48Z"/>
+            <path fill="#b89456" d="M145 196l38-44-7 18 11-9 2 10 26 17-18-5 14 14-24-9 9 13-28 13-32-4Zm75-1 8-14 18 16 26-14-8 9 30-1 25-20-14 30-60 27Z"/>
+            <path fill="url(#etch)" d="M96 244l38-31 47-39-26 33 34-17-29 32 38-17 32-21 9 10-24 15 45-14-22 20 49-18 14 26-92 29Z"/>
+            <path fill="#648475" d="M52 209q60-23 124 1t114-10l66-8v57H52Z"/>
+            <g fill="#476859">
+              <use href="#fir" transform="translate(206 197) scale(.27)"/>
+              <use href="#fir" transform="translate(188 195) scale(.23)"/>
+              <use href="#fir" transform="translate(179 189) scale(.35)"/>
+              <use href="#fir" transform="translate(221 204) scale(.24)"/>
+              <use href="#fir" transform="translate(282 167) scale(.51)"/>
+              <use href="#fir" transform="translate(266 179) scale(.48)"/>
+              <use href="#fir" transform="translate(248 189) scale(.4)"/>
+            </g>
+            <path fill="#f4e8c8" d="M50 216q76-2 119 13t113-5l76 16v148H52Z"/>
+            <path fill="#b09256" d="M197 231q88 5 30 18t61 25q-134-4-66-27 42-9-25-16"/>
+            <g fill="#173c32">
+              <use href="#fir" transform="translate(324 137) scale(1.17)"/>
+              <use href="#fir" transform="translate(284 183) scale(.79)"/>
+              <use href="#fir" transform="translate(95 126) scale(1.3)"/>
+              <use href="#fir" transform="translate(145 165) scale(.88)"/>
+              <use href="#fir" transform="translate(178 201) scale(.51)"/>
+            </g>
+            <path fill="#14372e" d="M46 238q63-17 150 37t159-4v100H47Z"/>
+            <path fill="#e7d2a2" d="M48 242q73-18 148 33t166-21v24q-105 47-170 1T48 242"/>
+            <path fill="none" stroke="#d0b879" stroke-width="1" d="M84 250q35-3 91 32t121 24M91 257q35-3 89 31t127 21M96 265q27-3 80 30t126 21M106 275q18-3 68 26t110 25M130 290q72 49 136 42M136 302q75 40 105 34"/>
+            <use href="#fir" transform="translate(310 208) scale(.87)" fill="#10362a"/>
+            <use href="#fir" transform="translate(270 239) scale(.65)" fill="#10362a"/>
+          </g>
+          <g color="var(--display)">
+            <path fill="none" stroke="currentColor" stroke-width="4" d="M427-8Q349 42 229 34"/>
+            <use href="#needles" transform="translate(411 3) rotate(158) scale(1.25)"/>
+            <use href="#needles" transform="translate(397 13) rotate(115) scale(1.09)"/>
+            <use href="#needles" transform="translate(358 26) rotate(138) scale(.85)"/>
+            <use href="#needles" transform="translate(334 29) rotate(189) scale(.87)"/>
+            <use href="#needles" transform="translate(311 32) rotate(167) scale(.85)"/>
+            <use href="#needles" transform="translate(423 9) rotate(90) scale(1.22)"/>
+          </g>
+          <g color="#b18c49">
+            <use href="#needles" transform="translate(395 12) rotate(134) scale(.91)"/>
+            <use href="#needles" transform="translate(330 26) rotate(163) scale(.81)"/>
+            <use href="#needles" transform="translate(409 11) rotate(100) scale(.72)"/>
+          </g>
+        </svg>
+        <div class="cover">
+          <div class="micro">Engineering essays</div>
+          <h1 lang="en"><span>2026</span>Year in <i>Review</i></h1>
+          <div class="edition-note">
+            <strong>개발 에세이 10편으로 돌아보는 한 해</strong>
+            <time datetime="2025-11">2025.11</time> — <time datetime="2026-12">2026.12</time>
+          </div>
+        </div>
+      </section>
+      <aside class="profile" aria-labelledby="author">
+        <div class="row"><span class="micro">Author</span><a href="https://gravatar.com/oomia6">Gravatar</a></div>
+        <div>
+          <h2 id="author">ooMia</h2>
+          <div class="role" lang="en">Full-stack Developer</div>
+        </div>
+        <div class="bio"><span lang="en">Hansung University</span> 한성대학교 졸업생<br>South Korea</div>
+        <ul class="skills" aria-label="개발 기술"><li>JAVA</li><li>SPRING BOOT</li><li>PYTHON</li><li>TS</li></ul>
+        <nav class="contact" aria-label="연락처">
+          <a href="https://github.com/ooMia">GitHub</a>
+          <a href="https://www.linkedin.com/in/김현학/">LinkedIn</a>
+          <a href="mailto:dev@oomia.click">이메일</a>
+        </nav>
+      </aside>
+    </div>
+    <section class="chapter" id="timeline" aria-labelledby="time-title">
+      <div class="row">
+        <h2 id="time-title"><span class="micro">01 / Timeline</span>네 갈래의 기록</h2>
+        <div class="switch" id="calendar" role="group" aria-label="날짜 기준" hidden>
+          <button type="button" aria-pressed="true">기준일</button>
+          <button type="button" aria-pressed="false">배포일</button>
+        </div>
+      </div>
+      <div class="chart" hidden>
+        <div class="axis">
+          <span class="muted">구간별 축 너비</span>
+          <div class="ruler" data-end="2027-01-01">
+            <div data-from="2025-11-01">연 <b>12%</b><small>2025.11–12</small></div>
+            <div data-from="2026-01-01">분기 <b>24%</b><small>2026.01–06</small></div>
+            <div data-from="2026-07-01">월 <b>24%</b><small>2026.07–11</small></div>
+            <div data-from="2026-12-01">주 <b>40%</b><small>2026.12</small></div>
+          </div>
+        </div>
+        <div class="track"><h3>시스템과 인프라</h3><div class="rail" role="group" aria-label="시스템과 인프라"></div></div>
+        <div class="track"><h3>에이전트 활용</h3><div class="rail" role="group" aria-label="에이전트 활용"></div></div>
+        <div class="track"><h3>개발 기록과 발행</h3><div class="rail" role="group" aria-label="개발 기록과 발행"></div></div>
+        <div class="track"><h3>그 외 실험</h3><div class="rail" role="group" aria-label="그 외 실험"></div></div>
+      </div>
+      <div class="selection" id="selected" aria-live="polite" aria-atomic="true" hidden>
+        <span class="selected-code"></span>
+        <div><h3></h3><p></p></div>
+        <div class="selected-date"></div>
+      </div>
+      <p class="legend">기준일은 글에서 다룬 작업 시점입니다. 배포일로 바꾸면 같은 날 공개한 글을 세로로 모아 볼 수 있습니다.</p>
+    </section>
+    <section class="chapter" id="essays" aria-labelledby="essay-title">
+      <div class="row">
+        <h2 id="essay-title"><span class="micro">02 / Index</span>에세이 원문</h2>
+        <span class="micro muted">10 Essays</span>
+      </div>
+      <table class="ledger" aria-labelledby="essay-title">
+        <thead><tr><th scope="col">번호</th><th scope="col">글 제목</th><th scope="col">분야</th><th scope="col">기준일</th><th scope="col">배포일</th></tr></thead>
+        <tbody>
+          <tr data-track="3" data-note="자바로 작은 물리 환경을 만들어 충돌 판정을 살폈습니다.">
+            <td><span class="index">H1</span></td>
+            <td><a href="https://oomia.github.io/articles/tech/log/pure-java-rl-sandbox/">순수 Java에서 시작한 강화학습 샌드박스</a></td>
+            <td>그 외 실험</td>
+            <td data-label="기준일"><time datetime="2025-11-24">2025-11-24</time></td>
+            <td data-label="배포일"><time datetime="2026-12-27">2026-12-27</time></td>
+          </tr>
+          <tr data-track="0" data-note="OpenWrt 운영 스냅샷을 바탕으로 네트워크 구성과 접근 설정을 문서화했습니다.">
+            <td><span class="index">H2</span></td>
+            <td><a href="https://oomia.github.io/articles/tech/log/openwrt-home-network-docs/">OpenWrt로 구성한 홈 네트워크</a></td>
+            <td>시스템과 인프라</td>
+            <td data-label="기준일"><time datetime="2026-07-22">2026-07-22</time></td>
+            <td data-label="배포일"><time datetime="2026-12-27">2026-12-27</time></td>
+          </tr>
+          <tr data-track="2" data-note="글 작성과 변환, 발행을 분리했습니다. 원문 게시일은 2026-10-07입니다." class="current">
+            <td><span class="index">1.0</span></td>
+            <td><a href="https://oomia.github.io/articles/tech/log/publishing-platform-1/">글쓰기에 집중하기 위한 발행 플랫폼 1.0</a></td>
+            <td>개발 기록과 발행</td>
+            <td data-label="기준일"><time datetime="2026-10-05">2026-10-05</time></td>
+            <td data-label="배포일"><time datetime="2026-10-05">2026-10-05</time></td>
+          </tr>
+          <tr data-track="3" data-note="발화 길이와 참조음의 선명도를 살펴 녹음 기준을 다듬었습니다.">
+            <td><span class="index">H3</span></td>
+            <td><a href="https://oomia.github.io/articles/tech/log/stt-lab-to-korean-tts-kit/">음성 인식 실험에서 한국어 TTS 키트까지</a></td>
+            <td>그 외 실험</td>
+            <td data-label="기준일"><time datetime="2026-12-27">2026-12-27</time></td>
+            <td data-label="배포일"><time datetime="2026-12-27">2026-12-27</time></td>
+          </tr>
+          <tr data-track="1" data-note="흩어져 있던 Codex 작업 기록을 질의로 다시 찾는 방법을 정리했습니다.">
+            <td><span class="index">H4</span></td>
+            <td><a href="https://oomia.github.io/articles/tech/log/codex-history-sql-mcp/">로컬에서 검색하는 Codex 작업 기록</a></td>
+            <td>에이전트 활용</td>
+            <td data-label="기준일"><time datetime="2026-11-30">2026-11-30</time></td>
+            <td data-label="배포일"><time datetime="2026-12-27">2026-12-27</time></td>
+          </tr>
+          <tr data-track="1" data-note="초기 설계부터 실제 공개한 도구까지 로컬 MCP의 변화를 따라갑니다.">
+            <td><span class="index">H5</span></td>
+            <td><a href="https://oomia.github.io/articles/tech/log/local-mcp-lineage-lodev-to-utility/">LoDev에서 Utility-MCP까지</a></td>
+            <td>에이전트 활용</td>
+            <td data-label="기준일"><time datetime="2026-12-21">2026-12-21</time></td>
+            <td data-label="배포일"><time datetime="2026-12-27">2026-12-27</time></td>
+          </tr>
+          <tr data-track="0" data-note="인증과 기록을 한 게이트웨이로 모았습니다. local-mcp 기동 상태는 In progress입니다.">
+            <td><span class="index">H6</span></td>
+            <td><a href="https://oomia.github.io/articles/tech/log/mcp-web-stack-and-one-gateway/">여러 MCP를 게이트웨이 하나로</a></td>
+            <td>시스템과 인프라</td>
+            <td data-label="기준일"><time datetime="2026-12-27">2026-12-27</time></td>
+            <td data-label="배포일"><time datetime="2026-12-27">2026-12-27</time></td>
+          </tr>
+          <tr data-track="2" data-note="발행 전 요약을 처리하는 경로를 새로 설계하고 호환 범위를 확인했습니다.">
+            <td><span class="index">H7</span></td>
+            <td><a href="https://oomia.github.io/articles/tech/log/publishing-platform-gemini-router/">발행 플랫폼의 요약 라우터 이관</a></td>
+            <td>개발 기록과 발행</td>
+            <td data-label="기준일"><time datetime="2026-12-26">2026-12-26</time></td>
+            <td data-label="배포일"><time datetime="2026-12-27">2026-12-27</time></td>
+          </tr>
+          <tr data-track="2" data-note="자유롭게 배치한 보드에서 발표용 프레임을 골라 문서로 옮겼습니다.">
+            <td><span class="index">H8</span></td>
+            <td><a href="https://oomia.github.io/articles/tech/log/canvas-core-mcp-board-to-slides/">캔버스 보드를 발표 덱으로 옮기기</a></td>
+            <td>개발 기록과 발행</td>
+            <td data-label="기준일"><time datetime="2026-12-27">2026-12-27</time></td>
+            <td data-label="배포일"><time datetime="2026-12-27">2026-12-27</time></td>
+          </tr>
+          <tr data-track="1" data-note="여러 모델의 역할을 나누고 작업 결과를 대조하는 기준을 기록했습니다.">
+            <td><span class="index">#61</span></td>
+            <td><a href="https://oomia.github.io/articles/tech/log/agent-environment-orchestration/">멀티 LLM 분업을 위한 환경 설계</a></td>
+            <td>에이전트 활용</td>
+            <td data-label="기준일"><time datetime="2026-12-27">2026-12-27</time></td>
+            <td data-label="배포일"><time datetime="2026-12-27">2026-12-27</time></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="legend">발행 플랫폼 1.0의 기준일과 배포일은 2026-10-05입니다. 원문에는 게시일이 2026-10-07로 기록돼 있습니다.</p>
+    </section>
+  </main>
+  <footer class="folio">
+    <details class="credits">
+      <summary>
+        <svg width="16" height="16" viewBox="0 0 16 16" role="img" aria-label="AI"><circle cx="8" cy="8" r="7.5" fill="currentColor"/><text x="8" y="11" font-family="sans-serif" font-size="8.5" font-weight="bold" fill="var(--paper)" text-anchor="middle">AI</text></svg>
+        제작과 검증
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8.25" stroke="currentColor" fill="none"/><text x="9" y="13" fill="currentColor" font-family="serif" font-size="13" font-weight="bold" text-anchor="middle">i</text></svg>
+      </summary>
+      <p>oomia가 에세이를 선정하고 날짜 기준, 정보 구조, 시각 원칙을 정했습니다.</p>
+      <p>Codex가 원문과 링크를 대조하고 도판, 연표와 테마 연동을 구현한 뒤 브라우저에서 검증했습니다.</p>
+    </details>
+    <div class="row"><span class="muted">© 2026 ooMia</span><a href="/rss.xml">RSS</a></div>
+  </footer>
+</div>
+<script>
+(() => {
+  'use strict'
+  const root = document.documentElement
+  const embedded = parent !== window
+  const site = 'https://oomia.github.io'
+  const page = document.querySelector('.edition')
+  const themeSwitch = document.querySelector('#theme')
+  const themeButtons = [...themeSwitch.querySelectorAll('button')]
+
+  function applyTheme(theme) {
+    root.classList.toggle('dark', theme === 'dark')
+    root.classList.toggle('light', theme === 'light')
+    for (const button of themeButtons) button.setAttribute('aria-pressed', String(button.value === theme))
+  }
+  if (!embedded) {
+    themeSwitch.hidden = false
+    for (const button of themeButtons) button.addEventListener('click', () => applyTheme(button.value))
+    // A downloaded copy has no web root to resolve a root-relative feed link.
+    if (location.protocol === 'file:') document.querySelector('.folio a').href = site + '/rss.xml'
+  }
+
+  // Use the static reading list as the only source for nodes, dates and links.
+  const rows = [...document.querySelectorAll('.ledger tbody tr')]
+  const rails = [...document.querySelectorAll('.rail')]
+  const ruler = document.querySelector('.ruler')
+  const dateSwitch = document.querySelector('#calendar')
+  const focus = document.querySelector('.selection')
+  const boundaries = [...ruler.children].map(span => ({
+    start: Date.parse(span.dataset.from),
+    weight: Number(span.querySelector('b').textContent.replace('%', ''))
+  }))
+  const end = Date.parse(ruler.dataset.end)
+  // Each segment uses elapsed UTC days. The last day stays inside the final segment.
+  function position(date) {
+    const time = Date.parse(date)
+    let offset = 0
+    for (const [i, segment] of boundaries.entries()) {
+      const until = boundaries[i + 1]?.start ?? end
+      if (time < until) return offset + (time - segment.start) / (until - segment.start) * segment.weight
+      offset += segment.weight
+    }
+    return offset
+  }
+
+  const items = rows.map(row => {
+    const node = document.createElement('button')
+    node.className = 'node'
+    node.type = 'button'
+    node.textContent = row.querySelector('.index').textContent
+    node.setAttribute('aria-controls', 'selected')
+    const link = row.querySelector('a')
+    const rail = rails[Number(row.dataset.track)]
+    rail.append(node)
+    const dates = [...row.querySelectorAll('time')].map(t => t.dateTime)
+    const item = { node, row, link, rail, dates }
+    node.addEventListener('click', () => select(item))
+    return item
+  })
+
+  function select(item) {
+    for (const other of items) {
+      other.row.classList.toggle('current', other === item)
+      other.node.setAttribute('aria-pressed', String(other === item))
+    }
+    focus.querySelector('.selected-code').textContent = item.node.textContent
+    focus.querySelector('h3').replaceChildren(item.link.cloneNode(true))
+    focus.querySelector('p').textContent = item.row.dataset.note
+    const date = focus.querySelector('.selected-date')
+    date.textContent = '기준일 ' + item.dates[0]
+    date.append(document.createElement('br'), '배포일 ' + item.dates[1])
+  }
+
+  // Use the actual clamped centres when packing coincident publication dates.
+  let mode = 0
+  function layout() {
+    const width = ruler.getBoundingClientRect().width
+    if (!width) return
+    for (const rail of rails) {
+      const lanes = []
+      const entries = items.filter(item => item.rail === rail)
+      entries.sort((a, b) => a.dates[mode].localeCompare(b.dates[mode]))
+      for (const { node, dates, link } of entries) {
+        const x = Math.max(20, Math.min(width - 20, width * position(dates[mode]) / 100))
+        let lane = 0
+        while (lane < lanes.length && x - lanes[lane] < 44) lane++
+        lanes[lane] = x
+        node.style.setProperty('--x', x + 'px')
+        node.style.setProperty('--lane', lane)
+        node.title = link.textContent + ' · ' + dates[mode]
+        node.setAttribute('aria-label', node.textContent + ' ' + node.title)
+      }
+      rail.style.setProperty('--lanes', lanes.length)
+    }
+  }
+  // One annual span, two quarters, five months and the final December weeks.
+  const ticks = [...boundaries.map(b => b.start), Date.parse('2026-04-01')]
+  for (const month of [7, 8, 9, 10]) ticks.push(Date.UTC(2026, month, 1))
+  for (const day of [8, 15, 22, 29]) ticks.push(Date.UTC(2026, 11, day))
+  for (const rail of rails) {
+    for (const timestamp of ticks) {
+      const line = document.createElement('span')
+      line.className = boundaries.some(b => b.start === timestamp) ? 'tick major' : 'tick'
+      line.setAttribute('aria-hidden', 'true')
+      line.style.left = position(new Date(timestamp).toISOString()) + '%'
+      rail.prepend(line)
+    }
+  }
+  const choices = [...dateSwitch.querySelectorAll('button')]
+  choices.forEach((button, i) => button.addEventListener('click', () => {
+    mode = i
+    for (const choice of choices) choice.setAttribute('aria-pressed', String(choice === button))
+    layout()
+  }))
+  select(items.find(item => item.row.classList.contains('current')))
+  dateSwitch.hidden = false
+  document.querySelector('.chart').hidden = false
+  focus.hidden = false
+  layout()
+  new ResizeObserver(layout).observe(ruler)
+
+  if (!embedded) return
+  // Only the immediate, trusted parent owns the embedded colour scheme.
+  let connected = false, lastHeight = 0
+  function resize(force) {
+    if (!connected) return
+    const height = Math.max(320, Math.min(8192, Math.ceil(page.getBoundingClientRect().height)))
+    if (!force && lastHeight === height) return
+    lastHeight = height
+    parent.postMessage({ type: 'oomia:height', height }, site)
+  }
+  window.addEventListener('message', ({ origin, source, data }) => {
+    if (source !== parent || origin !== site || !data || typeof data !== 'object' ||
+        Object.keys(data).length !== 2 || data.type !== 'oomia:theme' ||
+        (data.theme !== 'light' && data.theme !== 'dark')) return
+    connected = true
+    applyTheme(data.theme)
+    resize(true)
+  })
+  new ResizeObserver(() => resize(false)).observe(page)
+})()
+</script>
+</body>
+</html>

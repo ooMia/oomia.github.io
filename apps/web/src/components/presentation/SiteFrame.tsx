@@ -11,6 +11,7 @@ import { languageSwitchUrl } from "@/lib/presentation/locale";
 import { isApplePlatform } from "@/lib/presentation/search";
 import { withBasePath } from "@/lib/utils";
 
+import { AnnualReportBridge } from "./AnnualReportBridge";
 import { Icon } from "./Icon";
 import "./shared.css";
 const HeaderContext = createContext({
@@ -87,6 +88,7 @@ export interface SiteFrameProps {
   pathname: string;
   homeUrl: string;
   children: ReactNode;
+  annualReport?: boolean;
   locale?: SiteLocale;
   localeUrl?: string;
   /** Astro passes its static `season-switcher` slot as this prop. */
@@ -96,6 +98,7 @@ export function SiteFrame({
   pathname,
   homeUrl,
   children,
+  annualReport = false,
   locale = "ko",
   localeUrl,
   seasonSwitcher,
@@ -130,6 +133,7 @@ export function SiteFrame({
         },
       }}
     >
+      {annualReport && <AnnualReportBridge />}
       <HeaderContext.Provider
         value={{ homeUrl, locale, localeUrl: alternate, seasonSwitcher }}
       >

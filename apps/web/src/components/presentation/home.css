@@ -77,8 +77,10 @@
 .home-profile {
   align-self: start;
   min-width: 0;
-  border-left: 1px solid var(--line);
-  padding-left: 28px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 20px 16px;
 }
 .home-profile-mark {
   display: block;
@@ -124,6 +126,18 @@
   color: var(--focus);
   background: var(--surface);
 }
+.home-report {
+  display: block;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: 12px;
+}
+.home-report:hover {
+  color: var(--focus);
+}
 .home-archive {
   margin-top: 34px;
 }
@@ -149,6 +163,7 @@
 }
 .home-activity figure {
   margin: 24px 0 0;
+  min-width: 0;
 }
 .home-activity figcaption {
   margin-bottom: 8px;
@@ -183,9 +198,7 @@
     gap: 36px;
   }
   .home-profile {
-    border-left: 0;
-    border-top: 1px solid var(--line);
-    padding: 28px 0 0;
+    padding: 20px;
   }
   .home-profile-mark {
     display: none;
@@ -251,10 +264,6 @@
   }
 }
 
-/* Provider embeds remain inside the reading surface at narrow widths. */
-.home-activity iframe {
-  max-width: 100%;
-}
 @media (prefers-reduced-motion: reduce) {
   .home-activity-card,
   .home-category-tabs button {

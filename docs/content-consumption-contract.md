@@ -167,7 +167,7 @@ Docs owns `derived/article-previews.json` (`schemaVersion: 1`, `records`). Each 
 
 ## Activity statistics
 
-콘텐츠가 아닌 Home의 활동 통계만 build에서 외부 API를 읽는 예외다. [activity.ts](../apps/web/src/lib/activity.ts)가 build당 한 번 GitHub GraphQL `contributionsCollection`과 `solved.ac/api/v3/user/show`를 요청한다.
+콘텐츠가 아닌 Home의 활동 통계만 build에서 외부 API를 읽는 예외다. [activity.ts](../apps/web/src/lib/activity.ts)가 한국어·영어 홈에서 공유하는 GitHub GraphQL `contributionsCollection`을 빌드당 최대 한 번 요청한다.
 
 - GitHub 조회는 optional server secret `ACTIVITY_GITHUB_TOKEN`이 있을 때만 한다. Pages 배포는 workflow의 `github.token`을 전달한다. 값은 client와 artifact에 포함되지 않는다.
 - timeout, 거부 또는 예상과 다른 응답은 경고만 남긴다. 통계 대신 프로필 안내가 표시되며 build와 Article publishability에는 영향이 없다.

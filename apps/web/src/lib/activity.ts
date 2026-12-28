@@ -1,7 +1,6 @@
 import { z } from "astro/zod";
 
 const GITHUB_LOGIN = "ooMia";
-const SOLVEDAC_HANDLE = "hs1891179";
 const TIMEOUT_MS = 8000;
 
 export interface ContributionDay {
@@ -16,12 +15,6 @@ export interface GithubActivity {
   /** Within the year GitHub returns, not all time. */
   readonly longestStreak: number;
 }
-export interface SolvedacActivity {
-  readonly tier: string;
-  readonly solvedCount: number;
-  readonly maxStreak: number;
-}
-
 const githubResponse = z.object({
   data: z.object({
     user: z.object({
@@ -41,12 +34,6 @@ const githubResponse = z.object({
       }),
     }),
   }),
-});
-
-const solvedacResponse = z.object({
-  tier: z.number().int().min(0).max(31),
-  solvedCount: z.number().int().nonnegative(),
-  maxStreak: z.number().int().nonnegative(),
 });
 
 export function parseGithubActivity(response: unknown): GithubActivity {
@@ -76,20 +63,6 @@ export function parseGithubActivity(response: unknown): GithubActivity {
   };
 }
 
-/** solved.ac numbers tiers 1 (Bronze V) through 30 (Ruby I), then 31 Master. */
-export function tierName(tier: number) {
-  if (tier === 0) return "Unrated";
-  if (tier === 31) return "Master";
-  const groups = ["Bronze", "Silver", "Gold", "Platinum", "Diamond", "Ruby"];
-  const levels = ["V", "IV", "III", "II", "I"];
-  return `${groups[Math.floor((tier - 1) / 5)]} ${levels[(tier - 1) % 5]}`;
-}
-
-export function parseSolvedacActivity(response: unknown): SolvedacActivity {
-  const { tier, solvedCount, maxStreak } = solvedacResponse.parse(response);
-  return { tier: tierName(tier), solvedCount, maxStreak };
-}
-
 async function requestJson(url: string, init: RequestInit = {}) {
   const response = await fetch(url, {
     ...init,
@@ -116,36 +89,20 @@ async function githubActivity(token: string | undefined) {
   );
 }
 
-async function solvedacActivity() {
-  return parseSolvedacActivity(
-    await requestJson(
-      `https://solved.ac/api/v3/user/show?handle=${SOLVEDAC_HANDLE}`,
-      { headers: { Accept: "application/json" } }
-    )
-  );
-}
-
-/** Supplementary data never fails a build: the widget links to the profile. */
-async function optional<T>(name: string, load: () => Promise<T>) {
+/** A missing token or unavailable contribution history leaves the profile link usable. */
+async function load(githubToken: string | undefined) {
   try {
-    return await load();
+    return { github: await githubActivity(githubToken) };
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
-    console.warn(`[activity] ${name} is unavailable: ${reason}`);
-    return undefined;
+    console.warn(`[activity] GitHub is unavailable: ${reason}`);
+    return { github: undefined };
   }
 }
 
 let activity: ReturnType<typeof load> | undefined;
-async function load(githubToken: string | undefined) {
-  const [github, solvedac] = await Promise.all([
-    optional("GitHub", () => githubActivity(githubToken)),
-    optional("solved.ac", solvedacActivity),
-  ]);
-  return { github, solvedac };
-}
 
-/** One request per provider per build, shared by the KO and EN homepages. */
+/** Share a single GitHub request across the KO and EN homepages. */
 export function getActivity(githubToken: string | undefined) {
   return (activity ??= load(githubToken));
 }
