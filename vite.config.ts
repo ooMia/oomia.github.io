@@ -6,7 +6,13 @@ export default defineConfig({
     "apps/web/**/*.astro": "vp exec --filter web -- prettier --write",
   },
   test: {
-    exclude: ["**/node_modules/**", "**/.git/**", "apps/web/data/articles/**"],
+    // The resolver suite uses node:test and runs through `node --test`.
+    exclude: [
+      "**/node_modules/**",
+      "**/.git/**",
+      "apps/web/data/articles/**",
+      ".github/scripts/resolve-reports.test.mjs",
+    ],
   },
   lint: {
     ignorePatterns: ["apps/web/data/articles/**"],

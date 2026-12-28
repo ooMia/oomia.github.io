@@ -10,14 +10,16 @@ const { username } = Astro.props;
 const props = getGravatarCard(username);
 ---
 
-<div
-  class="gravatar-card"
-  style={{
-    width: `${props.width}px`,
-    aspectRatio: `${props.width} / ${props.height}`,
-  }}
->
-  <iframe title="gravatar card" loading="lazy" {...props}></iframe>
+<div class="gravatar-surface">
+  <div
+    class="gravatar-card"
+    style={{
+      width: `${props.width}px`,
+      aspectRatio: `${props.width} / ${props.height}`,
+    }}
+  >
+    <iframe title="gravatar card" loading="lazy" {...props}></iframe>
+  </div>
 </div>
 
 <script>
@@ -38,6 +40,17 @@ const props = getGravatarCard(username);
 </script>
 
 <style>
+  /* Keep padding outside the measured viewport so that scaling remains exact. */
+  .gravatar-surface {
+    box-sizing: border-box;
+    width: fit-content;
+    max-width: 100%;
+    padding: 12px;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+
   .gravatar-card {
     max-width: 100%;
     overflow: hidden;

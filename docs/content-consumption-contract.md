@@ -165,9 +165,17 @@ Docs owns `derived/article-previews.json` (`schemaVersion: 1`, `records`). Each 
 
 `@workspace/md/runtime` exposes lightweight render schema and URL normalization separately from build-time processors/native bindings. Site does not run article capture or generate Docs-owned preview artifacts during build. The only build-browser use is the local, network-blocked Mermaid rendering described below. Preview-present/absent output is covered by `apps/web/tests/article-preview-build.mjs`; full local E2E includes rendered article head assertions.
 
+## Report artifacts (canvas-core-mcp)
+
+연말 보고서처럼 Site 밖에서 생산되는 HTML 산출물은 Site 저장소에 복사하지 않고 [reports.json](../apps/web/src/config/reports.json)의 선언으로 소비한다. 각 항목은 `slug`, `sourceRepo`, `archiveId`, `channel`(현재 `latest`)과 선택적 `pinVersion`만 가진다. [resolve-reports.mjs](../.github/scripts/resolve-reports.mjs)가 `sourceRepo` 기본 브랜치(`main`)의 HEAD SHA를 한 번 resolve하고 그 immutable revision의 `archive/index.json`을 읽어 `archiveId`에 해당하는 최신 semver `work` 항목을 고른다(`pinVersion`이 있으면 정확히 그 버전).
+
+무결성은 빌드 시점에 검증한다. 선택한 항목의 `path`는 `archive/` 안의 상대 경로여야 하며 `..`·절대 경로·역슬래시를 거부한다. manifest 바이트의 SHA-256이 `archive/index.json`의 `sha256`과 일치해야 하고, manifest의 `id`/`version`이 선택 항목과 같아야 한다. manifest `artifacts[name=index.html].blob`의 `sha256`·`byteSize`·`extension`으로 정해진 내용 주소 blob(`archive/blobs/<sha[:2]>/<sha>.<extension>`)을 내려받아 실제 바이트의 SHA-256과 크기를 다시 대조한다. 하나라도 어긋나면 빌드는 실패하며, 로컬 모드에서도 무결성 불일치는 stub으로 대체하지 않는다.
+
+검증된 바이트는 gitignored `apps/web/data/reports/<slug>/index.html`에 기록하고 `apps/web/data/reports/resolved.json`에 `canvas_revision`과 `resolved_reports[{slug, archiveId, version, sha256, byteSize, ...}]`를 남긴다. [edition route](../apps/web/src/pages/reports/2026/edition/index.html.ts)는 이 파일을 읽어 다시 SHA-256을 확인하고 `noindex`·피드 링크·`postMessage` 높이 계약을 유지한 채 배포 `BASE_PATH`로 링크만 투영한다. 운영 배포는 `REPORTS_REQUIRED=1`로 실제 보고서 해석·검증을 강제하고 [record-content-revisions.sh](../.github/scripts/record-content-revisions.sh)가 `canvas_revision`을 배포 provenance와 빌드 캐시 키에 기록한다. `PRIVATES_GITHUB_PAT` 같은 읽기 자격이나 네트워크가 없는 로컬·PR 검증 빌드는 실패하지 않고 안내용 stub 문서를 사용하며 화면에 stub임을 명시한다. 버전 업데이트는 생산자 저장소의 archive 게시만으로 이뤄지고 Site에는 HTML 복사본이나 수동 `sha256` 상수가 없다.
+
 ## Activity statistics
 
-콘텐츠가 아닌 Home의 활동 통계만 build에서 외부 API를 읽는 예외다. [activity.ts](../apps/web/src/lib/activity.ts)가 build당 한 번 GitHub GraphQL `contributionsCollection`과 `solved.ac/api/v3/user/show`를 요청한다.
+콘텐츠가 아닌 Home의 활동 통계만 build에서 외부 API를 읽는 예외다. [activity.ts](../apps/web/src/lib/activity.ts)가 한국어·영어 홈에서 공유하는 GitHub GraphQL `contributionsCollection`을 빌드당 최대 한 번 요청한다.
 
 - GitHub 조회는 optional server secret `ACTIVITY_GITHUB_TOKEN`이 있을 때만 한다. Pages 배포는 workflow의 `github.token`을 전달한다. 값은 client와 artifact에 포함되지 않는다.
 - timeout, 거부 또는 예상과 다른 응답은 경고만 남긴다. 통계 대신 프로필 안내가 표시되며 build와 Article publishability에는 영향이 없다.

@@ -10,6 +10,7 @@ import { SiteFooter } from "@/components/presentation/SiteFrame";
 import { groupByYear } from "@/lib/presentation/articles";
 import { localizedHomeUrl } from "@/lib/presentation/locale";
 import { getArticleStories } from "@/lib/presentation/stories";
+import { withBasePath } from "@/lib/utils";
 import "@/components/presentation/home.css";
 
 interface Props {
@@ -112,6 +113,13 @@ const contacts = [
           ))
         }
       </nav>
+      <a
+        class="home-report"
+        href={withBasePath("/reports/2026/", import.meta.env.BASE_URL)}
+        hreflang="ko"
+      >
+        {text("2026 연말 보고서", "2026 year in review (KO)")}
+      </a>
     </aside>
   </div>
 
@@ -120,7 +128,9 @@ const contacts = [
     <ActivityStats {locale} />
     <figure>
       <figcaption>
-        <a href="https://gravatar.com/oomia6">Gravatar profile</a>
+        <a href="https://gravatar.com/oomia6">
+          {text("Gravatar 프로필", "Gravatar profile")}
+        </a>
       </figcaption>
       <GravatarCard username="oomia6" />
     </figure>

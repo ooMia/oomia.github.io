@@ -8,7 +8,7 @@ interface Props {
 }
 const { locale } = Astro.props;
 const text = (ko: string, en: string) => (locale === "en" ? en : ko);
-const { github, solvedac } = await getActivity(ACTIVITY_GITHUB_TOKEN);
+const { github } = await getActivity(ACTIVITY_GITHUB_TOKEN);
 
 const number = new Intl.NumberFormat(locale === "en" ? "en-US" : "ko-KR");
 const days = (count: number) =>
@@ -87,44 +87,9 @@ const area = points.length
       )
     }
   </section>
-  <section class="activity-card" data-activity="solvedac">
-    <h3>
-      <a
-        href="https://solved.ac/profile/hs1891179"
-        target="_blank"
-        rel="noopener noreferrer">solved.ac</a
-      >
-      <span>{text("알고리즘", "Algorithms")}</span>
-    </h3>
-    {
-      solvedac ? (
-        <dl class="activity-solved">
-          <div class="activity-tier">
-            <dt>{text("티어", "Tier")}</dt>
-            <dd>{solvedac.tier}</dd>
-          </div>
-          <div>
-            <dt>{text("해결한 문제", "Solved")}</dt>
-            <dd>{number.format(solvedac.solvedCount)}</dd>
-          </div>
-          <div>
-            <dt>{text("최장 스트릭", "Longest streak")}</dt>
-            <dd>{days(solvedac.maxStreak)}</dd>
-          </div>
-        </dl>
-      ) : (
-        <p class="activity-missing">
-          {text(
-            "풀이 기록은 solved.ac 프로필에서 볼 수 있습니다.",
-            "See the solved.ac profile for solved problems.",
-          )}
-        </p>
-      )
-    }
-  </section>
 </div>
 {
-  (github || solvedac) && (
+  github && (
     <p class="activity-updated">
       {text(`${updated} 배포 시점 기준`, `As of the ${updated} release`)}
     </p>
@@ -134,8 +99,7 @@ const area = points.length
 <style>
   .activity-stats {
     display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    gap: 20px;
+    grid-template-columns: minmax(0, 1fr);
   }
   .activity-card {
     display: flex;
@@ -187,17 +151,6 @@ const area = points.length
     font-weight: 600;
     letter-spacing: -0.02em;
   }
-  .activity-solved {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .activity-tier {
-    grid-column: 1 / -1;
-  }
-  .activity-tier dd {
-    color: var(--focus);
-    font-size: 30px;
-    line-height: 1.3;
-  }
   .activity-sparkline {
     display: block;
     width: 100%;
@@ -219,10 +172,5 @@ const area = points.length
   }
   .activity-sparkline rect:hover {
     fill: color-mix(in oklch, var(--ink), transparent 82%);
-  }
-  @media (max-width: 800px) {
-    .activity-stats {
-      grid-template-columns: minmax(0, 1fr);
-    }
   }
 </style>
