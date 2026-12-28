@@ -25,7 +25,7 @@
   },
   "dependencies": {
     "@astrojs/react": "^6.0.5",
-    "@astrojs/rss": "^4.0.19",
+    "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "3.7.4",
     "@fontsource-variable/literata": "^5.3.0",
     "@fontsource-variable/noto-sans-kr": "5.3.1",
@@ -50,7 +50,7 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:react19",
     "@types/react-dom": "catalog:react19",
-    "eslint": "^10.9.1",
+    "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.6",
     "globals": "^17.12.0",
@@ -61,6 +61,6 @@
     "prettier-plugin-astro": "^0.14.1",
     "prettier-plugin-astro-organize-imports": "^0.4.13",
     "typescript": "catalog:",
-    "typescript-eslint": "^8.69.0"
+    "typescript-eslint": "^8.77.0"
   }
 }
