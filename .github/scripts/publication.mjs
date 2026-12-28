@@ -53,11 +53,21 @@ export async function selectPublication({
   );
   if (requestedDocsRevision && requestedDocsRevision !== docsRevision)
     return { publish: false, reason: "stale Docs notification", docsRevision };
+  // Reports are resolved from canvas main at build time, so a new report version
+  // must count as a change even when Site and Docs did not move.
+  const reportsRevision = await mainRevision(
+    "canvas-core-mcp",
+    docsToken,
+    fetcher
+  );
   const markerUrl = new URL(
     `${basePath.replace(/\/?$/, "/")}${markerPath}`,
     siteUrl
   );
-  markerUrl.searchParams.set("revision", `${siteRevision}-${docsRevision}`);
+  markerUrl.searchParams.set(
+    "revision",
+    `${siteRevision}-${docsRevision}-${reportsRevision}`
+  );
   // An unavailable public marker means rebuild. API/provenance failures above
   // remain fatal; public delivery is only an optimization for duplicate events.
   try {
@@ -70,18 +80,25 @@ export async function selectPublication({
       if (
         prior.schemaVersion === 1 &&
         prior.siteRevision === siteRevision &&
-        prior.docsRevision === docsRevision
+        prior.docsRevision === docsRevision &&
+        prior.reportsRevision === reportsRevision
       )
         return {
           publish: false,
-          reason: "Site/Docs pair already public",
+          reason: "Site/Docs/Reports set already public",
           docsRevision,
+          reportsRevision,
         };
     }
   } catch {
     /* A previous deployment may not expose a marker yet. */
   }
-  return { publish: true, reason: "new Site/Docs pair", docsRevision };
+  return {
+    publish: true,
+    reason: "new Site/Docs/Reports set",
+    docsRevision,
+    reportsRevision,
+  };
 }
 
 export async function runSelection(env = process.env) {
@@ -115,14 +132,14 @@ export async function runSelection(env = process.env) {
     await mkdir(dirname(file), { recursive: true });
     await writeFile(
       file,
-      `${JSON.stringify({ schemaVersion: 1, siteRevision: env.GITHUB_SHA, docsRevision: decision.docsRevision })}\n`
+      `${JSON.stringify({ schemaVersion: 1, siteRevision: env.GITHUB_SHA, docsRevision: decision.docsRevision, reportsRevision: decision.reportsRevision })}\n`
     );
   }
   console.log(`Publication: ${decision.reason}.`);
   if (env.GITHUB_STEP_SUMMARY)
     await appendFile(
       env.GITHUB_STEP_SUMMARY,
-      `\n## Production selection\n\n- Result: ${decision.reason}\n- Site: \`${env.GITHUB_SHA}\`\n- Docs: \`${decision.docsRevision ?? "not selected"}\`\n`
+      `\n## Production selection\n\n- Result: ${decision.reason}\n- Site: \`${env.GITHUB_SHA}\`\n- Docs: \`${decision.docsRevision ?? "not selected"}\`\n- Reports: \`${decision.reportsRevision ?? "not selected"}\`\n`
     );
   return decision;
 }
