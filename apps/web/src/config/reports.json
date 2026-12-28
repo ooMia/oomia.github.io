@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "reports": [
+    {
+      "slug": "2026",
+      "title": "2026 연말 보고서",
+      "sourceRepo": "ooMia/canvas-core-mcp",
+      "archiveId": "christmas-edition",
+      "channel": "latest",
+      "route": "/reports/2026/",
+      "editionRoute": "/reports/2026/edition/"
+    }
+  ]
+}

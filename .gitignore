@@ -44,3 +44,6 @@ test-results/
 
 # Generated only for a production Pages artifact.
 apps/web/public/.well-known/oomia-publication.json
+
+# Report artifacts injected at build time from ooMia/canvas-core-mcp archive.
+/apps/web/data/reports/

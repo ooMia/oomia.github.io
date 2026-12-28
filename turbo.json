@@ -12,7 +12,8 @@
         "BASE_PATH",
         "FILTER_DRAFT_ARTICLES",
         "DOCS_CHECKOUT_MODE",
-        "DOCS_CHECKOUT_REVISION"
+        "DOCS_CHECKOUT_REVISION",
+        "CANVAS_REVISION"
       ],
       "passThroughEnv": [
         "ACTIVITY_GITHUB_TOKEN",
