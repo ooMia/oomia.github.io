@@ -5,6 +5,7 @@ import { selectPublication } from "./publication.mjs";
 
 const siteRevision = "a".repeat(40);
 const docsRevision = "b".repeat(40);
+const reportsRevision = "d".repeat(40);
 const options = {
   siteRevision,
   siteUrl: "https://example.com",
@@ -21,6 +22,7 @@ const json = (value, status = 200) => ({
 function remote({
   site = siteRevision,
   docs = docsRevision,
+  reports = reportsRevision,
   marker,
   markerStatus = 404,
 } = {}) {
@@ -31,6 +33,8 @@ function remote({
       return json({ object: { sha: site } });
     if (String(url).includes("/oomia.github.io.docs/git/ref/"))
       return json({ object: { sha: docs } });
+    if (String(url).includes("/canvas-core-mcp/git/ref/"))
+      return json({ object: { sha: reports } });
     assert.equal(new URL(url).pathname, "/.well-known/oomia-publication.json");
     assert.equal(
       init.headers,
@@ -46,7 +50,12 @@ test("first publication resolves Docs exactly once and retains its immutable rev
   const r = remote();
   assert.deepEqual(
     await selectPublication({ ...options, fetcher: r.fetcher }),
-    { publish: true, reason: "new Site/Docs pair", docsRevision }
+    {
+      publish: true,
+      reason: "new Site/Docs/Reports set",
+      docsRevision,
+      reportsRevision,
+    }
   );
   assert.equal(
     r.calls.filter((c) => c.url.includes("/oomia.github.io.docs/")).length,
@@ -56,12 +65,21 @@ test("first publication resolves Docs exactly once and retains its immutable rev
   assert.equal(r.calls[1].init.headers.Authorization, "Bearer docs-fixture");
 });
 
-test("already public exact pair skips; changed Site or Docs does not", async () => {
+test("already public exact set skips; changed Site, Docs or Reports does not", async () => {
+  const published = {
+    schemaVersion: 1,
+    siteRevision,
+    docsRevision,
+    reportsRevision,
+  };
   for (const [marker, expected] of [
-    [{ schemaVersion: 1, siteRevision, docsRevision }, false],
-    [{ schemaVersion: 1, siteRevision: "c".repeat(40), docsRevision }, true],
-    [{ schemaVersion: 1, siteRevision, docsRevision: "c".repeat(40) }, true],
-    [{ schemaVersion: 2, siteRevision, docsRevision }, true],
+    [{ ...published }, false],
+    [{ ...published, siteRevision: "c".repeat(40) }, true],
+    [{ ...published, docsRevision: "c".repeat(40) }, true],
+    [{ ...published, reportsRevision: "c".repeat(40) }, true],
+    // Markers written before reports were tracked cannot prove what is public.
+    [{ ...published, reportsRevision: undefined }, true],
+    [{ ...published, schemaVersion: 2 }, true],
   ]) {
     const r = remote({ marker, markerStatus: 200 });
     assert.equal(
