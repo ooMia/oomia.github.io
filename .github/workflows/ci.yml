@@ -59,8 +59,31 @@ jobs:
             pnpm-store-v1-${{ runner.os }}-${{ runner.arch }}-pnpm12-
 
       - run: pnpm install --frozen-lockfile
+      # No restore-keys below: a cache from another version would only add
+      # unused files to the archive. Packages have their own key so that a new
+      # runner image does not discard the browser.
+      - name: Resolve browser cache inputs
+        id: browser-inputs
+        run: bash .github/scripts/resolve-browser-cache-inputs.sh >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright browser
+        id: browser-cache
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: browser-chromium-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.browser-inputs.outputs.version }}
+      - name: Cache browser system packages
+        id: packages-cache
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.cache/browser-packages
+          key: browser-packages-v1-${{ steps.browser-inputs.outputs.image }}-${{ runner.arch }}-${{ steps.browser-inputs.outputs.version }}
       - name: Install offline diagram and regression browser
-        run: pnpm --filter web exec playwright install --with-deps chromium
+        env:
+          BROWSER_CACHE_HIT: ${{ steps.browser-cache.outputs.cache-hit }}
+          PACKAGES_CACHE_HIT: ${{ steps.packages-cache.outputs.cache-hit }}
+        run: |
+          bash .github/scripts/install-browser-packages.sh
+          bash .github/scripts/install-browser.sh
       - run: pnpm --filter web sync
       - run: pnpm exec vp check --no-fmt
       - run: pnpm exec vp test
