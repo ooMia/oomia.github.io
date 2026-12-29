@@ -1,0 +1,18 @@
+---
+import { publicSiteUrl } from "@/lib/content/article-social";
+import {
+  projectReportLinks,
+  readReportHtml,
+} from "@/lib/reports/resolved-reports";
+
+// The portfolio is a complete document resolved from ooMia/canvas-core-mcp, so
+// respond with its verified bytes instead of rendering a layout around them.
+// A page route (not an endpoint) keeps it in the sitemap; the unresolved stub
+// declares noindex, which the sitemap filter excludes.
+const base = import.meta.env.BASE_URL;
+const { html } = readReportHtml("portfolio");
+return new Response(
+  projectReportLinks(html, publicSiteUrl("/", Astro.site!.href, base), base),
+  { headers: { "Content-Type": "text/html; charset=utf-8" } },
+);
+---

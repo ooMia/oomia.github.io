@@ -168,6 +168,59 @@ test("latest channel selects the newest semver work entry and verifies every dig
   assert.match(calls[0].url, /^https:\/\/api\.github\.com\/repos\/ooMia\/canvas-core-mcp\/git\/ref\/heads\/main$/);
 });
 
+test("the committed registry resolves every declared artifact from one archive", async (t) => {
+  const registry = JSON.parse(
+    await readFile(
+      new URL("../../apps/web/src/config/reports.json", import.meta.url),
+      "utf8"
+    )
+  );
+  assert.deepEqual(
+    registry.reports.map(({ slug, archiveId }) => [slug, archiveId]),
+    [
+      ["2026", "christmas-edition"],
+      ["portfolio", "portfolio"],
+    ]
+  );
+  const works = [
+    publishWork({ version: "1.0.3" }),
+    publishWork({ id: "portfolio", version: "1.0.0" }),
+    publishWork({
+      id: "portfolio",
+      version: "1.0.1",
+      html: "<!doctype html><p>portfolio</p>",
+    }),
+  ];
+  const { fetcher } = remote({
+    index: { schemaVersion: 1, items: works.map(({ item }) => item) },
+    files: Object.assign({}, ...works.map(({ files }) => files)),
+  });
+  const outDir = join(await tempDir(t), "reports");
+  const state = await resolveReports({
+    config: registry,
+    outDir,
+    token: "token",
+    required: true,
+    fetcher,
+    log: () => {},
+  });
+  assert.deepEqual(
+    state.resolved_reports.map(({ slug, version, mode }) => [slug, version, mode]),
+    [
+      ["2026", "1.0.3", "resolved"],
+      ["portfolio", "1.0.1", "resolved"],
+    ]
+  );
+  assert.equal(
+    await readFile(join(outDir, "2026", "index.html"), "utf8"),
+    "<!doctype html><p>1.0.3</p>"
+  );
+  assert.equal(
+    await readFile(join(outDir, "portfolio", "index.html"), "utf8"),
+    "<!doctype html><p>portfolio</p>"
+  );
+});
+
 test("pinVersion pins an exact release even when a newer version exists", async (t) => {
   const older = publishWork({ version: "1.0.0" });
   const newest = publishWork({ version: "1.10.0" });

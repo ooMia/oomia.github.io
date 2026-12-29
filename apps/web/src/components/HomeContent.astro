@@ -49,9 +49,24 @@ const contacts = [
       <em>systems.</em>
     </h1>
     <div class="home-hero-bottom">
-      <a class="home-explore" href="#recent-articles">
-        Explore the notes <Icon name="arrow-right" />
-      </a>
+      <div class="home-hero-links">
+        <a
+          class="home-portfolio"
+          href={withBasePath("/portfolio/", import.meta.env.BASE_URL)}
+          hreflang="ko"
+        >
+          {
+            text(
+              "포트폴리오: 문제 해결 사례와 결과",
+              "Portfolio: case studies and results (KO)",
+            )
+          }
+          <Icon name="arrow-right" />
+        </a>
+        <a class="home-explore" href="#recent-articles">
+          Explore the notes <Icon name="arrow-right" />
+        </a>
+      </div>
       <span class="home-folio" aria-hidden="true">
         {String(stories.length).padStart(2, "0")} NOTES · ALWAYS IN PROGRESS
       </span>

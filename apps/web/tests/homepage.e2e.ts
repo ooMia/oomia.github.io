@@ -109,6 +109,23 @@ test(
   }
 );
 
+test("the hero links the portfolio within the first screen", async ({
+  page,
+}) => {
+  await mockGravatar(page);
+  await page.goto(`${base}/`);
+  const link = page.getByRole("link", {
+    name: "포트폴리오: 문제 해결 사례와 결과",
+  });
+  await expect(link).toHaveAttribute("href", `${base}/portfolio/`);
+  await expect(link).toBeInViewport({ ratio: 1 });
+  await noOverflow(page);
+  await link.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(new RegExp(`${base}/portfolio/$`));
+  await expect(page).toHaveTitle(/포트폴리오/);
+});
+
 test("cards use an eyebrow, grouped years and consolidated tags", async ({
   page,
 }) => {

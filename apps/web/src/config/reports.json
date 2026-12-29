@@ -9,6 +9,14 @@
       "channel": "latest",
       "route": "/reports/2026/",
       "editionRoute": "/reports/2026/edition/"
+    },
+    {
+      "slug": "portfolio",
+      "title": "ooMia 포트폴리오",
+      "sourceRepo": "ooMia/canvas-core-mcp",
+      "archiveId": "portfolio",
+      "channel": "latest",
+      "route": "/portfolio/"
     }
   ]
 }

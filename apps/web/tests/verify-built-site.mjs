@@ -1,5 +1,6 @@
 import { fromHtml } from "hast-util-from-html";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -94,6 +95,28 @@ for (const file of files.filter((file) => file.endsWith(".css"))) {
   const css = readFileSync(join(output, file), "utf8");
   for (const match of css.matchAll(/url\(\s*(["']?)(.*?)\1\s*\)/g))
     assertLocal(match[2], cssUrl, file);
+}
+// The portfolio is served as the archive published it. Other bases rewrite its
+// Site links, so only the public origin can be compared with the digest.
+const reportsState = fileURLToPath(
+  new URL("../data/reports/resolved.json", import.meta.url)
+);
+const portfolio = existsSync(reportsState)
+  ? JSON.parse(readFileSync(reportsState, "utf8")).resolved_reports.find(
+      ({ slug, mode }) => slug === "portfolio" && mode === "resolved"
+    )
+  : undefined;
+if (portfolio && origin.origin === "https://oomia.github.io" && !base) {
+  assert.equal(
+    createHash("sha256")
+      .update(readFileSync(join(output, "portfolio", "index.html")))
+      .digest("hex"),
+    portfolio.sha256,
+    "Published portfolio must match its archived digest"
+  );
+  console.log(
+    `Portfolio verified: ${portfolio.version} sha256=${portfolio.sha256}`
+  );
 }
 const originals = pages.filter((file) =>
   file.replaceAll(sep, "/").startsWith("articles/")
