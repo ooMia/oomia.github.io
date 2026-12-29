@@ -68,7 +68,8 @@ async function open(browser, options) {
   await page.addInitScript(() => {
     globalThis.shifts = [];
     new PerformanceObserver((list) => {
-      for (const entry of list.getEntries()) globalThis.shifts.push(entry.value);
+      for (const entry of list.getEntries())
+        globalThis.shifts.push(entry.value);
     }).observe({ type: "layout-shift", buffered: true });
     new PerformanceObserver((list) => {
       globalThis.largest = list.getEntries().at(-1)?.element?.tagName;
@@ -104,8 +105,8 @@ export async function verify(output) {
   const browser = await chromium.launch();
   const report = { browser: browser.version(), views: [] };
   try {
-    for (const viewport of SIZES)
-      for (const colorScheme of ["light", "dark"]) {
+    const views = SIZES.flatMap((viewport) =>
+      ["light", "dark"].map(async (colorScheme) => {
         const { context, page, problems } = await open(browser, {
           viewport,
           colorScheme,
@@ -123,14 +124,17 @@ export async function verify(output) {
         assert.ok(shift < 0.001, `${name}: 화면 밀림 ${shift}`);
         assert.equal(await page.evaluate(() => globalThis.largest), "H1", name);
         assert.deepEqual(problems, [], name);
-        report.views.push({ name, shift, paper: before.paper });
         await context.close();
-      }
+        return { name, shift, paper: before.paper };
+      })
+    );
+    report.views = await Promise.all(views);
 
     // 키보드만으로 태그를 바꾸고, 다음 글로 옮기고, 링크에 닿는다.
     {
       const { context, page } = await open(browser, { viewport: SIZES[4] });
-      await page.keyboard.press("Tab");
+      // 링크 두 개를 지나면 태그다.
+      for (let i = 0; i < 3; i++) await page.keyboard.press("Tab");
       const tag = () => page.locator(".tags :checked").inputValue();
       const first = await tag();
       await page.keyboard.press("ArrowLeft");
@@ -201,9 +205,10 @@ export async function verify(output) {
         viewport: SIZES[1],
         reducedMotion,
       });
-      const running = () => page.evaluate(() => document.getAnimations().length);
+      const running = () =>
+        page.evaluate(() => document.getAnimations().length);
       assert.equal(await running(), 0, "불러온 직후");
-      await page.locator(".tags label").first().click();
+      await page.locator(".tags label").nth(1).click();
       await page.waitForTimeout(50);
       if (reducedMotion === "reduce") assert.equal(await running(), 0);
       else assert.ok((await running()) > 0, "태그를 바꾸면 한 번 움직임");
@@ -221,7 +226,9 @@ export async function verify(output) {
       const labels = page.locator(".tags label");
       for (let i = 0; i < (await labels.count()); i++) {
         await labels.nth(i).click();
-        const count = Number(await labels.nth(i).locator("small").textContent());
+        const count = Number(
+          await labels.nth(i).locator("small").textContent()
+        );
         assert.equal(await page.locator(".cards li:visible").count(), count);
       }
       assert.deepEqual(problems, []);

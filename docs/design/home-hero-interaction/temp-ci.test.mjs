@@ -70,12 +70,6 @@ test("measure", { timeout: 6e5 }, async () => {
       for (const name of i % 2 ? ["with", "without"] : ["without", "with"])
         (rows[name] ??= []).push(await load(browser, `http://127.0.0.1:${port}/${name}`, true));
     notice("delta", Object.fromEntries(Object.entries(rows).map(([k, v]) => [k, { lcp: median(v.map((x) => x.lcp[0])), lcps: v.map((x) => x.lcp[0]), element: v[0].lcp[1], fcp: median(v.map((x) => x.fcp)), cls: Math.max(...v.map((x) => x.cls)), bytes: v[0].bytes }])));
-    for (const path of ["/", "/portfolio/", "/articles/tech/java/map/", "/articles/tech/log/mcp-web-stack-and-one-gateway/"])
-      for (const mobile of [true, false]) {
-        const v = [];
-        for (let i = 0; i < 5; i++) v.push(await load(browser, `https://oomia.github.io${path}`, mobile));
-        notice(`live ${path} ${mobile ? "390" : "1440"}`, { lcp: median(v.map((x) => x.lcp[0])), lcps: v.map((x) => x.lcp[0]), element: [...new Set(v.map((x) => `${x.lcp[1]}.${x.lcp[2]}`))], fcp: median(v.map((x) => x.fcp)), cls: median(v.map((x) => x.cls)), clsMax: Math.max(...v.map((x) => x.cls)), bytes: median(v.map((x) => x.bytes)), requests: median(v.map((x) => x.requests)), height: v[0].height });
-      }
   } finally {
     await browser.close();
     server.close();
