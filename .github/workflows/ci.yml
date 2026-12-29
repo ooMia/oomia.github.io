@@ -68,8 +68,27 @@ jobs:
         run: pnpm --filter web test:docs-snapshot
       - name: Verify native Markdown and MDX diagrams, source and static controls
         run: pnpm --filter web test:native-rendering
+      # Only web emits build outputs. Its Turbo hash includes upstream inputs
+      # and the resolved Docs/Canvas revisions. Avoid archiving old builds.
+      - name: Compute Turbo build key
+        id: turbo
+        shell: bash
+        run: |
+          hash=$(pnpm exec turbo run build --dry=json | jq -er '.tasks[] | select(.taskId == "web#build") | .hash')
+          echo "hash=$hash" >> "$GITHUB_OUTPUT"
+      - name: Cache Turbo build
+        uses: actions/cache@v6.1.0
+        with:
+          path: .turbo/cache
+          key: turbo-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.turbo.outputs.hash }}
+
       # The root build script owns workspace orchestration; recursive execution
       # would start both turbo and web builds against the same output directory.
-      - run: pnpm exec vp run build
+      - name: Build site
+        shell: bash
+        run: |
+          pnpm exec vp run build --summarize
+          status=$(jq -er '.tasks[] | select(.taskId == "web#build") | .cache.status' .turbo/runs/*.json)
+          echo "::notice::web#build $status (Docs $DOCS_CHECKOUT_REVISION, Canvas $CANVAS_REVISION)"
       - name: Verify built article routes, assets and metadata
         run: pnpm --filter web test:built-site
