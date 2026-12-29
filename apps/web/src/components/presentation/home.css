@@ -47,6 +47,33 @@
 .home-hero-bottom {
   margin-top: 24px;
 }
+.home-hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 28px;
+}
+.home-portfolio {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--ink);
+}
+.home-portfolio:hover {
+  color: var(--focus);
+  border-color: currentColor;
+}
+.home-portfolio .ui-icon {
+  width: 17px;
+  height: 17px;
+}
 .home-explore {
   display: inline-flex;
   align-items: center;

@@ -251,3 +251,17 @@ export function readReportHtml(
       }),
   };
 }
+
+/**
+ * Point an artifact's links at the deployment that serves it. On the public
+ * origin with a root base this returns the verified bytes unchanged.
+ */
+export function projectReportLinks(
+  html: string,
+  siteRoot: string,
+  base: string
+) {
+  return html
+    .replaceAll('href="https://oomia.github.io/', `href="${siteRoot}`)
+    .replace('href="/rss.xml"', `href="${base}rss.xml"`);
+}

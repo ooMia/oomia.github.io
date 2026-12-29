@@ -185,7 +185,11 @@ assert.deepEqual(
   "Feed must list the same canonical originals in the Site's order"
 );
 const feedUrl = `${root}rss.xml`;
+// Published byte for byte from the archive, outside the Site layout that owns
+// the feed links.
+const standaloneRoutes = new Set(["portfolio/"]);
 for (const { route, feeds, anchors } of pages) {
+  if (standaloneRoutes.has(route)) continue;
   assert.deepEqual(
     feeds.map(({ href }) => href),
     [feedUrl],

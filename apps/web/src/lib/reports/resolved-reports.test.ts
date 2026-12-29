@@ -5,7 +5,11 @@ import { join } from "node:path";
 
 import { afterEach, describe, expect, it } from "vite-plus/test";
 
-import { readReportHtml, readReportState } from "./resolved-reports";
+import {
+  projectReportLinks,
+  readReportHtml,
+  readReportState,
+} from "./resolved-reports";
 
 const dirs: string[] = [];
 function tempDir() {
@@ -125,6 +129,25 @@ describe("resolved report reader", () => {
   it("rejects slugs that could escape the data directory", () => {
     expect(() => readReportState("../escape", tempDir())).toThrow(
       /Invalid report slug/
+    );
+  });
+});
+
+describe("report link projection", () => {
+  const html =
+    '<a href="https://oomia.github.io/articles/a/">글</a><a href="/rss.xml">RSS</a><a href="https://github.com/ooMia">GitHub</a>';
+
+  it("keeps the verified bytes on the public origin", () => {
+    expect(projectReportLinks(html, "https://oomia.github.io/", "/")).toBe(
+      html
+    );
+  });
+
+  it("moves only Site links under another deployment base", () => {
+    expect(
+      projectReportLinks(html, "http://localhost:4321/preview/", "/preview/")
+    ).toBe(
+      '<a href="http://localhost:4321/preview/articles/a/">글</a><a href="/preview/rss.xml">RSS</a><a href="https://github.com/ooMia">GitHub</a>'
     );
   });
 });
