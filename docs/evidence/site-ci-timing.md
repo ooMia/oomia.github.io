@@ -2,33 +2,27 @@
 
 Site CI(`validation` 잡, `ubuntu-latest`)의 시간을 GitHub Actions API의 단계별 시각으로 잰 기록이다. 단위는 초이고 API 해상도가 1초라서 `0`은 1초 미만을 뜻한다. 러너마다 속도가 달라 같은 단계도 실행 사이에 수 초씩 차이가 난다. 현재 동작은 [Site CI 워크플로](../../.github/workflows/ci.yml)가 정한다.
 
-## Playwright 브라우저 캐시
+## Playwright 브라우저와 시스템 패키지 캐시
 
-캐시 도입 전 최근 18회 실행(재실행 포함)에서 `Install offline diagram and regression browser`는 14~28초, 중앙값 20초였다. 이 단계는 시스템 패키지 설치와 브라우저 다운로드를 차례로 한다. 캐시는 다운로드만 없앤다.
+캐시 도입 전 최근 18회 실행(재실행 포함)에서 `Install offline diagram and regression browser`는 14~28초, 중앙값 20초였다. 이 단계는 시스템 패키지 설치와 브라우저 다운로드를 차례로 한다. 두 부분을 따로 캐시한다.
 
-| 실행 | 캐시 | 버전 확인 | 캐시 복원 | 설치 단계 | 캐시 저장 | 합계 | 잡 전체 |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [PR 111 첫 실행](https://github.com/ooMia/oomia.github.io/actions/runs/52623956261) | MISS | 1 | 0 | 18 | 4 | 23 | 117 |
-| [PR 111 두 번째 실행](https://github.com/ooMia/oomia.github.io/actions/runs/52624445632) | HIT | 0 | 3 | 8 | 0 | 11 | 74 |
-| [PR 111 세 번째 실행](https://github.com/ooMia/oomia.github.io/actions/runs/52624779541) | HIT | 1 | 5 | 28 | 0 | 34 | 106 |
+- **브라우저:** 설치된 Playwright 버전을 키로 `~/.cache/ms-playwright`를 저장한다. 약 284MB다.
+- **시스템 패키지:** 내려받은 `.deb` 12개를 러너 이미지 버전과 Playwright 버전을 키로 저장한다. 약 22MB다. HIT에서는 패키지 목록 갱신과 다운로드를 건너뛰고 바로 설치한다. 실패하면 Playwright의 `install-deps`로 돌아간다.
 
-설치 단계를 로그 시각으로 나누면 HIT 사이의 차이는 모두 시스템 패키지 설치에서 나온다.
+| 실행 | 캐시 | 키 확인 | 캐시 복원 | 시스템 패키지 | 브라우저 | 캐시 저장 | 합계 | 잡 전체 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [첫 실행](https://github.com/ooMia/oomia.github.io/actions/runs/52627220203) | MISS | 0 | 1 | 11 | 7 | 3 | 22 | 87 |
 
-| 실행 | 시스템 패키지 | 브라우저 다운로드 |
-| --- | ---: | ---: |
-| [도입 전, PR 108](https://github.com/ooMia/oomia.github.io/actions/runs/52549909812) | 12 | 9 |
-| [도입 전, PR 110](https://github.com/ooMia/oomia.github.io/actions/runs/52551521583) | 15 | 8 |
-| PR 111 첫 실행, MISS | 10 | 8 |
-| PR 111 두 번째 실행, HIT | 8 | 없음 |
-| PR 111 세 번째 실행, HIT | 27 | 없음 |
+### 브라우저만 캐시했을 때
 
-- **HIT:** 다운로드 8~9초가 복원 3~5초로 바뀌어 약 3~6초 줄어든다.
-- **MISS:** 저장과 버전 확인으로 약 5초 늘어난다.
-- **남는 병목:** 시스템 패키지 설치 8~27초다. 러너에 따라 달라지고 캐시로는 줄지 않는다. 새로 설치되는 패키지 9개는 글꼴과 글꼴 도구이고 3개는 Pango 업그레이드다.
+| 실행 | 캐시 | 버전 확인 | 캐시 복원 | 시스템 패키지 | 브라우저 | 캐시 저장 | 합계 | 잡 전체 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [1](https://github.com/ooMia/oomia.github.io/actions/runs/52623956261) | MISS | 1 | 0 | 10 | 8 | 4 | 23 | 117 |
+| [2](https://github.com/ooMia/oomia.github.io/actions/runs/52624445632) | HIT | 0 | 3 | 8 | 0 | 0 | 11 | 74 |
+| [3](https://github.com/ooMia/oomia.github.io/actions/runs/52624779541) | HIT | 1 | 5 | 27 | 0 | 0 | 33 | 106 |
+| [4](https://github.com/ooMia/oomia.github.io/actions/runs/52625259768) | HIT | 1 | 4 | 12 | 0 | 0 | 17 | 110 |
 
-세 실행은 같은 Chromium 153으로 같은 검사를 모두 통과했고 건너뛴 검사는 없다.
-
-캐시 크기는 약 284MB다. PR 실행이 만든 캐시는 그 PR 안에서만 다시 쓸 수 있고 Site CI는 `main`에서 돌지 않으므로, 모든 PR의 첫 실행은 MISS다. 기존 pnpm store 캐시도 같은 조건이다. 2026년 12월에는 PR 14개에서 Site CI가 23번 만들어졌다. 같은 비율이면 MISS 14번에 약 70초가 늘고 HIT 9번에 30~50초가 줄어, 합계로는 이득이 없다. 한 PR에 여러 번 푸시할 때만 이득이다.
+HIT에서도 시스템 패키지 설치에 8~27초가 걸렸다. 이 중 목록 갱신, 의존성 계산, 다운로드가 5~13초여서 패키지 캐시를 더했다.
 
 ## Turbo 빌드 캐시
 
