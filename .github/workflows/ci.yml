@@ -59,48 +59,31 @@ jobs:
             pnpm-store-v1-${{ runner.os }}-${{ runner.arch }}-pnpm12-
 
       - run: pnpm install --frozen-lockfile
-      # The installed Playwright version fixes the browser revision, so the key
-      # changes exactly when the browser does. No restore-keys: a cache from
-      # another version would only add unused browsers to the archive.
+      # No restore-keys below: a cache from another version would only add
+      # unused files to the archive. Packages have their own key so that a new
+      # runner image does not discard the browser.
       - name: Resolve browser cache inputs
-        id: playwright
-        shell: bash
-        run: |
-          version=$(pnpm --filter web exec playwright --version | grep -oE '[0-9]+\.[0-9]+\.[0-9]+[^[:space:]]*$')
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "image=${ImageOS:?}-${ImageVersion:?}" >> "$GITHUB_OUTPUT"
+        id: browser-inputs
+        run: bash .github/scripts/resolve-browser-cache-inputs.sh >> "$GITHUB_OUTPUT"
       - name: Cache Playwright browser
-        id: playwright-cache
+        id: browser-cache
         uses: actions/cache@v6.1.0
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-browser-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
-      # Which packages are missing, and at which version, depends on the runner
-      # image. Keep them apart so a new image does not discard the browser.
+          key: browser-chromium-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.browser-inputs.outputs.version }}
       - name: Cache browser system packages
         id: packages-cache
         uses: actions/cache@v6.1.0
         with:
-          path: ~/.cache/playwright-debs
-          key: playwright-debs-v1-${{ steps.playwright.outputs.image }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
+          path: ~/.cache/browser-packages
+          key: browser-packages-v1-${{ steps.browser-inputs.outputs.image }}-${{ runner.arch }}-${{ steps.browser-inputs.outputs.version }}
       - name: Install offline diagram and regression browser
-        shell: bash
         env:
-          BROWSER_CACHE_HIT: ${{ steps.playwright-cache.outputs.cache-hit }}
+          BROWSER_CACHE_HIT: ${{ steps.browser-cache.outputs.cache-hit }}
           PACKAGES_CACHE_HIT: ${{ steps.packages-cache.outputs.cache-hit }}
         run: |
-          debs="$HOME/.cache/playwright-debs"
-          if [[ "$PACKAGES_CACHE_HIT" == 'true' ]] && sudo dpkg --install "$debs"/*.deb; then
-            echo 'Installed system packages from the cache.'
-          else
-            sudo apt-get clean
-            pnpm --filter web exec playwright install-deps chromium
-            mkdir -p "$debs"
-            find /var/cache/apt/archives -maxdepth 1 -name '*.deb' -exec cp -t "$debs" {} +
-          fi
-          if [[ "$BROWSER_CACHE_HIT" != 'true' ]]; then
-            pnpm --filter web exec playwright install chromium
-          fi
+          bash .github/scripts/install-browser-packages.sh
+          bash .github/scripts/install-browser.sh
       - run: pnpm --filter web sync
       - run: pnpm exec vp check --no-fmt
       - run: pnpm exec vp test
