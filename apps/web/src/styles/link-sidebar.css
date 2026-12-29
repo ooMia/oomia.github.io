@@ -1,0 +1,117 @@
+.article-body .link-sidebar:popover-open {
+  position: fixed;
+  inset: 5rem 1rem auto auto;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  width: clamp(320px, 28vw, 440px);
+  max-height: calc(100dvh - 6rem);
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 16px 55px #0002;
+  font: 400 15px/1.75 var(--font-sans);
+  text-align: start;
+  text-indent: 0;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+
+  & > :is(header, h2, a) {
+    flex-shrink: 0;
+  }
+  & header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 12px 12px 22px;
+    background: var(--surface);
+    color: var(--focus);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  & time {
+    color: var(--muted-foreground);
+    font: 400 13px var(--font-sans);
+    margin-right: auto;
+  }
+  & button {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font: 24px/1 var(--font-sans);
+    cursor: pointer;
+  }
+  & button:hover {
+    background: var(--paper);
+  }
+  & > h2 {
+    margin: 20px 22px 6px;
+    padding: 0;
+    max-height: 20dvh;
+    overflow: auto;
+    font: 700 20px/1.4 var(--font-sans);
+    border: 0;
+  }
+  & a {
+    color: var(--focus);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  & > a {
+    margin: 0 22px 18px;
+    font-size: 14px;
+  }
+  & > div {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-top: 1px solid var(--line);
+    padding: 18px 22px;
+    scrollbar-width: thin;
+  }
+  & :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+  & :is(p, li, blockquote, pre, ul, ol, h3) {
+    color: inherit;
+    font: inherit;
+    margin: 0 0 12px;
+    text-indent: 0;
+    text-align: start;
+  }
+  & blockquote {
+    padding-left: 14px;
+    border-left: 3px solid var(--focus);
+  }
+  & :is(ul, ol) {
+    padding-left: 20px;
+  }
+  & ul {
+    list-style: disc;
+  }
+  & ol {
+    list-style: decimal;
+  }
+  & h3 {
+    font-weight: 700;
+    font-size: 17px;
+  }
+  & details {
+    margin-bottom: 16px;
+    color: var(--muted-foreground);
+  }
+  & summary {
+    cursor: pointer;
+    font-size: 14px;
+  }
+  & pre {
+    padding: 12px;
+    background: var(--surface);
+    white-space: pre-wrap;
+    font: 13px/1.6 monospace;
+  }
+}

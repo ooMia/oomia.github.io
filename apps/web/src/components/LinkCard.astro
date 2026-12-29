@@ -10,6 +10,7 @@ type Props = HTMLAttributes<"a"> & {
   card?: LinkCardProps | undefined;
   className?: string | undefined;
 };
+// A manifest preview is a remote URL. Only explicitly supplied cards can opt in to an image.
 const {
   href,
   card = resolveLinkCardProps(href),
@@ -28,10 +29,10 @@ const {
       data-link-card="true"
       data-link-card-kind={card.presentation ? "rich" : "basic"}
     >
-      {card.image && (
+      {Astro.props.card?.image && (
         <img
           class="link-card__image"
-          src={card.image}
+          src={Astro.props.card.image}
           alt=""
           loading="lazy"
           decoding="async"

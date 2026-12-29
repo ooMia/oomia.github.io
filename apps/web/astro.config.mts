@@ -12,7 +12,9 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { loadEnv } from "vite-plus";
 
-import resolveLinkCardProps from "@/lib/content/link-card";
+import resolveLinkCardProps, {
+  loadExternalLinkManifest,
+} from "@/lib/content/link-card";
 
 import { articleFonts } from "./src/config/article-fonts";
 import { parseSiteEnvironment } from "./src/config/environment";
@@ -23,6 +25,7 @@ import {
 } from "./src/lib/content/article-processors";
 import { verifyDocsConsumption } from "./src/lib/content/docs-consumption";
 import { resolvedDocsRevision } from "./src/lib/content/docs-revision";
+import { compileSidebar } from "./src/lib/content/link-sidebar";
 import { setDiagramBrowser } from "./src/lib/content/mermaid";
 import { themeCsp } from "./src/lib/security/theme-csp";
 
@@ -83,6 +86,9 @@ const environmentConfig: AstroUserConfig = {
             vite: {
               define: {
                 "import.meta.env.DOCS_REVISION": JSON.stringify(docsRevision),
+                __LINK_SIDEBAR__: JSON.stringify(
+                  compileSidebar(loadExternalLinkManifest())
+                ),
               },
             },
           });
