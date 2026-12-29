@@ -62,28 +62,44 @@ jobs:
       # The installed Playwright version fixes the browser revision, so the key
       # changes exactly when the browser does. No restore-keys: a cache from
       # another version would only add unused browsers to the archive.
-      - name: Resolve Playwright version
+      - name: Resolve browser cache inputs
         id: playwright
         shell: bash
         run: |
           version=$(pnpm --filter web exec playwright --version | grep -oE '[0-9]+\.[0-9]+\.[0-9]+[^[:space:]]*$')
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "image=${ImageOS:?}-${ImageVersion:?}" >> "$GITHUB_OUTPUT"
       - name: Cache Playwright browser
         id: playwright-cache
         uses: actions/cache@v6.1.0
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-chromium-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
-      # System packages are not in the cache, so a hit still installs them.
+          key: playwright-browser-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
+      # Which packages are missing, and at which version, depends on the runner
+      # image. Keep them apart so a new image does not discard the browser.
+      - name: Cache browser system packages
+        id: packages-cache
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.cache/playwright-debs
+          key: playwright-debs-v1-${{ steps.playwright.outputs.image }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
       - name: Install offline diagram and regression browser
         shell: bash
         env:
           BROWSER_CACHE_HIT: ${{ steps.playwright-cache.outputs.cache-hit }}
+          PACKAGES_CACHE_HIT: ${{ steps.packages-cache.outputs.cache-hit }}
         run: |
-          if [[ "$BROWSER_CACHE_HIT" == 'true' ]]; then
-            pnpm --filter web exec playwright install-deps chromium
+          debs="$HOME/.cache/playwright-debs"
+          if [[ "$PACKAGES_CACHE_HIT" == 'true' ]] && sudo dpkg --install "$debs"/*.deb; then
+            echo 'Installed system packages from the cache.'
           else
-            pnpm --filter web exec playwright install --with-deps chromium
+            sudo apt-get clean
+            pnpm --filter web exec playwright install-deps chromium
+            mkdir -p "$debs"
+            find /var/cache/apt/archives -maxdepth 1 -name '*.deb' -exec cp -t "$debs" {} +
+          fi
+          if [[ "$BROWSER_CACHE_HIT" != 'true' ]]; then
+            pnpm --filter web exec playwright install chromium
           fi
       - run: pnpm --filter web sync
       - run: pnpm exec vp check --no-fmt
