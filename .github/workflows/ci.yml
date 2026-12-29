@@ -59,8 +59,32 @@ jobs:
             pnpm-store-v1-${{ runner.os }}-${{ runner.arch }}-pnpm12-
 
       - run: pnpm install --frozen-lockfile
+      # The installed Playwright version fixes the browser revision, so the key
+      # changes exactly when the browser does. No restore-keys: a cache from
+      # another version would only add unused browsers to the archive.
+      - name: Resolve Playwright version
+        id: playwright
+        shell: bash
+        run: |
+          version=$(pnpm --filter web exec playwright --version | grep -oE '[0-9]+\.[0-9]+\.[0-9]+[^[:space:]]*$')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright browser
+        id: playwright-cache
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
+      # System packages are not in the cache, so a hit still installs them.
       - name: Install offline diagram and regression browser
-        run: pnpm --filter web exec playwright install --with-deps chromium
+        shell: bash
+        env:
+          BROWSER_CACHE_HIT: ${{ steps.playwright-cache.outputs.cache-hit }}
+        run: |
+          if [[ "$BROWSER_CACHE_HIT" == 'true' ]]; then
+            pnpm --filter web exec playwright install-deps chromium
+          else
+            pnpm --filter web exec playwright install --with-deps chromium
+          fi
       - run: pnpm --filter web sync
       - run: pnpm exec vp check --no-fmt
       - run: pnpm exec vp test
