@@ -119,7 +119,7 @@ export function parseExternalLinkManifest(source: string): unknown {
   }
 }
 
-function loadExternalLinkManifest(): unknown {
+export function loadExternalLinkManifest(): unknown {
   try {
     return parseExternalLinkManifest(readFileSync(manifestUrl, "utf8"));
   } catch {
@@ -127,7 +127,7 @@ function loadExternalLinkManifest(): unknown {
   }
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 

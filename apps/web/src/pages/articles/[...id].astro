@@ -6,6 +6,7 @@ import Callout from "@/components/Callout.astro";
 import PostNavigation from "@/components/PostNavigation.astro";
 import SeasonSwitcher from "@/components/SeasonSwitcher.astro";
 import LinkCard from "@/components/LinkCard.astro";
+import LinkSidebar from "@/components/LinkSidebar.astro";
 import { ArticleFrame } from "@/components/presentation/ArticleFrame";
 import RootLayout from "@/layouts/RootLayout.astro";
 import { getCollection } from "astro:content";
@@ -116,4 +117,5 @@ const toc = article.headings.map((heading) => ({
     <article.Content components={{ Callout, LinkCard }} />
     <PostNavigation slot="post-navigation" id={post.id} {stories} locale="ko" />
   </ArticleFrame>
+  <LinkSidebar />
 </RootLayout>
