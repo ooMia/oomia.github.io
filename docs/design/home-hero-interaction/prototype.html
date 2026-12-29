@@ -1,0 +1,712 @@
+<!doctype html>
+<!--
+  홈 Hero 상호작용 시제품. 사이트 빌드에 들어가지 않는 단독 파일이다.
+  글 제목, 날짜, 태그, 읽는 시간은 2026-12-29 공개 홈의 목록을 옮긴 것이다.
+  제목 글꼴은 Space Grotesk에서 "Ideas into" 글자만 골라 넣었다(OFL 1.1,
+  apps/web/public/licenses/space-grotesk.txt).
+-->
+<html lang="ko" data-season="winter">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>홈 Hero 시제품: 태그로 이어 보는 글</title>
+    <style>
+      @font-face {
+        font-family: "Space Grotesk Hero";
+        src: url("data:font/woff2;base64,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") format("woff2");
+        font-weight: 300 700;
+      }
+      /* 색은 apps/web/src/styles/global.css의 계절·밝기 값을 그대로 쓴다. */
+      :root {
+        --hue: 262;
+        --paper: oklch(0.972 0.008 var(--hue));
+        --surface: oklch(0.936 0.012 var(--hue));
+        --ink: oklch(0.25 0.025 var(--hue));
+        --muted: oklch(0.45 0.025 var(--hue));
+        --line: oklch(0.83 0.02 var(--hue));
+        --focus: oklch(0.44 0.1 272);
+        --accent: oklch(0.88 0.05 250);
+        color-scheme: light;
+      }
+      :root[data-season="spring"] {
+        --hue: 150;
+        --focus: oklch(0.46 0.13 150);
+        --accent: oklch(0.88 0.14 128);
+      }
+      :root[data-season="summer"] {
+        --hue: 230;
+        --focus: oklch(0.45 0.13 250);
+        --accent: oklch(0.87 0.09 205);
+      }
+      :root[data-season="autumn"] {
+        --hue: 60;
+        --focus: oklch(0.46 0.12 42);
+        --accent: oklch(0.87 0.1 75);
+      }
+      :root.dark {
+        --paper: oklch(0.19 0.012 var(--hue));
+        --surface: oklch(0.235 0.016 var(--hue));
+        --ink: oklch(0.94 0.014 var(--hue));
+        --muted: oklch(0.76 0.025 var(--hue));
+        --line: oklch(0.36 0.025 var(--hue));
+        --focus: oklch(0.82 0.08 262);
+        --accent: oklch(0.42 0.07 268);
+        color-scheme: dark;
+      }
+      :root.dark[data-season="spring"] {
+        --focus: oklch(0.83 0.14 145);
+        --accent: oklch(0.42 0.09 145);
+      }
+      :root.dark[data-season="summer"] {
+        --focus: oklch(0.82 0.1 220);
+        --accent: oklch(0.42 0.08 235);
+      }
+      :root.dark[data-season="autumn"] {
+        --focus: oklch(0.82 0.1 62);
+        --accent: oklch(0.42 0.08 48);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not(.light, .dark) {
+          --paper: oklch(0.19 0.012 var(--hue));
+          --surface: oklch(0.235 0.016 var(--hue));
+          --ink: oklch(0.94 0.014 var(--hue));
+          --muted: oklch(0.76 0.025 var(--hue));
+          --line: oklch(0.36 0.025 var(--hue));
+          --focus: oklch(0.82 0.08 262);
+          --accent: oklch(0.42 0.07 268);
+          color-scheme: dark;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+        word-break: keep-all;
+        overflow-wrap: break-word;
+      }
+      a {
+        color: inherit;
+      }
+      .vh {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      :focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 3px;
+      }
+      .page {
+        max-width: 1212px;
+        margin-inline: auto;
+        padding: 0 30px 40px;
+      }
+
+      /* 지금 Hero의 여백과 글자 크기(home.css)를 옮겨 같은 자리에서 비교한다. */
+      .hero {
+        display: grid;
+        grid-template: "head sky" auto "links sky" 1fr / minmax(0, 1fr) minmax(0, 1.18fr);
+        column-gap: 40px;
+        padding-block: 46px 38px;
+        border-bottom: 1px solid var(--line);
+      }
+      .head {
+        grid-area: head;
+      }
+      .eyebrow {
+        margin: 0 0 28px;
+        font-size: 10px;
+        line-height: 1.6;
+        letter-spacing: 0.13em;
+        color: var(--muted);
+      }
+      h1 {
+        margin: 0;
+        font: 500 clamp(72px, 8.2vw, 112px) / 0.98 "Space Grotesk Hero", sans-serif;
+        letter-spacing: -0.075em;
+      }
+      h1 em {
+        font-family: Georgia, serif;
+        font-weight: 400;
+        letter-spacing: -0.035em;
+        color: var(--focus);
+      }
+      .links {
+        grid-area: links;
+        display: flex;
+        flex-wrap: wrap;
+        align-content: start;
+        align-items: center;
+        gap: 10px 28px;
+        margin-top: 24px;
+        font-size: 13px;
+      }
+      .links a {
+        text-decoration: none;
+      }
+      .links a:hover {
+        color: var(--focus);
+      }
+      .links a:first-child {
+        padding: 10px 14px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        font-weight: 600;
+      }
+
+      /* ── 여기부터가 새로 들어가는 부분이다 ── */
+      .sky {
+        grid-area: sky;
+        position: relative;
+        min-width: 0;
+      }
+      .map {
+        display: block;
+        width: 100%;
+        height: 236px;
+        overflow: visible;
+        touch-action: manipulation;
+      }
+      .map circle {
+        fill: var(--line);
+        transition: fill 0.3s;
+      }
+      .line {
+        visibility: hidden;
+        stroke: var(--focus);
+        stroke-width: 1.4;
+      }
+      .line line {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+      }
+      .sky:has([value="automation"]:checked) [data-line="automation"],
+      .sky:has([value="agent"]:checked) [data-line="agent"],
+      .sky:has([value="troubleshoot"]:checked) [data-line="troubleshoot"],
+      .sky:has([value="java"]:checked) [data-line="java"],
+      .sky:has([value="junit"]:checked) [data-line="junit"],
+      .sky:has([value="intellij"]:checked) [data-line="intellij"],
+      .sky:has([value="astro"]:checked) [data-line="astro"],
+      .sky:has([value="container"]:checked) [data-line="container"],
+      .sky:has([value="precourse"]:checked) [data-line="precourse"],
+      .sky:has([value="regex"]:checked) [data-line="regex"] {
+        visibility: visible;
+      }
+      /* 선은 태그를 바꿀 때 한 번만 그려진다. 반복하는 움직임은 없다. */
+      .sky:has([value="automation"]:checked) [data-line="automation"] line,
+      .sky:has([value="agent"]:checked) [data-line="agent"] line,
+      .sky:has([value="troubleshoot"]:checked) [data-line="troubleshoot"] line,
+      .sky:has([value="java"]:checked) [data-line="java"] line,
+      .sky:has([value="junit"]:checked) [data-line="junit"] line,
+      .sky:has([value="intellij"]:checked) [data-line="intellij"] line,
+      .sky:has([value="astro"]:checked) [data-line="astro"] line,
+      .sky:has([value="container"]:checked) [data-line="container"] line,
+      .sky:has([value="precourse"]:checked) [data-line="precourse"] line,
+      .sky:has([value="regex"]:checked) [data-line="regex"] line {
+        stroke-dashoffset: 0;
+        transition: stroke-dashoffset 0.12s linear calc(var(--i) * 0.06s);
+      }
+      .sky:has([value="automation"]:checked) .stars [data-t~="automation"] circle,
+      .sky:has([value="agent"]:checked) .stars [data-t~="agent"] circle,
+      .sky:has([value="troubleshoot"]:checked) .stars [data-t~="troubleshoot"] circle,
+      .sky:has([value="java"]:checked) .stars [data-t~="java"] circle,
+      .sky:has([value="junit"]:checked) .stars [data-t~="junit"] circle,
+      .sky:has([value="intellij"]:checked) .stars [data-t~="intellij"] circle,
+      .sky:has([value="astro"]:checked) .stars [data-t~="astro"] circle,
+      .sky:has([value="container"]:checked) .stars [data-t~="container"] circle,
+      .sky:has([value="precourse"]:checked) .stars [data-t~="precourse"] circle,
+      .sky:has([value="regex"]:checked) .stars [data-t~="regex"] circle {
+        fill: var(--focus);
+      }
+      .mark {
+        display: none;
+        fill: none;
+        stroke: var(--focus);
+        stroke-width: 1.6;
+      }
+      .js .mark {
+        display: block;
+      }
+      .mark path {
+        display: none;
+      }
+      [data-season="spring"] .mark .spring,
+      [data-season="summer"] .mark .summer,
+      [data-season="autumn"] .mark .autumn,
+      [data-season="winter"] .mark .winter {
+        display: block;
+      }
+      .tags {
+        position: relative;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        min-width: 0;
+        margin: 10px 0 0;
+        padding: 3px;
+        border: 0;
+      }
+      .tags label {
+        position: relative;
+        flex: none;
+        cursor: pointer;
+      }
+      .tags input {
+        position: absolute;
+        inset: 0;
+        margin: 0;
+        opacity: 0;
+        cursor: pointer;
+      }
+      .tags span {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        min-height: 32px;
+        padding: 0 11px;
+        border: 1px solid var(--line);
+        border-radius: 99px;
+        font-size: 12px;
+      }
+      .tags small {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .tags :checked + span {
+        border-color: var(--focus);
+        background: var(--surface);
+        color: var(--focus);
+        font-weight: 600;
+      }
+      .tags :focus-visible + span {
+        outline: 2px solid var(--focus);
+        outline-offset: 1px;
+      }
+      .reader {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+      }
+      .cards {
+        position: relative;
+        flex: 1;
+        display: flex;
+        min-width: 0;
+        height: 74px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: thin;
+        scrollbar-color: var(--line) transparent;
+      }
+      .js .cards {
+        scrollbar-width: none;
+      }
+      .cards li {
+        display: none;
+        flex: 0 0 100%;
+        min-width: 0;
+        padding: 3px;
+        scroll-snap-align: start;
+      }
+      .sky:has([value="automation"]:checked) .cards [data-t~="automation"],
+      .sky:has([value="agent"]:checked) .cards [data-t~="agent"],
+      .sky:has([value="troubleshoot"]:checked) .cards [data-t~="troubleshoot"],
+      .sky:has([value="java"]:checked) .cards [data-t~="java"],
+      .sky:has([value="junit"]:checked) .cards [data-t~="junit"],
+      .sky:has([value="intellij"]:checked) .cards [data-t~="intellij"],
+      .sky:has([value="astro"]:checked) .cards [data-t~="astro"],
+      .sky:has([value="container"]:checked) .cards [data-t~="container"],
+      .sky:has([value="precourse"]:checked) .cards [data-t~="precourse"],
+      .sky:has([value="regex"]:checked) .cards [data-t~="regex"] {
+        display: grid;
+        align-content: center;
+      }
+      .cards p {
+        margin: 0 0 4px;
+        overflow: hidden;
+        font-size: 11px;
+        line-height: 1.5;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        color: var(--muted);
+      }
+      .cards a {
+        display: -webkit-box;
+        overflow: hidden;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.4;
+        letter-spacing: -0.02em;
+        text-decoration: none;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+      }
+      .cards a:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      .step {
+        flex: none;
+        width: 44px;
+        height: 44px;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        background: none;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+      }
+      .step:hover:enabled {
+        color: var(--focus);
+        border-color: currentColor;
+      }
+      .step:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      .note {
+        margin: 8px 0 0;
+        font-size: 11px;
+        line-height: 1.6;
+        color: var(--muted);
+      }
+      .note output {
+        display: block;
+        min-height: 1.6em;
+        color: var(--ink);
+      }
+      html:not(.js) .needs-js {
+        visibility: hidden;
+      }
+      /* ── 새로 들어가는 부분 끝 ── */
+
+      .proto {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 18px;
+        padding-top: 18px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .proto p {
+        margin: 0;
+      }
+      .proto select {
+        min-height: 32px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        color: var(--ink);
+        font: inherit;
+      }
+      @media (max-width: 1000px) {
+        .hero {
+          grid-template: "head" auto "links" auto "sky" auto / minmax(0, 1fr);
+        }
+        .sky {
+          margin-top: 26px;
+        }
+      }
+      @media (max-width: 800px) {
+        .page {
+          padding-inline: 28px;
+        }
+      }
+      @media (max-width: 540px) {
+        .page {
+          padding: 0 22px 36px;
+        }
+        .hero {
+          padding-block: 25px 23px;
+        }
+        .eyebrow {
+          margin-bottom: 18px;
+          font-size: 9px;
+        }
+        h1 {
+          font-size: 67px;
+        }
+        .sky {
+          margin-top: 20px;
+        }
+        .map {
+          height: 168px;
+        }
+        /* 좁은 화면에서는 태그를 한 줄로 두고 옆으로 넘긴다. */
+        .tags {
+          flex-wrap: nowrap;
+          overflow-x: auto;
+          scrollbar-width: none;
+          mask-image: linear-gradient(to left, transparent, #000 36px);
+        }
+        .tags label:last-of-type {
+          margin-right: 30px;
+        }
+        .tags span {
+          min-height: 40px;
+        }
+        .links {
+          margin-top: 18px;
+        }
+      }
+      @media (max-width: 350px) {
+        .page {
+          padding-inline: 17px;
+        }
+        h1 {
+          font-size: 57px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header class="hero">
+        <div class="head">
+          <p class="eyebrow">Software / Writing / Experiments</p>
+          <h1>Ideas into<br /><em>systems.</em></h1>
+        </div>
+
+        <section class="sky" aria-labelledby="sky-title">
+          <h2 id="sky-title" class="vh">태그로 이어 보는 글</h2>
+          <svg class="map" aria-hidden="true">
+          <g class="line" data-line="automation"><line pathLength="1" style="--i:0" x1="39.15%" y1="16%" x2="46.38%" y2="28%"/><line pathLength="1" style="--i:1" x1="46.38%" y1="28%" x2="53.62%" y2="11%"/><line pathLength="1" style="--i:2" x1="53.62%" y1="11%" x2="60.85%" y2="61%"/><line pathLength="1" style="--i:3" x1="60.85%" y1="61%" x2="64.46%" y2="16%"/><line pathLength="1" style="--i:4" x1="64.46%" y1="16%" x2="68.08%" y2="9%"/><line pathLength="1" style="--i:5" x1="68.08%" y1="9%" x2="71.69%" y2="28%"/><line pathLength="1" style="--i:6" x1="71.69%" y1="28%" x2="75.31%" y2="21%"/><line pathLength="1" style="--i:7" x1="75.31%" y1="21%" x2="78.92%" y2="11%"/><line pathLength="1" style="--i:8" x1="78.92%" y1="11%" x2="82.54%" y2="56%"/><line pathLength="1" style="--i:9" x1="82.54%" y1="56%" x2="89.77%" y2="16%"/><line pathLength="1" style="--i:10" x1="89.77%" y1="16%" x2="93.38%" y2="9%"/></g>
+          <g class="line" data-line="agent"><line pathLength="1" style="--i:0" x1="46.38%" y1="28%" x2="50.0%" y2="21%"/><line pathLength="1" style="--i:1" x1="50.0%" y1="21%" x2="53.62%" y2="11%"/><line pathLength="1" style="--i:2" x1="53.62%" y1="11%" x2="60.85%" y2="61%"/><line pathLength="1" style="--i:3" x1="60.85%" y1="61%" x2="64.46%" y2="16%"/><line pathLength="1" style="--i:4" x1="64.46%" y1="16%" x2="68.08%" y2="9%"/><line pathLength="1" style="--i:5" x1="68.08%" y1="9%" x2="71.69%" y2="28%"/><line pathLength="1" style="--i:6" x1="71.69%" y1="28%" x2="75.31%" y2="21%"/><line pathLength="1" style="--i:7" x1="75.31%" y1="21%" x2="89.77%" y2="16%"/><line pathLength="1" style="--i:8" x1="89.77%" y1="16%" x2="93.38%" y2="9%"/><line pathLength="1" style="--i:9" x1="93.38%" y1="9%" x2="97.0%" y2="59%"/></g>
+          <g class="line" data-line="troubleshoot"><line pathLength="1" style="--i:0" x1="3.0%" y1="42%" x2="28.31%" y2="42%"/><line pathLength="1" style="--i:1" x1="28.31%" y1="42%" x2="31.92%" y2="56%"/><line pathLength="1" style="--i:2" x1="31.92%" y1="56%" x2="42.77%" y2="71%"/><line pathLength="1" style="--i:3" x1="42.77%" y1="71%" x2="53.62%" y2="11%"/><line pathLength="1" style="--i:4" x1="53.62%" y1="11%" x2="57.23%" y2="56%"/><line pathLength="1" style="--i:5" x1="57.23%" y1="56%" x2="71.69%" y2="28%"/><line pathLength="1" style="--i:6" x1="71.69%" y1="28%" x2="78.92%" y2="11%"/><line pathLength="1" style="--i:7" x1="78.92%" y1="11%" x2="86.15%" y2="61%"/><line pathLength="1" style="--i:8" x1="86.15%" y1="61%" x2="97.0%" y2="59%"/></g>
+          <g class="line" data-line="java"><line pathLength="1" style="--i:0" x1="10.23%" y1="92%" x2="21.08%" y2="90%"/><line pathLength="1" style="--i:1" x1="21.08%" y1="90%" x2="35.54%" y2="92%"/><line pathLength="1" style="--i:2" x1="35.54%" y1="92%" x2="42.77%" y2="71%"/><line pathLength="1" style="--i:3" x1="42.77%" y1="71%" x2="50.0%" y2="21%"/></g>
+          <g class="line" data-line="junit"><line pathLength="1" style="--i:0" x1="13.85%" y1="78%" x2="17.46%" y2="71%"/><line pathLength="1" style="--i:1" x1="17.46%" y1="71%" x2="42.77%" y2="71%"/><line pathLength="1" style="--i:2" x1="42.77%" y1="71%" x2="50.0%" y2="21%"/></g>
+          <g class="line" data-line="intellij"><line pathLength="1" style="--i:0" x1="6.62%" y1="25%" x2="10.23%" y2="92%"/><line pathLength="1" style="--i:1" x1="10.23%" y1="92%" x2="31.92%" y2="56%"/></g>
+          <g class="line" data-line="astro"><line pathLength="1" style="--i:0" x1="39.15%" y1="16%" x2="78.92%" y2="11%"/><line pathLength="1" style="--i:1" x1="78.92%" y1="11%" x2="86.15%" y2="61%"/></g>
+          <g class="line" data-line="container"><line pathLength="1" style="--i:0" x1="31.92%" y1="56%" x2="60.85%" y2="61%"/><line pathLength="1" style="--i:1" x1="60.85%" y1="61%" x2="82.54%" y2="56%"/></g>
+          <g class="line" data-line="precourse"><line pathLength="1" style="--i:0" x1="17.46%" y1="71%" x2="21.08%" y2="90%"/><line pathLength="1" style="--i:1" x1="21.08%" y1="90%" x2="24.69%" y2="21%"/></g>
+          <g class="line" data-line="regex"><line pathLength="1" style="--i:0" x1="10.23%" y1="92%" x2="17.46%" y2="71%"/></g>
+            <g class="stars">
+          <a href="https://oomia.github.io/articles/tech/troubleshoot/vscode-invalid-wsl-distribution/" tabindex="-1" data-t="troubleshoot wsl"><circle cx="3.0%" cy="42%" r="2.4"/></a>
+          <a href="https://oomia.github.io/articles/tech/log/tdd-dev-flow/" tabindex="-1" data-t="intellij tdd"><circle cx="6.62%" cy="25%" r="3.4"/></a>
+          <a href="https://oomia.github.io/articles/tech/java/pattern/" tabindex="-1" data-t="java regex intellij"><circle cx="10.23%" cy="92%" r="3.8"/></a>
+          <a href="https://oomia.github.io/articles/tech/java/parameterized-test/" tabindex="-1" data-t="junit"><circle cx="13.85%" cy="78%" r="2.4"/></a>
+          <a href="https://oomia.github.io/articles/tech/log/woowa-precourse-parameterized-test/" tabindex="-1" data-t="precourse junit regex"><circle cx="17.46%" cy="71%" r="3.4"/></a>
+          <a href="https://oomia.github.io/articles/tech/log/woowa-precourse-utility/" tabindex="-1" data-t="precourse java"><circle cx="21.08%" cy="90%" r="4.2"/></a>
+          <a href="https://oomia.github.io/articles/tech/log/woowa-precourse-init-project/" tabindex="-1" data-t="precourse"><circle cx="24.69%" cy="21%" r="3.4"/></a>
+          <a href="https://oomia.github.io/articles/tech/log/share-mobile-date-without-tethering/" tabindex="-1" data-t="troubleshoot"><circle cx="28.31%" cy="42%" r="3.4"/></a>
+          <a href="https://oomia.github.io/articles/tech/troubleshoot/intellij-spring-container/" tabindex="-1" data-t="troubleshoot intellij container"><circle cx="31.92%" cy="56%" r="1.7"/></a>
+          <a href="https://oomia.github.io/articles/tech/java/map/" tabindex="-1" data-t="java"><circle cx="35.54%" cy="92%" r="2.4"/></a>
+          <a href="https://oomia.github.io/articles/tech/log/publishing-platform-1/" tabindex="-1" data-t="astro automation"><circle cx="39.15%" cy="16%" r="6.5"/></a>
+          <a href="https://oomia.github.io/articles/tech/troubleshoot/vscode-junit-test-discovery/" tabindex="-1" data-t="troubleshoot java junit"><circle cx="42.77%" cy="71%" r="2.4"/></a>
+          <a href="https://oomia.github.io/articles/tech/log/stt-lab-to-korean-tts-kit/" tabindex="-1" data-t="agent automation"><circle cx="46.38%" cy="28%" r="6.5"/></a>
+          <a href="https://oomia.github.io/articles/tech/log/pure-java-rl-sandbox/" tabindex="-1" data-t="java junit agent"><circle cx="50.0%" cy="21%" r="4.8"/></a>
+          <a href="https://oomia.github.io/articles/tech/log/publishing-platform-gemini-router/" tabindex="-1" data-t="automation agent troubleshoot"><circle cx="53.62%" cy="11%" r="6.4"/></a>
+          <a href="https://oomia.github.io/articles/tech/log/openwrt-home-network-docs/" tabindex="-1" data-t="troubleshoot"><circle cx="57.23%" cy="56%" r="4.8"/></a>
+          <a href="https://oomia.github.io/articles/tech/log/mcp-web-stack-and-one-gateway/" tabindex="-1" data-t="container agent automation"><circle cx="60.85%" cy="61%" r="6.5"/></a>
+          <a href="https://oomia.github.io/articles/tech/log/local-mcp-lineage-lodev-to-utility/" tabindex="-1" data-t="agent automation"><circle cx="64.46%" cy="16%" r="6.4"/></a>
+          <a href="https://oomia.github.io/articles/tech/log/codex-history-sql-mcp/" tabindex="-1" data-t="agent automation"><circle cx="68.08%" cy="9%" r="5.4"/></a>
+          <a href="https://oomia.github.io/articles/tech/log/canvas-core-mcp-board-to-slides/" tabindex="-1" data-t="automation agent troubleshoot"><circle cx="71.69%" cy="28%" r="6.4"/></a>
+          <a href="https://oomia.github.io/articles/tech/log/agent-environment-orchestration/" tabindex="-1" data-t="agent automation"><circle cx="75.31%" cy="21%" r="6.5"/></a>
+          <a href="https://oomia.github.io/articles/tech/log/verified-report-publishing/" tabindex="-1" data-t="astro automation troubleshoot"><circle cx="78.92%" cy="11%" r="5.1"/></a>
+          <a href="https://oomia.github.io/articles/tech/log/security-plane-secret-migration/" tabindex="-1" data-t="container automation"><circle cx="82.54%" cy="56%" r="5.4"/></a>
+          <a href="https://oomia.github.io/articles/tech/log/dependabot-two-waves/" tabindex="-1" data-t="astro troubleshoot"><circle cx="86.15%" cy="61%" r="3.8"/></a>
+          <a href="https://oomia.github.io/articles/tech/log/chatgpt-policy-shift-and-local-mcp-retro/" tabindex="-1" data-t="agent automation"><circle cx="89.77%" cy="16%" r="5.6"/></a>
+          <a href="https://oomia.github.io/articles/tech/log/agent-stop-conditions/" tabindex="-1" data-t="agent automation"><circle cx="93.38%" cy="9%" r="4.2"/></a>
+          <a href="https://oomia.github.io/articles/tech/log/agent-bus-request-smuggling/" tabindex="-1" data-t="troubleshoot agent"><circle cx="97.0%" cy="59%" r="3.8"/></a>
+            </g>
+            <svg class="mark" overflow="visible">
+              <path class="spring" d="M0 12C-9 6 -9 -5 0 -13C9 -5 9 6 0 12Z" />
+              <path class="summer" d="M-15 11q5 -5 10 0t10 0t10 0M-15 -11q5 -5 10 0t10 0t10 0" />
+              <path class="autumn" d="M-10 10C-12 -5 -2 -13 12 -12C13 2 5 12 -10 10ZM-14 14L-10 10" />
+              <path class="winter" d="M0 -9V-14M0 9V14M8 -4.5L12 -7M-8 4.5L-12 7M8 4.5L12 7M-8 -4.5L-12 -7" />
+            </svg>
+          </svg>
+          <fieldset class="tags">
+            <legend class="vh">이어 볼 태그</legend>
+          <label><input type="radio" name="tag" value="automation" checked><span>#AUTOMATION <small>12</small></span></label>
+          <label><input type="radio" name="tag" value="agent"><span>#AGENT <small>11</small></span></label>
+          <label><input type="radio" name="tag" value="troubleshoot"><span>#TROUBLESHOOT <small>10</small></span></label>
+          <label><input type="radio" name="tag" value="java"><span>#JAVA <small>5</small></span></label>
+          <label><input type="radio" name="tag" value="junit"><span>#JUNIT <small>4</small></span></label>
+          <label><input type="radio" name="tag" value="intellij"><span>#INTELLIJ <small>3</small></span></label>
+          <label><input type="radio" name="tag" value="astro"><span>#ASTRO <small>3</small></span></label>
+          <label><input type="radio" name="tag" value="container"><span>#CONTAINER <small>3</small></span></label>
+          <label><input type="radio" name="tag" value="precourse"><span>#PRECOURSE <small>3</small></span></label>
+          <label><input type="radio" name="tag" value="regex"><span>#REGEX <small>2</small></span></label>
+          </fieldset>
+          <div class="reader">
+            <button class="step needs-js" type="button" data-step="-1" aria-label="이전 글">←</button>
+            <ol class="cards" aria-label="이 태그의 글, 오래된 순서">
+          <li data-t="troubleshoot wsl"><p><time datetime="2025-11-28">2025. 11. 28.</time> · 2분 읽기 · Systems &amp; Infra</p><a href="https://oomia.github.io/articles/tech/troubleshoot/vscode-invalid-wsl-distribution/">Invalid WSL distribution</a></li>
+          <li data-t="intellij tdd"><p><time datetime="2025-11-30">2025. 11. 30.</time> · 4분 읽기 · Dev Log &amp; Workflow</p><a href="https://oomia.github.io/articles/tech/log/tdd-dev-flow/">TDD 개발 플로우</a></li>
+          <li data-t="java regex intellij"><p><time datetime="2025-12-01">2025. 12. 1.</time> · 5분 읽기 · Java &amp; Engineering</p><a href="https://oomia.github.io/articles/tech/java/pattern/">class Pattern deep-dive</a></li>
+          <li data-t="junit"><p><time datetime="2025-12-03">2025. 12. 3.</time> · 2분 읽기 · Java &amp; Engineering</p><a href="https://oomia.github.io/articles/tech/java/parameterized-test/">@ParameterizedTest</a></li>
+          <li data-t="precourse junit regex"><p><time datetime="2025-12-04">2025. 12. 4.</time> · 4분 읽기 · Java &amp; Engineering</p><a href="https://oomia.github.io/articles/tech/log/woowa-precourse-parameterized-test/">Parameterized Test로 구분자 파서 검증하기</a></li>
+          <li data-t="precourse java"><p><time datetime="2025-12-13">2025. 12. 13.</time> · 6분 읽기 · Java &amp; Engineering</p><a href="https://oomia.github.io/articles/tech/log/woowa-precourse-utility/">유틸리티 클래스</a></li>
+          <li data-t="precourse"><p><time datetime="2025-12-13">2025. 12. 13.</time> · 4분 읽기 · Dev Log &amp; Workflow</p><a href="https://oomia.github.io/articles/tech/log/woowa-precourse-init-project/">프로젝트 초기화</a></li>
+          <li data-t="troubleshoot"><p><time datetime="2025-12-19">2025. 12. 19.</time> · 4분 읽기 · Systems &amp; Infra</p><a href="https://oomia.github.io/articles/tech/log/share-mobile-date-without-tethering/">테더링 없이 모바일 데이터 공유</a></li>
+          <li data-t="troubleshoot intellij container"><p><time datetime="2025-12-21">2025. 12. 21.</time> · 1분 읽기 · Systems &amp; Infra</p><a href="https://oomia.github.io/articles/tech/troubleshoot/intellij-spring-container/">컨테이너로 구성한 개발 환경에서의 문제 해결 팁</a></li>
+          <li data-t="java"><p><time datetime="2025-12-29">2025. 12. 29.</time> · 2분 읽기 · Java &amp; Engineering</p><a href="https://oomia.github.io/articles/tech/java/map/">SortedMap 그리고 객체의 동등성</a></li>
+          <li data-t="astro automation"><p><time datetime="2026-10-07">2026. 10. 7.</time> · 17분 읽기 · Dev Log &amp; Workflow</p><a href="https://oomia.github.io/articles/tech/log/publishing-platform-1/">글의 내용에 집중하기 위한 Publishing Platform</a></li>
+          <li data-t="troubleshoot java junit"><p><time datetime="2026-11-30">2026. 11. 30.</time> · 2분 읽기 · Java &amp; Engineering</p><a href="https://oomia.github.io/articles/tech/troubleshoot/vscode-junit-test-discovery/">Gradle 테스트는 통과했는데, 왜 VS Code에는 JUnit 테스트가 안 보였을까?</a></li>
+          <li data-t="agent automation"><p><time datetime="2026-12-27">2026. 12. 27.</time> · 17분 읽기 · Dev Log &amp; Workflow</p><a href="https://oomia.github.io/articles/tech/log/stt-lab-to-korean-tts-kit/">내 목소리로 읽는 한국어 TTS를 만들며 고친 판단</a></li>
+          <li data-t="java junit agent"><p><time datetime="2026-12-27">2026. 12. 27.</time> · 8분 읽기 · Dev Log &amp; Workflow</p><a href="https://oomia.github.io/articles/tech/log/pure-java-rl-sandbox/">강화학습을 붙이기 전에, 순수 Java로 Pong 환경부터 다시 만들기</a></li>
+          <li data-t="automation agent troubleshoot"><p><time datetime="2026-12-27">2026. 12. 27.</time> · 14분 읽기 · Dev Log &amp; Workflow</p><a href="https://oomia.github.io/articles/tech/log/publishing-platform-gemini-router/">링크 요약을 한 서비스에 묶지 않기: 무료 모델 체인으로 옮긴 과정</a></li>
+          <li data-t="troubleshoot"><p><time datetime="2026-12-27">2026. 12. 27.</time> · 8분 읽기 · Systems &amp; Infra</p><a href="https://oomia.github.io/articles/tech/log/openwrt-home-network-docs/">네 겹으로 겹친 홈 네트워크의 정상 상태를 명령 출력으로 남기기</a></li>
+          <li data-t="container agent automation"><p><time datetime="2026-12-27">2026. 12. 27.</time> · 19분 읽기 · Systems &amp; Infra</p><a href="https://oomia.github.io/articles/tech/log/mcp-web-stack-and-one-gateway/">서비스마다 다른 문을 하나로: 작은 VM 한 대에 MCP 서버 모으기</a></li>
+          <li data-t="agent automation"><p><time datetime="2026-12-27">2026. 12. 27.</time> · 14분 읽기 · Dev Log &amp; Workflow</p><a href="https://oomia.github.io/articles/tech/log/local-mcp-lineage-lodev-to-utility/">설계 문서에서 범용 서버로, 다시 한 가지 용도로: 로컬 MCP를 세 번 만든 기록</a></li>
+          <li data-t="agent automation"><p><time datetime="2026-12-27">2026. 12. 27.</time> · 10분 읽기 · Dev Log &amp; Workflow</p><a href="https://oomia.github.io/articles/tech/log/codex-history-sql-mcp/">Codex 대화 기록을 원본은 그대로 둔 채 ChatGPT에서 찾아보기</a></li>
+          <li data-t="automation agent troubleshoot"><p><time datetime="2026-12-27">2026. 12. 27.</time> · 14분 읽기 · Dev Log &amp; Workflow</p><a href="https://oomia.github.io/articles/tech/log/canvas-core-mcp-board-to-slides/">한 번 그린 도식을 발표 덱과 게시물까지 이어 쓰기</a></li>
+          <li data-t="agent automation"><p><time datetime="2026-12-27">2026. 12. 27.</time> · 18분 읽기 · Dev Log &amp; Workflow</p><a href="https://oomia.github.io/articles/tech/log/agent-environment-orchestration/">직접 구현에서 환경 설계자로: 멀티 LLM 분업 구조</a></li>
+          <li data-t="astro automation troubleshoot"><p><time datetime="2026-12-29">2026. 12. 29.</time> · 9분 읽기 · Dev Log &amp; Workflow</p><a href="https://oomia.github.io/articles/tech/log/verified-report-publishing/">원본과 똑같은 보고서가 틀렸을 때, 새 판을 내고 배포 조건을 고치기</a></li>
+          <li data-t="container automation"><p><time datetime="2026-12-29">2026. 12. 29.</time> · 10분 읽기 · Systems &amp; Infra</p><a href="https://oomia.github.io/articles/tech/log/security-plane-secret-migration/">Windows PC에 묶인 비밀값을 화면에 띄우지 않고 OpenBao로 옮기기</a></li>
+          <li data-t="astro troubleshoot"><p><time datetime="2026-12-29">2026. 12. 29.</time> · 5분 읽기 · Systems &amp; Infra</p><a href="https://oomia.github.io/articles/tech/log/dependabot-two-waves/">Dependabot 알림을 정리하다가 고위험 두 건을 다음 단계로 남긴 이유</a></li>
+          <li data-t="agent automation"><p><time datetime="2026-12-29">2026. 12. 29.</time> · 11분 읽기 · Dev Log &amp; Workflow</p><a href="https://oomia.github.io/articles/tech/log/chatgpt-policy-shift-and-local-mcp-retro/">세 번 만든 로컬 MCP를 접으며: 변하지 않는 가치보다 빠른 적응</a></li>
+          <li data-t="agent automation"><p><time datetime="2026-12-29">2026. 12. 29.</time> · 6분 읽기 · Dev Log &amp; Workflow</p><a href="https://oomia.github.io/articles/tech/log/agent-stop-conditions/">에이전트는 언제 멈춰야 할까</a></li>
+          <li data-t="troubleshoot agent"><p><time datetime="2026-12-29">2026. 12. 29.</time> · 5분 읽기 · Systems &amp; Infra</p><a href="https://oomia.github.io/articles/tech/log/agent-bus-request-smuggling/">거절한 HTTP 요청이 다음 사람의 요청에 섞인 이유</a></li>
+            </ol>
+            <button class="step needs-js" type="button" data-step="1" aria-label="다음 글">→</button>
+          </div>
+          <p class="note">
+            <output class="needs-js" aria-live="polite"></output>
+            점 하나가 글 한 편이다. 오른쪽일수록 최근 글이고 클수록 긴 글이며, 선은 같은 태그의 글을 쓴 순서로 잇는다.
+          </p>
+        </section>
+
+        <div class="links">
+          <a href="https://oomia.github.io/portfolio/">포트폴리오: 문제 해결 사례와 결과 →</a>
+          <a href="https://oomia.github.io/#recent-articles">Explore the notes ↓</a>
+        </div>
+      </header>
+
+      <div class="proto needs-js">
+        <p>시제품 확인용</p>
+        <label>계절 <select id="season"><option value="winter">겨울</option><option value="spring">봄</option><option value="summer">여름</option><option value="autumn">가을</option></select></label>
+        <label>밝기 <select id="theme"><option value="">기기 설정</option><option value="light">밝게</option><option value="dark">어둡게</option></select></label>
+      </div>
+    </main>
+
+    <script>
+      // 이 스크립트가 없어도 태그 선택, 선, 글 링크는 HTML과 CSS만으로 동작한다.
+      // 여기서는 지도의 점과 글 목록을 서로 맞추고, 앞뒤 단추를 켠다.
+      {
+        const root = document.documentElement;
+        const sky = document.querySelector(".sky");
+        const map = sky.querySelector(".map");
+        const mark = sky.querySelector(".mark");
+        const list = sky.querySelector(".cards");
+        const output = sky.querySelector("output");
+        const steps = [...sky.querySelectorAll(".step")];
+        const stars = [...sky.querySelectorAll(".stars a")];
+        const cards = [...list.children];
+        let current = -1;
+        let speak = 0;
+
+        const active = () => {
+          const tag = sky.querySelector(":checked").value;
+          return cards.flatMap((card, i) =>
+            card.dataset.t.split(" ").includes(tag) ? [i] : []
+          );
+        };
+
+        /** 고른 글을 표시한다. 목록을 직접 넘겼을 때는 scroll을 끈다. */
+        const select = (index, scroll = true, smooth = true) => {
+          const ids = active();
+          const at = ids.indexOf(index);
+          if (at < 0) return;
+          current = index;
+          const dot = stars[index].firstElementChild;
+          mark.setAttribute("x", dot.getAttribute("cx"));
+          mark.setAttribute("y", dot.getAttribute("cy"));
+          cards.forEach((card, i) => {
+            card.lastElementChild.tabIndex = i === index ? 0 : -1;
+          });
+          steps[0].disabled = at === 0;
+          steps[1].disabled = at === ids.length - 1;
+          clearTimeout(speak);
+          speak = setTimeout(() => {
+            output.textContent = `${ids.length}편 중 ${at + 1}번째`;
+          }, 200);
+          if (scroll)
+            list.scrollTo({
+              left: at * list.clientWidth,
+              behavior:
+                smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches
+                  ? "smooth"
+                  : "instant",
+            });
+        };
+
+        sky.addEventListener("change", () => {
+          const ids = active();
+          sky
+            .querySelector(":checked")
+            .parentElement.scrollIntoView({ block: "nearest", inline: "center" });
+          // 두 태그에 모두 있는 글이면 그 글에 머문다.
+          select(ids.includes(current) ? current : ids[0], true, false);
+        });
+        steps.forEach((step) =>
+          step.addEventListener("click", () => {
+            const ids = active();
+            select(ids[ids.indexOf(current) + Number(step.dataset.step)]);
+            // 끝에 닿아 꺼진 단추가 키보드 초점을 잃지 않게 한다.
+            if (step.disabled) steps.find((other) => !other.disabled)?.focus();
+          })
+        );
+        // 작은 점을 정확히 누르지 않아도, 가장 가까운 글을 고른다.
+        map.addEventListener("click", (event) => {
+          event.preventDefault();
+          const gap = (i) => {
+            const box = stars[i].getBoundingClientRect();
+            return Math.hypot(
+              box.x + box.width / 2 - event.clientX,
+              box.y + box.height / 2 - event.clientY
+            );
+          };
+          select(active().reduce((a, b) => (gap(b) < gap(a) ? b : a)));
+        });
+        // 손가락이나 휠로 목록을 넘기면 지도의 표시가 따라온다.
+        let settle = 0;
+        list.addEventListener("scroll", () => {
+          clearTimeout(settle);
+          settle = setTimeout(() => {
+            const at = Math.round(list.scrollLeft / list.clientWidth);
+            const index = active()[at];
+            if (index !== undefined && index !== current) select(index, false);
+          }, 120);
+        });
+        new ResizeObserver(() => select(current, true, false)).observe(list);
+
+        root.classList.add("js");
+        select(active()[0], true, false);
+
+        const season = document.querySelector("#season");
+        season.addEventListener("change", () => {
+          root.dataset.season = season.value;
+        });
+        const theme = document.querySelector("#theme");
+        theme.addEventListener("change", () => {
+          root.classList.remove("light", "dark");
+          if (theme.value) root.classList.add(theme.value);
+        });
+      }
+    </script>
+  </body>
+</html>
