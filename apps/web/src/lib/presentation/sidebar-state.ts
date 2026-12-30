@@ -21,6 +21,8 @@ export class SidebarState<Key> {
   private enabled = false;
   private suppressedFocusKey: Key | undefined;
   private active: Key | undefined;
+  private approaching = false;
+  private waiting: Key | undefined;
 
   constructor(private readonly display: (key?: Key) => void) {}
 
@@ -32,8 +34,24 @@ export class SidebarState<Key> {
     }
   }
 
+  /** The pointer left the trigger and just moved closer to the panel. */
+  approach() {
+    if (this.active === undefined || Object.values(this.flags).some(Boolean))
+      return;
+    this.approaching = true;
+    this.scheduleClose();
+  }
+
   update(key: Key, flag: Flag, on: boolean) {
     if (!this.enabled) return;
+    if (flag === "triggerHovered" && this.active !== key) {
+      // A link on the way to the panel opens only if the pointer stops on it.
+      if (on && this.approaching) {
+        this.waiting = key;
+        return;
+      }
+      if (!on && this.waiting === key) this.waiting = undefined;
+    }
     if (flag === "triggerFocused" && key === this.suppressedFocusKey) {
       if (!on) this.suppressedFocusKey = undefined;
       return;
@@ -41,14 +59,14 @@ export class SidebarState<Key> {
     if (this.active !== key) {
       if (!on || flag === "panelFocused" || flag === "panelHovered") return;
       this.flags = empty();
+      this.waiting = undefined;
       this.active = key;
       this.display(key);
     }
     clearTimeout(this.timeout);
+    this.approaching = false;
     this.flags[flag] = on;
-    if (!Object.values(this.flags).some(Boolean)) {
-      this.timeout = setTimeout(() => this.hardClose(), CLOSE_GRACE_MS);
-    }
+    if (!Object.values(this.flags).some(Boolean)) this.scheduleClose();
   }
 
   dismiss() {
@@ -60,8 +78,19 @@ export class SidebarState<Key> {
     return restore ? key : undefined;
   }
 
+  private scheduleClose() {
+    clearTimeout(this.timeout);
+    this.timeout = setTimeout(() => {
+      const next = this.waiting;
+      this.hardClose();
+      if (next !== undefined) this.update(next, "triggerHovered", true);
+    }, CLOSE_GRACE_MS);
+  }
+
   private hardClose() {
     clearTimeout(this.timeout);
+    this.approaching = false;
+    this.waiting = undefined;
     this.active = undefined;
     this.flags = empty();
     this.display();

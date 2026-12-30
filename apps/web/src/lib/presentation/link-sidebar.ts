@@ -44,6 +44,14 @@ function createPanel(
   return panel;
 }
 
+function distanceTo(element: HTMLElement, { clientX, clientY }: PointerEvent) {
+  const { left, right, top, bottom } = element.getBoundingClientRect();
+  return Math.hypot(
+    Math.max(left - clientX, 0, clientX - right),
+    Math.max(top - clientY, 0, clientY - bottom)
+  );
+}
+
 export function installSidebar() {
   const media = matchMedia(
     "(min-width: 1024px) and (hover: hover) and (pointer: fine)"
@@ -81,6 +89,19 @@ export function installSidebar() {
     if (!media.matches) return;
     listeners = new AbortController();
     const { signal } = listeners;
+    // The panel stays at the right edge, far from most inline links. A fixed
+    // delay cannot cover that distance, so progress toward it keeps it open.
+    let distance = Infinity;
+    document.addEventListener(
+      "pointermove",
+      (event) => {
+        if (!panel) return;
+        const next = distanceTo(panel, event);
+        if (next < distance) state.approach();
+        distance = next;
+      },
+      { signal }
+    );
     for (const link of document.querySelectorAll<HTMLAnchorElement>(
       ".article-body a[href]"
     )) {
