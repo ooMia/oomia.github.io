@@ -29,7 +29,7 @@ async function openFixture(page, route) {
 async function applyTheme(page, theme) {
   const dark = await page.locator("html").evaluate((el) => el.classList.contains("dark"));
   if (dark !== (theme === "dark"))
-    await page.getByRole("button", { name: "Toggle Theme" }).click();
+    await page.getByRole("button", { name: "밝기 전환" }).click();
   await page.waitForFunction((theme) => document.documentElement.classList.contains("dark") === (theme === "dark"), theme);
   await page.evaluate(() => document.fonts.ready);
   assert.equal(
