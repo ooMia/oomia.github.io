@@ -1,7 +1,6 @@
+import { expect, test } from "@playwright/test";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-
-import { expect, test } from "@playwright/test";
 
 const base = (process.env["PRESENTATION_BASE"] ?? "").replace(/\/$/, "");
 const report = `${base}/reports/2026/`;

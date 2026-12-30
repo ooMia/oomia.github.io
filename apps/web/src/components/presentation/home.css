@@ -25,7 +25,7 @@
 .home-edition,
 .home-folio {
   margin: 0;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.6;
   letter-spacing: 0.13em;
   color: var(--muted-foreground);
@@ -93,7 +93,7 @@
   transform: rotate(90deg) translateX(3px);
 }
 .home-folio {
-  font-size: 9px;
+  font-size: 12px;
 }
 .home-below {
   display: grid;
@@ -173,7 +173,7 @@
   padding-bottom: 10px;
   border-bottom: 1px solid var(--line);
   color: var(--muted-foreground);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.13em;
 }
@@ -237,7 +237,7 @@
     font-size: 80px;
   }
   .home-folio {
-    font-size: 8px;
+    font-size: 12px;
   }
 }
 @media (max-width: 540px) {
@@ -251,7 +251,7 @@
     margin-bottom: 18px;
   }
   .home-eyebrow {
-    font-size: 9px;
+    font-size: 12px;
     letter-spacing: 0.1em;
   }
   .home-edition,
@@ -266,14 +266,14 @@
   }
   .home-explore {
     min-height: 32px;
-    font-size: 11px;
+    font-size: 12px;
   }
   .home-below {
     margin-top: 28px;
   }
   .home-language-notice {
     align-items: start;
-    font-size: 11px;
+    font-size: 12px;
   }
 }
 @media (max-width: 350px) {

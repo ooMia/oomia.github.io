@@ -59,6 +59,14 @@ const tags = TAGS.map((tag) => ({
       role="group"
       aria-label={text("태그 (모두 포함)", "Tags (match all)")}
     >
+      <button
+        type="button"
+        class="filter-tags-toggle"
+        data-filter-tags-toggle
+        aria-expanded="false"
+      >
+        {text("태그로 좁히기", "Narrow by tag")}
+      </button>
       {
         tags.map(({ tag, count }) => (
           <button type="button" data-filter-tag={tag} aria-pressed="false">
@@ -208,6 +216,13 @@ const tags = TAGS.map((tag) => ({
 
   document.addEventListener("click", (event) => {
     if (!(event.target instanceof Element)) return;
+    const toggle = event.target.closest<HTMLElement>(
+      "[data-filter-tags-toggle]",
+    );
+    if (toggle) {
+      toggle.ariaExpanded = String(toggle.ariaExpanded !== "true");
+      return;
+    }
     const button = event.target.closest<HTMLElement>(
       "[data-filter-category], [data-filter-tag]",
     );
@@ -218,6 +233,11 @@ const tags = TAGS.map((tag) => ({
         ? toggleTag(filter, filterTag as Tag)
         : { ...filter, category: (filterCategory || null) as Category | null },
     );
+    // Removing a tag from the collapsed list hides its button; keep focus nearby.
+    if (!button.checkVisibility())
+      filterRoot()
+        ?.querySelector<HTMLElement>("[data-filter-tags-toggle]")
+        ?.focus();
   });
   window.addEventListener("popstate", restore);
   document.addEventListener("astro:page-load", restore);
@@ -244,7 +264,7 @@ const tags = TAGS.map((tag) => ({
   }
   .filter-heading span {
     color: var(--muted-foreground);
-    font-size: 11px;
+    font-size: 12px;
   }
   .filter-controls {
     display: grid;
@@ -272,7 +292,7 @@ const tags = TAGS.map((tag) => ({
   }
   button span {
     margin-left: 3px;
-    font-size: 10px;
+    font-size: 12px;
     font-variant-numeric: tabular-nums;
   }
   .filter-categories button {
@@ -300,7 +320,7 @@ const tags = TAGS.map((tag) => ({
     padding: 3px 11px;
     border: 1px solid var(--line);
     border-radius: 999px;
-    font-size: 11px;
+    font-size: 12px;
   }
   button:hover,
   .filter-empty :global(button:hover) {
@@ -310,6 +330,33 @@ const tags = TAGS.map((tag) => ({
     border-color: var(--focus);
     background: var(--focus);
     color: var(--paper);
+  }
+  .filter-tags-toggle {
+    display: none;
+  }
+  /* Narrow screens start with the articles; chosen tags stay visible. */
+  @media (max-width: 540px) {
+    .filter-tags .filter-tags-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .filter-tags-toggle::after {
+      width: 6px;
+      height: 6px;
+      border: solid currentColor;
+      border-width: 0 1.5px 1.5px 0;
+      content: "";
+      transform: translateY(-2px) rotate(45deg);
+    }
+    .filter-tags-toggle[aria-expanded="true"]::after {
+      transform: translateY(1px) rotate(225deg);
+    }
+    .filter-tags-toggle[aria-expanded="false"] ~ button[aria-pressed="false"] {
+      display: none;
+    }
   }
   .filter-empty {
     margin-top: 28px;
