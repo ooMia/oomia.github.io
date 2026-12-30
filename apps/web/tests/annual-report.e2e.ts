@@ -1,7 +1,6 @@
+import { expect, test } from "@playwright/test";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-
-import { expect, test } from "@playwright/test";
 
 const base = (process.env["PRESENTATION_BASE"] ?? "").replace(/\/$/, "");
 const report = `${base}/reports/2026/`;
@@ -73,7 +72,7 @@ test("the embedded report follows the Site theme and only accepts the sandbox he
     await frame.getByRole("button", { name: "배포일", exact: true }).click();
     await frame.locator(".credits summary").click();
     await expectFit();
-    const toggle = page.getByRole("button", { name: "Toggle Theme" });
+    const toggle = page.getByRole("button", { name: "밝기 전환" });
     await toggle.click();
     await expect(page.locator("html")).toHaveClass(/dark/);
     await expect(frame.locator("html")).toHaveClass(/dark/);
@@ -95,7 +94,7 @@ test("the embedded report follows the Site theme and only accepts the sandbox he
     await expect(
       frame.locator('link[rel="alternate"][type="application/rss+xml"]')
     ).toHaveAttribute("href", `${site}${base}/rss.xml`);
-    const toggle = page.getByRole("button", { name: "Toggle Theme" });
+    const toggle = page.getByRole("button", { name: "밝기 전환" });
     await toggle.click();
     await expect(page.locator("html")).toHaveClass(/dark/);
     await toggle.click();

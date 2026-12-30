@@ -29,7 +29,7 @@ test("production CSP permits the application and rejects injected inline scripts
     page.getByRole("dialog").getByRole("option").first()
   ).toBeVisible();
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Toggle Theme" }).click();
+  await page.getByRole("button", { name: "밝기 전환" }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
   await page.reload();
   await expect(page.locator("html")).toHaveClass(/dark/);
