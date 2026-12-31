@@ -1,0 +1,36 @@
+---
+import { publicSiteUrl } from "@/lib/content/article-social";
+import {
+  projectReportLinks,
+  readReportHtml,
+} from "@/lib/reports/resolved-reports";
+import { embedTimeline, timelineData } from "@/lib/timeline/timeline";
+import { getCollection } from "astro:content";
+import { join, resolve } from "node:path";
+import sharp from "sharp";
+
+// The view is a complete document from ooMia/canvas-core-mcp and the entries
+// belong to Docs. Only the unresolved stub, which has no slot, goes out as is.
+const base = import.meta.env.BASE_URL;
+const { html, mode } = readReportHtml("timeline");
+const page =
+  mode === "stub"
+    ? html
+    : embedTimeline(
+        html,
+        await timelineData(
+          await getCollection("timeline"),
+          async (path) => {
+            const { width, height } = await sharp(
+              join(resolve("data/articles/content/timeline"), path)
+            ).metadata();
+            return { width, height };
+          },
+          base
+        )
+      );
+return new Response(
+  projectReportLinks(page, publicSiteUrl("/", Astro.site!.href, base), base),
+  { headers: { "Content-Type": "text/html; charset=utf-8" } }
+);
+---
