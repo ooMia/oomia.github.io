@@ -63,6 +63,14 @@ const contacts = [
           }
           <Icon name="arrow-right" />
         </a>
+        <a
+          class="home-explore"
+          href={withBasePath("/timeline/", import.meta.env.BASE_URL)}
+          hreflang="ko"
+        >
+          {text("타임라인: 지금까지 한 일", "Timeline of my work (KO)")}
+          <Icon name="arrow-right" />
+        </a>
         <a class="home-explore" href="#recent-articles">
           {text("기록 보기", "Browse the notes")}
           <Icon name="arrow-right" />

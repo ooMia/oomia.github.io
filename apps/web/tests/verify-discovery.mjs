@@ -68,12 +68,14 @@ const textOf = (node, name) => {
 
 /** Read what each page itself declares: canonical, indexability and feed links. */
 function readPage(file) {
-  const found = { anchors: [], links: [], robots: "" };
+  const found = { anchors: [], links: [], robots: "", image: undefined };
   const visit = (node) => {
     if (node.tagName === "link") found.links.push(node.properties);
     if (node.tagName === "a") found.anchors.push(node.properties.href);
     if (node.tagName === "meta" && node.properties.name === "robots")
       found.robots = node.properties.content;
+    if (node.tagName === "meta" && node.properties.property === "og:image")
+      found.image = node.properties.content;
     node.children?.forEach(visit);
   };
   visit(fromHtml(read(file)));
@@ -83,6 +85,7 @@ function readPage(file) {
     route: file.replaceAll(sep, "/").replace(/index\.html$/, ""),
     canonical: canonical[0]?.href,
     indexable: !/\bnoindex\b/.test(found.robots),
+    image: found.image,
     feeds: found.links.filter(({ type }) => type === "application/rss+xml"),
     anchors: found.anchors,
   };
@@ -93,10 +96,26 @@ const pages = readdirSync(output, { recursive: true })
   .map(readPage);
 const originals = pages.filter(({ route }) => route.startsWith("articles/"));
 assert.ok(originals.length > 0, "Original Articles must exist");
-const canonicalArticles = originals.map(({ route, canonical }) => {
+for (const { route, canonical } of originals)
   assert.equal(canonical, `${root}${route}`, `${route}: canonical URL`);
-  return canonical;
-});
+const canonicalArticles = originals
+  .filter(({ indexable }) => indexable)
+  .map(({ canonical }) => canonical);
+// A draft stays at its own URL; every listing the Site generates leaves it out.
+const drafts = originals.filter(({ indexable }) => !indexable);
+for (const file of [
+  "index.html",
+  "en/index.html",
+  "timeline/index.html",
+  "api/search.json",
+  "en/api/search.json",
+  "llms.txt",
+  "rss.xml",
+]) {
+  const listing = read(file);
+  for (const { route } of drafts)
+    assert.ok(!listing.includes(`/${route}`), `${file}: lists draft ${route}`);
+}
 const sorted = (values) => [...values].sort((a, b) => a.localeCompare(b, "en"));
 
 const sitemapUrl = `${root}sitemap-index.xml`;
@@ -185,11 +204,15 @@ assert.deepEqual(
   "Feed must list the same canonical originals in the Site's order"
 );
 const feedUrl = `${root}rss.xml`;
-// Published byte for byte from the archive, outside the Site layout that owns
+// Complete documents from the archive, outside the Site layout that owns
 // the feed links.
-const standaloneRoutes = new Set(["portfolio/"]);
-for (const { route, feeds, anchors } of pages) {
+const standaloneRoutes = new Set(["portfolio/", "timeline/"]);
+for (const { route, feeds, anchors, canonical, image, indexable } of pages) {
   if (standaloneRoutes.has(route)) continue;
+  if (indexable) {
+    assert.equal(canonical, `${root}${route}`, `/${route}: canonical URL`);
+    assert.ok(image, `/${route}: a shared link needs its image`);
+  }
   assert.deepEqual(
     feeds.map(({ href }) => href),
     [feedUrl],
@@ -201,5 +224,5 @@ for (const { route, feeds, anchors } of pages) {
   );
 }
 console.log(
-  `Discovery verified under ${root}: ${sitemapPages.length} sitemap URLs, ${llmsArticles.length} llms.txt Articles, ${feedArticles.length} feed items`
+  `Discovery verified under ${root}: ${sitemapPages.length} sitemap URLs, ${llmsArticles.length} llms.txt Articles, ${feedArticles.length} feed items, ${drafts.length} unlisted drafts`
 );

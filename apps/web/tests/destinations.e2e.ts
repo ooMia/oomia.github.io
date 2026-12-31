@@ -58,6 +58,27 @@ test("every width shows the same destinations in one place without overflow", as
   }
 });
 
+test("the header keeps its height while web fonts are missing", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto(`${base}/`);
+  const nav = page.locator(".site-nav");
+  const height = () =>
+    nav.evaluate((node) => node.getBoundingClientRect().height);
+  const settled = await height();
+  await page.evaluate(() =>
+    document.documentElement.style.setProperty(
+      "--font-noto",
+      '"DejaVu Sans", Verdana, sans-serif'
+    )
+  );
+  expect(await height()).toBe(settled);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+  ).toBe(0);
+});
+
 test("About leads from an Article to the Profile", async ({ page }) => {
   await page.goto(`${base}/${article}`);
   await page.getByRole("link", { name: "소개", exact: true }).click();

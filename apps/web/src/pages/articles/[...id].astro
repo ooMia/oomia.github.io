@@ -37,7 +37,7 @@ export async function getStaticPaths() {
       ),
       metadata,
       stories,
-      socialImage: images.get(entry.id)?.image,
+      socialImage: images.get(entry.id)!.image,
     },
   }));
 }
@@ -62,7 +62,7 @@ const toc = article.headings.map((heading) => ({
 }));
 ---
 
-<RootLayout title={metadata.title} description={metadata.description}>
+<RootLayout title={social.title} description={social.description}>
   <Font slot="head" cssVariable="--font-literata" />
   {
     /* This small cover is the largest contentful paint. Lazy loading alone finds
@@ -74,6 +74,11 @@ const toc = article.headings.map((heading) => ({
     )
   }
   <ArticleSocialHead slot="head" {social} />
+  {
+    metadata.draft && (
+      <meta slot="head" name="robots" content="noindex,follow" />
+    )
+  }
   {
     translated && (
       <>

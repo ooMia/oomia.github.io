@@ -90,9 +90,7 @@ function registryPath(): string | null {
 function readJsonFile<T>(path: string): T | null {
   let text: string;
   try {
-    text = new TextDecoder("utf-8", { fatal: true }).decode(
-      readFileSync(path)
-    );
+    text = new TextDecoder("utf-8", { fatal: true }).decode(readFileSync(path));
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
     throw error;
@@ -169,8 +167,7 @@ export function readReportState(
   dataDir = defaultReportsDataDir,
   env: Readonly<Record<string, string | undefined>> = process.env
 ): ReportState {
-  if (!slugPattern.test(slug))
-    throw new Error(`Invalid report slug: ${slug}`);
+  if (!slugPattern.test(slug)) throw new Error(`Invalid report slug: ${slug}`);
   const state = readJsonFile<ResolvedReportsState>(
     join(dataDir, "resolved.json")
   );
@@ -180,20 +177,17 @@ export function readReportState(
     mode: meta?.mode === "resolved" ? "resolved" : "stub",
     meta,
     canvasRevision:
-      typeof state?.canvas_revision === "string"
-        ? state.canvas_revision
-        : null,
+      typeof state?.canvas_revision === "string" ? state.canvas_revision : null,
   };
-  // The production workflow must never publish the stub silently. Until the
-  // workflow patch in docs/report-auto-sync-workflow-patch.md is applied,
-  // fail loudly instead of deploying placeholder content.
+  // The production workflow must never publish the stub silently: fail
+  // loudly instead of deploying placeholder content.
   if (
     result.mode === "stub" &&
     env["GITHUB_ACTIONS"] === "true" &&
     env["GITHUB_WORKFLOW"] === "Publish Site"
   )
     throw new Error(
-      `Production "Publish Site" build requires a resolved report for "${slug}"; apply docs/report-auto-sync-workflow-patch.md so deploy.yaml runs resolve-reports.mjs with REPORTS_REQUIRED=1`
+      `Production "Publish Site" build requires a resolved report for "${slug}"; deploy.yaml must run resolve-reports.mjs with REPORTS_REQUIRED=1 and a PRIVATES_GITHUB_PAT that can read the source repository`
     );
   return result;
 }

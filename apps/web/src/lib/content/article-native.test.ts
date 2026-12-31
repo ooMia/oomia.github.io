@@ -1,4 +1,4 @@
-import type { Root, RootContent } from "hast";
+import type { Element, Root, RootContent } from "hast";
 
 import { satteri } from "@workspace/md";
 import { fromHtml } from "hast-util-from-html";
@@ -112,5 +112,44 @@ test("MDX JSX containers retain native code and table presentation", async () =>
         properties: { dataNativeTable: true },
       },
     ],
+  });
+});
+
+test("tables are named by their columns", async () => {
+  const cell = (tagName: string, value: string): Element => ({
+    type: "element",
+    tagName,
+    properties: {},
+    children: [{ type: "text", value }],
+  });
+  const row = (cells: Element[]): Element => ({
+    type: "element",
+    tagName: "tr",
+    properties: {},
+    children: cells,
+  });
+  const table: Element = {
+    type: "element",
+    tagName: "table",
+    properties: {},
+    children: [
+      {
+        type: "element",
+        tagName: "thead",
+        properties: {},
+        children: [row([cell("th", "문제"), cell("th", "해결")])],
+      },
+      {
+        type: "element",
+        tagName: "tbody",
+        properties: {},
+        children: [row([cell("td", "느림"), cell("td", "캐시")])],
+      },
+    ],
+  };
+  const tree: Root = { type: "root", children: [table] };
+  await rehypeArticlePresentation()(tree, { path: "table.md" });
+  expect(tree.children[0]).toMatchObject({
+    properties: { role: "region", ariaLabel: "표 / Table: 문제, 해결 (느림…)" },
   });
 });

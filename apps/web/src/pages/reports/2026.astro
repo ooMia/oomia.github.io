@@ -1,7 +1,10 @@
 ---
 import SeasonSwitcher from "@/components/SeasonSwitcher.astro";
 import { SiteFooter, SiteFrame } from "@/components/presentation/SiteFrame";
+import SocialHead from "@/components/SocialHead.astro";
 import RootLayout from "@/layouts/RootLayout.astro";
+import { publicSiteUrl } from "@/lib/content/article-social";
+import { pageShareImage } from "@/lib/og/pages";
 import { localizedHomeUrl } from "@/lib/presentation/locale";
 import { readReportState } from "@/lib/reports/resolved-reports";
 import { withBasePath } from "@/lib/utils";
@@ -14,6 +17,13 @@ const description =
 ---
 
 <RootLayout title="2026 연말 보고서 · ooMia" {description} locale="ko">
+  <SocialHead
+    slot="head"
+    url={publicSiteUrl("/reports/2026/", Astro.site!.href, base)}
+    title="2026 연말 보고서"
+    {description}
+    image={pageShareImage("report-2026")}
+  />
   <SiteFrame
     pathname={Astro.url.pathname}
     homeUrl={localizedHomeUrl("ko", base)}

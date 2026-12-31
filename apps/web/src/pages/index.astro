@@ -2,18 +2,32 @@
 import HomeContent from "@/components/HomeContent.astro";
 import SeasonSwitcher from "@/components/SeasonSwitcher.astro";
 import { SiteFrame } from "@/components/presentation/SiteFrame";
+import SocialHead from "@/components/SocialHead.astro";
 import RootLayout from "@/layouts/RootLayout.astro";
+import { publicSiteUrl } from "@/lib/content/article-social";
+import { pageShareImage } from "@/lib/og/pages";
 import { localizedHomeUrl } from "@/lib/presentation/locale";
 import { Font } from "astro:assets";
 
 const base = import.meta.env.BASE_URL;
+const title = "ooMia — 개발 기록과 실험";
+const description =
+  "구조를 고민하고, 작게 실험하며, 오래 쓸 수 있는 소프트웨어를 만듭니다. ooMia의 개발 기록과 실험을 읽어보세요.";
+const homeUrl = (locale: "ko" | "en") =>
+  publicSiteUrl(localizedHomeUrl(locale), Astro.site!.href, base);
 ---
 
-<RootLayout
-  title="ooMia — 개발 기록과 실험"
-  description="구조를 고민하고, 작게 실험하며, 오래 쓸 수 있는 소프트웨어를 만듭니다. ooMia의 개발 기록과 실험을 읽어보세요."
-  locale="ko"
->
+<RootLayout {title} {description} locale="ko">
+  <SocialHead
+    slot="head"
+    url={homeUrl("ko")}
+    {title}
+    {description}
+    image={pageShareImage("home")}
+    locale="ko"
+  />
+  <link slot="head" rel="alternate" hreflang="ko" href={homeUrl("ko")} />
+  <link slot="head" rel="alternate" hreflang="en" href={homeUrl("en")} />
   <Font slot="head" cssVariable="--font-display" preload />
   <SiteFrame
     pathname={Astro.url.pathname}

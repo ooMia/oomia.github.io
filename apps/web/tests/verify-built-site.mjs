@@ -118,6 +118,29 @@ if (portfolio && origin.origin === "https://oomia.github.io" && !base) {
     `Portfolio verified: ${portfolio.version} sha256=${portfolio.sha256}`
   );
 }
+// The timeline names its files in JSON, which the link check above cannot see.
+const timelineSlot = /id="timeline-data">([^<]*)</.exec(
+  readFileSync(join(output, "timeline", "index.html"), "utf8")
+);
+if (timelineSlot) {
+  const { entries } = JSON.parse(timelineSlot[1]);
+  const named = entries.flatMap(({ images, pdfs }) => [
+    ...[...images, ...pdfs].map(({ src }) => src),
+    ...pdfs.flatMap(({ cover }) => cover ?? []),
+  ]);
+  for (const src of [
+    ...named,
+    "pdfjs/pdf.min.mjs",
+    "pdfjs/pdf.worker.min.mjs",
+  ])
+    assert.ok(
+      existsSync(join(output, "timeline", src)),
+      `Timeline file is missing: ${src}`
+    );
+  console.log(
+    `Timeline verified: ${entries.length} entries, ${named.length} files`
+  );
+}
 const originals = pages.filter((file) =>
   file.replaceAll(sep, "/").startsWith("articles/")
 );

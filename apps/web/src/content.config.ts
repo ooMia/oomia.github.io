@@ -83,4 +83,35 @@ const articleTranslations = defineCollection({
   }),
 });
 
-export const collections = { articles, articleTranslations };
+// One folder per experience; its images and PDFs sit beside entry.yaml.
+const timeline = defineCollection({
+  loader: glob({
+    pattern: "*/entry.yaml",
+    base: "./data/articles/content/timeline",
+    generateId: ({ entry }) => entry.split(/[\\/]/)[0]!,
+  }),
+  schema: z.strictObject({
+    title: z.string(),
+    start: z.string(),
+    end: z.string().optional(),
+    summary: z.string(),
+    links: z
+      .array(z.strictObject({ label: z.string(), href: z.string() }))
+      .optional(),
+    images: z
+      .array(z.strictObject({ src: z.string(), alt: z.string() }))
+      .optional(),
+    pdfs: z
+      .array(
+        z.strictObject({
+          src: z.string(),
+          title: z.string(),
+          cover: z.string().optional(),
+          pages: z.number().int().positive().optional(),
+        })
+      )
+      .optional(),
+  }),
+});
+
+export const collections = { articles, articleTranslations, timeline };

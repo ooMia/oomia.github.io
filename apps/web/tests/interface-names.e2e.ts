@@ -29,3 +29,28 @@ for (const [locale, prefix, notes, browse, contents, theme] of [
       contents
     );
   });
+
+test("spoken control names contain the text on screen", async ({ page }) => {
+  await page.goto(`${base}${article}`);
+  await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
+  for (const selector of [".site-search", ".site-locale"]) {
+    const control = page.locator(selector);
+    const shown = await control.evaluate((node) => {
+      const copy = node.cloneNode(true) as HTMLElement;
+      copy.querySelectorAll("[aria-hidden]").forEach((part) => part.remove());
+      return copy.textContent.trim();
+    });
+    expect(await control.getAttribute("aria-label")).toContain(shown);
+  }
+  await expect(page.locator(".site-search")).toHaveAttribute(
+    "aria-keyshortcuts",
+    "Control+K Meta+K"
+  );
+  await page.goto(`${base}/articles/tech/log/tdd-dev-flow/`);
+  // Regions are landmarks: two tables with one name cannot be told apart.
+  const names = await page
+    .locator("[data-native-table]")
+    .evaluateAll((tables) => tables.map((table) => table.ariaLabel));
+  expect(names.length).toBeGreaterThan(1);
+  expect(new Set(names).size).toBe(names.length);
+});
