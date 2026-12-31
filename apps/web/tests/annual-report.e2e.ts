@@ -87,9 +87,11 @@ test("the embedded report follows the Site theme and only accepts the sandbox he
     await expectFit();
     const source = frame.locator('a[href^="https://github.com/"]').first();
     const href = await source.getAttribute("href");
-    await page.context().route("https://github.com/**", (route) =>
-      route.fulfill({ contentType: "text/html", body: "<!doctype html>" })
-    );
+    await page
+      .context()
+      .route("https://github.com/**", (route) =>
+        route.fulfill({ contentType: "text/html", body: "<!doctype html>" })
+      );
     const popup = page.waitForEvent("popup");
     await source.click();
     const tab = await popup;
