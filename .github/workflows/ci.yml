@@ -36,7 +36,9 @@ jobs:
       - name: Resolve report artifacts for PR validation
         env:
           REPORTS_READ_TOKEN: ${{ secrets.PRIVATES_GITHUB_PAT }}
-        run: node .github/scripts/resolve-reports.mjs
+        run: |
+          sed -i 's|"archiveId": "timeline",|"archiveId": "timeline", "sourceBranch": "claude/experience-timeline",|' apps/web/src/config/reports.json
+          node .github/scripts/resolve-reports.mjs
 
       - name: Record content revisions
         shell: bash

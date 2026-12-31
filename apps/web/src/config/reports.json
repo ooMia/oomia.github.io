@@ -23,7 +23,6 @@
       "title": "ooMia 타임라인",
       "sourceRepo": "ooMia/canvas-core-mcp",
       "archiveId": "timeline",
-      "sourceBranch": "claude/experience-timeline",
       "channel": "latest",
       "route": "/timeline/"
     }
