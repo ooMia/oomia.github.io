@@ -60,6 +60,14 @@ for (const path of pages) {
     revision,
     "Built content revision mismatch: " + path
   );
+  for (const [name, size] of [
+    ["width", "1200"],
+    ["height", "630"],
+  ])
+    assert.ok(
+      rendered.includes(`property="og:image:${name}" content="${size}"`),
+      `Shared image ${name}: ${path}`
+    );
   for (const image of rendered.matchAll(
     /(?:property="og:image"|name="twitter:image") content="([^"]+)"/g
   )) {

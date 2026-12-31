@@ -1,5 +1,6 @@
 ---
 import type { articleSocial } from "@/lib/content/article-social";
+import SocialHead from "./SocialHead.astro";
 interface Props {
   social: ReturnType<typeof articleSocial>;
   locale?: "ko" | "en";
@@ -7,14 +8,15 @@ interface Props {
 const { social, locale = "ko" } = Astro.props;
 ---
 
-<link rel="canonical" href={social.url} />
+<SocialHead
+  type="article"
+  url={social.url}
+  title={social.title}
+  description={social.description}
+  image={social.image}
+  {locale}
+/>
 <meta name="oomia:docs-revision" content={social.docsRevision} />
-<meta property="og:title" content={social.title} />
-<meta property="og:description" content={social.description} />
-<meta property="og:url" content={social.url} />
-<meta property="og:site_name" content={social.siteName} />
-<meta property="og:type" content="article" />
-<meta property="og:locale" content={locale === "en" ? "en_US" : "ko_KR"} />
 <meta property="article:author" content={social.author} />
 {
   social.published && (
@@ -28,23 +30,4 @@ const { social, locale = "ko" } = Astro.props;
 }
 <meta property="article:section" content={social.category} />
 {social.tags.map((tag) => <meta property="article:tag" content={tag} />)}
-<meta
-  name="twitter:card"
-  content={social.image ? "summary_large_image" : "summary"}
-/>
-<meta name="twitter:title" content={social.title} />
-<meta name="twitter:description" content={social.description} />
-{
-  social.image && (
-    <>
-      <meta property="og:image" content={social.image.url} />
-      <meta property="og:image:type" content={social.image.mediaType} />
-      <meta property="og:image:width" content={String(social.image.width)} />
-      <meta property="og:image:height" content={String(social.image.height)} />
-      <meta property="og:image:alt" content={social.title} />
-      <meta name="twitter:image" content={social.image.url} />
-      <meta name="twitter:image:alt" content={social.title} />
-    </>
-  )
-}
 <script is:inline type="application/ld+json" set:html={social.jsonLd} />

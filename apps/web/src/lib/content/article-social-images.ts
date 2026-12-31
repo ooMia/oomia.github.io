@@ -1,17 +1,13 @@
 import { createHash } from "node:crypto";
-import { realpathSync } from "node:fs";
-import { isAbsolute, relative, resolve, sep } from "node:path";
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-import sharp from "sharp";
 
 import type { ArticleMetadata } from "./article-metadata";
 import type { ArticlePreview } from "./article-previews";
 import type { ArticleSocialImage } from "./article-social";
 
-import { ArticleVisual } from "../../components/presentation/ArticleVisual";
-import { articleVisual } from "../presentation/articles";
+import { renderShareImage, SHARE_IMAGE_SIZE } from "../og/render";
+import { seasonForDate } from "../presentation/season";
 import { previewForArticle, readArticlePreviews } from "./article-previews";
+import { plainText } from "./plain-text";
 
 interface SocialImageAsset {
   sha256: string;
@@ -19,75 +15,53 @@ interface SocialImageAsset {
   image: ArticleSocialImage;
 }
 
-const covers = new Map<string, Promise<SocialImageAsset>>();
-
-function imageAsset(bytes: Uint8Array, width: number, height: number) {
+function imageAsset(bytes: Uint8Array): SocialImageAsset {
   const sha256 = createHash("sha256").update(bytes).digest("hex");
   return {
     sha256,
     bytes,
     image: {
       path: `/social-previews/${sha256}.png`,
-      width,
-      height,
-      mediaType: "image/png" as const,
+      ...SHARE_IMAGE_SIZE,
+      mediaType: "image/png",
     },
   };
 }
 
-/** Site-owned local covers complement validated Docs previews without capture or network access. */
+const koreanDate = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Seoul",
+  dateStyle: "short",
+});
+
+/** Site draws the title when Docs supplies no validated preview of its own. */
 export async function readArticleSocialImages(
   articles: readonly {
     metadata: ArticleMetadata;
     entry: { filePath?: string };
   }[],
-  previews: readonly ArticlePreview[] = readArticlePreviews(),
-  publicRoot = resolve("public")
+  previews: readonly ArticlePreview[] = readArticlePreviews()
 ) {
   const images = new Map<string, SocialImageAsset>();
   for (const { metadata, entry } of articles) {
     const preview = previewForArticle(entry.filePath, previews);
-    if (preview) {
-      images.set(metadata.id, imageAsset(preview.bytes, 1200, 630));
-      continue;
-    }
-    const visual = articleVisual(metadata, undefined, "/");
-    let input: string | Buffer;
-    if (visual.src) {
-      if (!visual.src.startsWith("/images/article-covers/"))
-        throw new Error("Social cover must be a local Article cover");
-      const namespace = realpathSync(
-        resolve(publicRoot, "images/article-covers")
-      );
-      input = realpathSync(resolve(publicRoot, `.${visual.src}`));
-      const inside = relative(namespace, input);
-      if (
-        isAbsolute(inside) ||
-        inside === ".." ||
-        inside.startsWith(`..${sep}`)
+    // The publication date keeps the image, and so its cached address, stable.
+    const [year, month, day] = metadata.publishedAt
+      ? koreanDate.format(metadata.publishedAt).split("-").map(Number)
+      : [];
+    images.set(
+      metadata.id,
+      imageAsset(
+        preview?.bytes ??
+          (await renderShareImage({
+            title: plainText(metadata.title),
+            eyebrow: metadata.category,
+            footer: year ? `${year}. ${month}. ${day}.` : "",
+            season: year
+              ? seasonForDate(new Date(year, month! - 1, day))
+              : "winter",
+          }))
       )
-        throw new Error(
-          "Social cover escapes the local Article cover namespace"
-        );
-    } else {
-      input = Buffer.from(
-        renderToStaticMarkup(createElement(ArticleVisual, { visual }))
-      );
-    }
-    const key =
-      typeof input === "string"
-        ? input
-        : createHash("sha256").update(input).digest("hex");
-    let asset = covers.get(key);
-    if (!asset) {
-      asset = sharp(input)
-        .resize({ width: 1200 })
-        .png()
-        .toBuffer({ resolveWithObject: true })
-        .then(({ data, info }) => imageAsset(data, info.width, info.height));
-      covers.set(key, asset);
-    }
-    images.set(metadata.id, await asset);
+    );
   }
   return images;
 }

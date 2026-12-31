@@ -2,18 +2,31 @@
 import HomeContent from "@/components/HomeContent.astro";
 import SeasonSwitcher from "@/components/SeasonSwitcher.astro";
 import { SiteFrame } from "@/components/presentation/SiteFrame";
+import SocialHead from "@/components/SocialHead.astro";
 import RootLayout from "@/layouts/RootLayout.astro";
+import { publicSiteUrl } from "@/lib/content/article-social";
+import { pageShareImage } from "@/lib/og/pages";
 import { localizedHomeUrl } from "@/lib/presentation/locale";
 import { Font } from "astro:assets";
 
 const base = import.meta.env.BASE_URL;
+const title = "ooMia — Notes and experiments";
+const description = "Software, writing and small experiments by ooMia.";
+const homeUrl = (locale: "ko" | "en") =>
+  publicSiteUrl(localizedHomeUrl(locale), Astro.site!.href, base);
 ---
 
-<RootLayout
-  title="ooMia — Notes and experiments"
-  description="Software, writing and small experiments by ooMia."
-  locale="en"
->
+<RootLayout {title} {description} locale="en">
+  <SocialHead
+    slot="head"
+    url={homeUrl("en")}
+    {title}
+    {description}
+    image={pageShareImage("home-en")}
+    locale="en"
+  />
+  <link slot="head" rel="alternate" hreflang="ko" href={homeUrl("ko")} />
+  <link slot="head" rel="alternate" hreflang="en" href={homeUrl("en")} />
   <Font slot="head" cssVariable="--font-display" preload />
   <SiteFrame
     pathname={Astro.url.pathname}

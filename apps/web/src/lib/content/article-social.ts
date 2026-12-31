@@ -2,6 +2,7 @@ import type { ArticleMetadata } from "./article-metadata";
 
 import { localizedArticleUrl } from "../presentation/locale";
 import { withBasePath } from "../utils";
+import { plainText } from "./plain-text";
 
 export interface ArticleSocialImage {
   path: string;
@@ -20,23 +21,22 @@ export function articleSocial(
   site: string,
   base: string,
   docsRevision: string,
-  socialImage?: ArticleSocialImage
+  image: ArticleSocialImage
 ) {
   if (!/^[a-f0-9]{40}$/.test(docsRevision))
     throw new Error("Missing Docs checkout revision");
   const url = new URL(localizedArticleUrl(metadata.id, "ko", base), site).href;
-  const image = socialImage
-    ? { ...socialImage, url: publicSiteUrl(socialImage.path, site, base) }
-    : undefined;
+  // Titles and descriptions may carry inline Markdown that previews would print.
+  const title = plainText(metadata.title);
+  const description = plainText(metadata.description);
   const published = metadata.publishedAt?.toISOString();
   const modified = metadata.updatedAt?.toISOString();
   return {
     url,
     image,
     docsRevision,
-    title: metadata.title,
-    description: metadata.description,
-    siteName: "ooMia",
+    title,
+    description,
     author: metadata.author.profileUrl,
     category: metadata.category,
     tags: metadata.tags,
@@ -45,8 +45,8 @@ export function articleSocial(
     jsonLd: JSON.stringify({
       "@context": "https://schema.org",
       "@type": "Article",
-      headline: metadata.title,
-      description: metadata.description,
+      headline: title,
+      description,
       url,
       mainEntityOfPage: url,
       author: {

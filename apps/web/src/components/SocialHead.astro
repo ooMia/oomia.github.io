@@ -1,0 +1,45 @@
+---
+import type { ArticleSocialImage } from "@/lib/content/article-social";
+import { publicSiteUrl } from "@/lib/content/article-social";
+
+/** Canonical address and link preview of any page inside the Site layout. */
+interface Props {
+  url: string;
+  title: string;
+  description: string;
+  image: ArticleSocialImage;
+  type?: "website" | "article";
+  locale?: "ko" | "en";
+}
+const {
+  url,
+  title,
+  description,
+  image,
+  type = "website",
+  locale = "ko",
+} = Astro.props;
+const imageUrl = publicSiteUrl(
+  image.path,
+  Astro.site!.href,
+  import.meta.env.BASE_URL,
+);
+---
+
+<link rel="canonical" href={url} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={url} />
+<meta property="og:site_name" content="ooMia" />
+<meta property="og:type" content={type} />
+<meta property="og:locale" content={locale === "en" ? "en_US" : "ko_KR"} />
+<meta property="og:image" content={imageUrl} />
+<meta property="og:image:type" content={image.mediaType} />
+<meta property="og:image:width" content={String(image.width)} />
+<meta property="og:image:height" content={String(image.height)} />
+<meta property="og:image:alt" content={title} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageUrl} />
+<meta name="twitter:image:alt" content={title} />

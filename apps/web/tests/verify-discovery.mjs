@@ -68,12 +68,14 @@ const textOf = (node, name) => {
 
 /** Read what each page itself declares: canonical, indexability and feed links. */
 function readPage(file) {
-  const found = { anchors: [], links: [], robots: "" };
+  const found = { anchors: [], links: [], robots: "", image: undefined };
   const visit = (node) => {
     if (node.tagName === "link") found.links.push(node.properties);
     if (node.tagName === "a") found.anchors.push(node.properties.href);
     if (node.tagName === "meta" && node.properties.name === "robots")
       found.robots = node.properties.content;
+    if (node.tagName === "meta" && node.properties.property === "og:image")
+      found.image = node.properties.content;
     node.children?.forEach(visit);
   };
   visit(fromHtml(read(file)));
@@ -83,6 +85,7 @@ function readPage(file) {
     route: file.replaceAll(sep, "/").replace(/index\.html$/, ""),
     canonical: canonical[0]?.href,
     indexable: !/\bnoindex\b/.test(found.robots),
+    image: found.image,
     feeds: found.links.filter(({ type }) => type === "application/rss+xml"),
     anchors: found.anchors,
   };
@@ -204,8 +207,12 @@ const feedUrl = `${root}rss.xml`;
 // Complete documents from the archive, outside the Site layout that owns
 // the feed links.
 const standaloneRoutes = new Set(["portfolio/", "timeline/"]);
-for (const { route, feeds, anchors } of pages) {
+for (const { route, feeds, anchors, canonical, image, indexable } of pages) {
   if (standaloneRoutes.has(route)) continue;
+  if (indexable) {
+    assert.equal(canonical, `${root}${route}`, `/${route}: canonical URL`);
+    assert.ok(image, `/${route}: a shared link needs its image`);
+  }
   assert.deepEqual(
     feeds.map(({ href }) => href),
     [feedUrl],
