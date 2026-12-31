@@ -86,10 +86,16 @@
 .home-explore .ui-icon {
   width: 17px;
   height: 17px;
-  transform: rotate(90deg);
   transition: transform 180ms ease-out;
 }
 .home-explore:hover .ui-icon {
+  transform: translateX(3px);
+}
+/* Down for a place on this page, right for another page. */
+.home-explore[href^="#"] .ui-icon {
+  transform: rotate(90deg);
+}
+.home-explore[href^="#"]:hover .ui-icon {
   transform: rotate(90deg) translateX(3px);
 }
 .home-folio {

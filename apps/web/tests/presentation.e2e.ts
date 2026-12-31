@@ -62,7 +62,7 @@ test("canonical article metadata, responsive TOC, keyboard and active anchors", 
   await expect(page.locator("article header")).toContainText(/\d+분 읽기/);
   await expect(page.getByRole("button", { name: "밝기 전환" })).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Switch to English", exact: true })
+    page.getByRole("link", { name: "EN, Switch to English", exact: true })
   ).toBeVisible();
   await noOverflow(page);
   expect(

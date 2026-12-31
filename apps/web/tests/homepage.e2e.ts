@@ -485,7 +485,7 @@ test(
       .first()
       .getAttribute("href");
     await page
-      .getByRole("link", { name: "Switch to English", exact: true })
+      .getByRole("link", { name: "EN, Switch to English", exact: true })
       .press("Enter");
     await expect.poll(() => new URL(page.url()).pathname).toBe(`${base}/en/`);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");

@@ -139,6 +139,25 @@ function codeFrame(
     ]
   );
 }
+/** Column names and the first row tell one table from the next. */
+function tableName(table: Element) {
+  const cells = (section: string, tag: string) => {
+    const found: string[] = [];
+    const visit = (node: Element) => {
+      if (node.tagName === tag) found.push(textContent(node).trim());
+      else
+        for (const child of node.children)
+          if (child.type === "element") visit(child);
+    };
+    for (const node of table.children)
+      if (node.type === "element" && node.tagName === section) visit(node);
+    return found.filter(Boolean);
+  };
+  const columns = cells("thead", "th").join(", ");
+  if (!columns) return "스크롤 가능한 표 / Scrollable table";
+  const first = cells("tbody", "td")[0];
+  return `표 / Table: ${columns}${first ? ` (${first}…)` : ""}`;
+}
 function tableFrame(table: Element) {
   const caption = table.children.find(
     (node): node is Element =>
@@ -152,9 +171,7 @@ function tableFrame(table: Element) {
       dataScrollSurface: "paper",
       tabIndex: 0,
       role: "region",
-      ariaLabel: caption
-        ? textContent(caption)
-        : "스크롤 가능한 표 / Scrollable table",
+      ariaLabel: caption ? textContent(caption) : tableName(table),
     },
     [table]
   );
