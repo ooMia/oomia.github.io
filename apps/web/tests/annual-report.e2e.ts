@@ -43,7 +43,11 @@ test("the embedded report follows the Site theme and only accepts the sandbox he
   });
   await page.goto(site + report);
   const iframe = page.locator("iframe[data-annual-report]");
-  await expect(iframe).toHaveAttribute("sandbox", "allow-scripts");
+  // Links in the report open their own tab. GitHub refuses to be framed.
+  await expect(iframe).toHaveAttribute(
+    "sandbox",
+    "allow-scripts allow-popups allow-popups-to-escape-sandbox"
+  );
   await expect(iframe).toHaveAttribute("src", edition);
   await expect(
     page.getByRole("link", { name: "전체 화면으로 열기 ↗" })
@@ -81,6 +85,16 @@ test("the embedded report follows the Site theme and only accepts the sandbox he
     await toggle.click();
     await expect(frame.locator("html")).toHaveClass(/light/);
     await expectFit();
+    const source = frame.locator('a[href^="https://github.com/"]').first();
+    const href = await source.getAttribute("href");
+    await page.context().route("https://github.com/**", (route) =>
+      route.fulfill({ contentType: "text/html", body: "<!doctype html>" })
+    );
+    const popup = page.waitForEvent("popup");
+    await source.click();
+    const tab = await popup;
+    await expect(tab).toHaveURL(href!);
+    await tab.close();
   } else {
     await expect(page.locator('[data-report-mode="stub"]')).toBeVisible();
     await expect(frame.locator("[data-report-stub]")).toBeVisible();
