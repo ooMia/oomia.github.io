@@ -70,16 +70,19 @@ function SiteHeader() {
             data-search-open
             aria-haspopup="dialog"
             aria-label={locale === "en" ? "Search articles" : "글 검색"}
+            aria-keyshortcuts="Control+K Meta+K"
           >
             <Icon name="search" />
-            <kbd>{shortcut}</kbd>
+            <kbd aria-hidden="true">{shortcut}</kbd>
           </button>
           <a
             className="site-locale"
             href={localeUrl}
             hrefLang={locale === "en" ? "ko" : "en"}
             aria-label={
-              locale === "en" ? "한국어 원문으로 전환" : "Switch to English"
+              locale === "en"
+                ? "KO, 한국어 원문으로 전환"
+                : "EN, Switch to English"
             }
           >
             <Icon name="languages" />
