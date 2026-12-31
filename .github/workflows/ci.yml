@@ -10,7 +10,7 @@ concurrency:
 env:
   SITE_URL: ${{ vars.SITE_URL || 'https://oomia.github.io' }}
   BASE_PATH: ${{ vars.BASE_PATH || format('/{0}', github.event.repository.name) }}
-  DOCS_CHECKOUT_MODE: resolved
+  DOCS_CHECKOUT_MODE: main
 jobs:
   validation:
     name: ${{ github.base_ref == 'main' && 'Promotion validation' || 'Develop validation' }}
@@ -28,22 +28,15 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: ooMia/oomia.github.io.docs
-          ref: content/experience-timeline
+          ref: main
           token: ${{ secrets.PRIVATES_GITHUB_PAT }}
           path: apps/web/data/articles
           fetch-depth: 0
 
-      - run: |
-          cd apps/web/data/articles
-          echo "DOCS_CHECKOUT_REVISION=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
-          sed -i "s/\"canonicalTree\": *\"[a-f0-9]*\"/\"canonicalTree\": \"$(git rev-parse HEAD:content)\"/" derived/site-consumption.json
-
       - name: Resolve report artifacts for PR validation
         env:
           REPORTS_READ_TOKEN: ${{ secrets.PRIVATES_GITHUB_PAT }}
-        run: |
-          sed -i 's|"archiveId": "timeline",|"archiveId": "timeline", "sourceBranch": "claude/experience-timeline",|' apps/web/src/config/reports.json
-          node .github/scripts/resolve-reports.mjs
+        run: node .github/scripts/resolve-reports.mjs
 
       - name: Record content revisions
         shell: bash
