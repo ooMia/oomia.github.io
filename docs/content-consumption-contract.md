@@ -145,7 +145,7 @@ Site recommends **24 Unicode code points per fragment for ko-KR** for Engine's e
 
 Build/render only reads the local Docs manifest at the revision selected by the owning workflow. It does not fetch target URLs, call gemini-free-router or the Gemini API, or download/optimize remote preview images. Manifest-backed cards omit remote images to avoid browser requests. Explicitly supplied cards may still provide images for isolated rendering fixtures. Summary rows use plain escaped text and natural wrapping for overlong input; clipping/ellipsis never hides producer length problems.
 
-Cards contain one navigation anchor and no nested interactive controls. Desktop detail sidebar behavior remains deferred under Site #54; no sidebar or intercepted first tap is introduced on mobile. This DOM also leaves ordinary inline links available for future delegated hover/focus interaction.
+Cards contain one navigation anchor and no nested interactive controls. The desktop panel is described in [External link details](#external-link-details); mobile has no panel and no intercepted first tap.
 
 The earlier [Markdown component spike](evidence/markdown-to-js/README.md) remains revision-bound investigation history. That record links to the immutable implementation and findings; it does not define the current consumer path.
 
@@ -198,4 +198,4 @@ The expandable source and clipboard action preserve the native fence text, inclu
 
 The [sidebar projection](../apps/web/src/lib/content/link-sidebar.ts) reads the same local manifest at build time. It keys generated Markdown by the normalized URL, independently of card eligibility and the three compact rows. Invalid sidebar records and policy skips contribute nothing. Only text, selected Markdown elements and absolute HTTP(S) links reach the article script. Raw HTML and image nodes are discarded. Mermaid snippets remain inert code.
 
-On fine-pointer, hover-capable screens at least 1024px wide, article anchors can reveal a non-modal panel with the generation date and original link. Tab enters the adjacent panel, Escape dismisses it, and click or Enter follows the anchor. The panel is outside canonical article data, search and feeds.
+On fine-pointer, hover-capable screens at least 1024px wide, article anchors can reveal a non-modal panel with the generation date and original link. The panel stays open while the pointer keeps moving toward it, and a summarized link crossed on the way takes over only if the pointer stops there. Tab enters the adjacent panel, Escape dismisses it, and click or Enter follows the anchor. The panel is outside canonical article data, search and feeds.
