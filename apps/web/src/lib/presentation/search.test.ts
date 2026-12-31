@@ -32,6 +32,17 @@ describe("article search", () => {
     expect(searchArticles([body, title], "정규식 없음")).toEqual([]);
   });
 
+  it("finds one word in either spelling, with a particle too", () => {
+    const category = "Dev Log & Workflow";
+    const java = record({ title: "순수 Java로 만들기", tags: [], category });
+    const korean = record({ title: "컨테이너 정리", tags: [], category });
+    const both = [java, korean];
+    expect(searchArticles(both, "자바")).toEqual([java]);
+    expect(searchArticles(both, "자바로 만들기")).toEqual([java]);
+    expect(searchArticles(both, "Container")).toEqual([korean]);
+    expect(searchArticles(both, "자바스크립트")).toEqual([]);
+  });
+
   it("keeps listing order for an empty query", () => {
     expect(searchArticles([body, title], "  ")).toEqual([body, title]);
   });
