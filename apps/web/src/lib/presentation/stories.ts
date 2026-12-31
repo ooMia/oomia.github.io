@@ -3,14 +3,14 @@ import { getCollection } from "astro:content";
 import type { ArticleStory } from "./articles";
 
 import { articleSourcePath } from "../content/article-source";
-import { getArticleRecords } from "../content/articles";
+import { getListedArticleRecords } from "../content/articles";
 import render from "../content/render";
 import { articleVisual } from "./articles";
 import { localizedArticleUrl, type SiteLocale } from "./locale";
 
 /** The one localized Article listing behind Home and search. */
 export async function getArticleStories(locale: SiteLocale) {
-  const records = await getArticleRecords();
+  const records = await getListedArticleRecords();
   const translations =
     locale === "en" ? await getCollection("articleTranslations") : [];
   return Promise.all(

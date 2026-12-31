@@ -55,6 +55,18 @@ describe("timeline", () => {
     });
   });
 
+  it("drops links to pages that no listing may lead to", async () => {
+    const data = await timelineData(
+      records,
+      async () => ({ width: 2, height: 1 }),
+      "/preview/",
+      new Set(["/articles/a/"])
+    );
+    expect(data.entries[0]!.links).toEqual([
+      { label: "밖", href: "https://example.com/" },
+    ]);
+  });
+
   it("embeds text that looks like markup without closing the slot", async () => {
     const data = await timelineData(
       records,
