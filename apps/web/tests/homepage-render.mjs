@@ -31,7 +31,7 @@ try {
     await page.goto(
       `http://127.0.0.1:4321${process.env["PRESENTATION_BASE"] ?? ""}/`
     );
-    await page.getByRole("button", { name: "Toggle Theme" }).waitFor();
+    await page.getByRole("button", { name: "밝기 전환" }).waitFor();
     const activity = page.locator(
       'section[aria-labelledby="profile-activity"]'
     );
@@ -52,7 +52,7 @@ try {
     });
     for (const theme of ["light", "dark"]) {
       if (theme === "dark") {
-        await page.getByRole("button", { name: "Toggle Theme" }).click();
+        await page.getByRole("button", { name: "밝기 전환" }).click();
         await page.locator("html.dark").waitFor();
       }
       // Let the theme settle; the Gravatar frame paints independently.

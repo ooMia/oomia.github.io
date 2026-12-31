@@ -10,6 +10,11 @@ const category = (page: Page, name: string) =>
     .getByRole("button", { name: new RegExp(`^${name}`) });
 const tag = (page: Page, name: string) =>
   page.locator(`[data-filter-tag="${name}"]`);
+/** Narrow screens keep unselected tags behind one button. */
+async function expandTags(page: Page) {
+  const toggle = page.locator("[data-filter-tags-toggle]");
+  if (await toggle.isVisible()) await toggle.click();
+}
 const search = (page: Page) => page.getByRole("dialog", { name: "글 검색" });
 
 test("articles are grouped into descending year archives", async ({ page }) => {
@@ -43,6 +48,7 @@ test(
     await page.goto(`${base}/`);
     const total = await cards(page).count();
     await category(page, "Java & Engineering").click();
+    await expandTags(page);
     await tag(page, "JAVA").click();
     const oneTag = await cards(page).count();
     expect(oneTag).toBeLessThan(total);
@@ -105,9 +111,18 @@ test("cards keep the compact layout and prose styling stays in articles", async 
 }) => {
   await page.goto(`${base}/`);
   await expect(page.locator(".prose")).toHaveCount(0);
+  // Only an article's own picture earns the space beside its title.
+  const pictures = await page.locator(".article-card-icon img").count();
+  expect(pictures).toBeGreaterThan(0);
+  await expect(page.locator(".article-card-icon")).toHaveCount(pictures);
   for (const card of await cards(page).all()) {
-    const icon = await card.locator(".article-card-icon").boundingBox();
-    expect([icon!.width, icon!.height]).toEqual([64, 64]);
+    const icon = card.locator(".article-card-icon");
+    const width = (await card.boundingBox())!.width;
+    const copy = (await card.locator(".article-card-copy").boundingBox())!;
+    if (await icon.count()) {
+      const box = (await icon.boundingBox())!;
+      expect([box.width, box.height]).toEqual([64, 64]);
+    } else expect(copy.width).toBeCloseTo(width, 0);
     expect(await card.locator(".article-tags a").count()).toBeLessThanOrEqual(
       3
     );
@@ -286,7 +301,7 @@ test("header controls fit a 320px viewport on every page type", async ({
     for (const control of [
       page.locator("[data-search-open]"),
       page.locator("[data-season-select]"),
-      page.getByRole("button", { name: "Toggle Theme" }),
+      page.getByRole("button", { name: /밝기 전환|Switch light or dark/ }),
     ])
       await expect(control).toBeInViewport({ ratio: 1 });
   }

@@ -43,6 +43,28 @@
 .brand-symbol i:last-child {
   background: var(--accent);
 }
+.site-destinations {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font-size: 13px;
+}
+.site-destinations a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: var(--ink);
+}
+.site-destinations a:hover {
+  color: var(--focus);
+}
+.site-destinations [aria-current] {
+  background: var(--surface);
+  font-weight: 600;
+}
 .site-nav-controls {
   display: flex;
   align-items: center;
@@ -57,7 +79,7 @@
   min-height: 40px;
 }
 .site-nav-controls .site-locale {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.02em;
 }
 .site-locale .ui-icon {
@@ -72,7 +94,7 @@
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 14px 30px;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.8;
   color: var(--muted-foreground);
 }
@@ -90,7 +112,7 @@
 }
 .site-footer small {
   grid-column: 1/-1;
-  font-size: 10px;
+  font-size: 12px;
 }
 .site-footer details {
   position: relative;
@@ -105,7 +127,7 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 8px;
-  font-size: 11px;
+  font-size: 12px;
   z-index: 4;
 }
 .skip-link {
@@ -160,10 +182,7 @@
   }
   .site-nav-controls {
     gap: 8px;
-    font-size: 11px;
-  }
-  .site-nav-controls .about-link {
-    display: none;
+    font-size: 12px;
   }
   .site-nav-controls .ui-icon {
     width: 16px;
@@ -174,10 +193,10 @@
     padding-inline: 0;
     grid-template-columns: 1fr;
     gap: 8px;
-    font-size: 10px;
+    font-size: 12px;
   }
   .site-footer small {
-    font-size: 9px;
+    font-size: 12px;
   }
   .site-footer nav {
     gap: 15px;
@@ -196,9 +215,6 @@
   }
   .site-nav-controls {
     gap: 5px;
-  }
-  .site-nav-controls .notes-link .ui-icon {
-    display: none;
   }
 }
 .site-theme-toggle {
@@ -245,7 +261,7 @@ html.dark .site-theme-toggle .theme-dark {
 .site-search kbd {
   min-width: 34px;
   font-family: inherit;
-  font-size: 10px;
+  font-size: 12px;
 }
 .season-switcher {
   position: relative;
@@ -266,7 +282,7 @@ html.dark .site-theme-toggle .theme-dark {
   border-radius: 999px;
   background: transparent;
   color: inherit;
-  font-size: 11px;
+  font-size: 12px;
   cursor: pointer;
 }
 .season-switcher option {
@@ -285,8 +301,19 @@ html.dark .site-theme-toggle .theme-dark {
     appearance: none;
   }
 }
-@media (max-width: 540px) {
-  .site-nav-controls .notes-link {
-    display: none;
+/* Narrow windows keep the same destinations, in the same order, on a second row. */
+@media (max-width: 700px) {
+  .site-nav {
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding-block: 14px 8px;
+  }
+  .site-destinations {
+    order: 1;
+    width: 100%;
+    margin: 6px 0 0 -12px;
+  }
+  .site-destinations a {
+    min-height: 40px;
   }
 }

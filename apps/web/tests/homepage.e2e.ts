@@ -50,7 +50,7 @@ test(
       "content",
       /ooMia/
     );
-    const recent = page.getByRole("heading", { name: "글", exact: true });
+    const recent = page.getByRole("heading", { name: "기록", exact: true });
     await expect(recent).toBeVisible();
     expect(
       await recent.evaluate((el) =>
@@ -96,7 +96,7 @@ test(
       activity.getByRole("link", { name: "GitHub", exact: true })
     ).toHaveAttribute("href", "https://github.com/ooMia");
     await noOverflow(page);
-    await page.getByRole("button", { name: "Toggle Theme" }).click();
+    await page.getByRole("button", { name: "밝기 전환" }).click();
     await expect(page.locator("html")).toHaveClass(/dark/);
     const dark = await surfaces();
     expect(dark[0]).toEqual(dark[1]);
@@ -228,6 +228,8 @@ test("category and tag filters preserve the URL, year groups and empty reset", a
       .find((tag) => !used.has(tag));
   });
   expect(absent).toBeTruthy();
+  const narrow = page.locator("[data-filter-tags-toggle]");
+  if (await narrow.isVisible()) await narrow.click();
   await page.locator(`[data-filter-tag="${absent}"]`).press("Enter");
   await expect
     .poll(() => new URL(page.url()).searchParams.get("tags"))

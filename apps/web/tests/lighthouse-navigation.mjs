@@ -317,7 +317,7 @@ async function interactionEvidence(url, mode) {
     );
     await page.coverage.startJSCoverage({ resetOnNavigation: false });
     await page.goto(url, { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "Toggle Theme" }).waitFor();
+    await page.getByRole("button", { name: "밝기 전환" }).waitFor();
     const navigationCoverage = coverageSummary(
       await page.coverage.stopJSCoverage(),
       new URL(url).origin
@@ -411,7 +411,7 @@ async function interactionEvidence(url, mode) {
         })
       );
     }
-    const theme = page.getByRole("button", { name: "Toggle Theme" });
+    const theme = page.getByRole("button", { name: "밝기 전환" });
     await theme.focus();
     await theme.press("Enter");
     await page.locator("html.dark").waitFor();

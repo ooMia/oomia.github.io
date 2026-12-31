@@ -31,7 +31,7 @@ try {
     await page.setViewportSize({width,height:1000});
     for(const theme of ["light","dark"]) {
       const dark = await page.locator("html").evaluate(el=>el.classList.contains("dark"));
-      if(dark!==(theme==="dark")) await page.getByRole("button",{name:"Toggle Theme"}).click();
+      if(dark!==(theme==="dark")) await page.getByRole("button",{name: "밝기 전환"}).click();
       await page.waitForFunction(theme=>document.documentElement.classList.contains("dark")===(theme==="dark"),theme);
       assert.equal(await page.locator("html").evaluate(el=>el.classList.contains("dark")),theme==="dark");
       for(const alternative of ["cover","intrinsic","contain"]) {
