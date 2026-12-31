@@ -33,7 +33,10 @@ jobs:
           path: apps/web/data/articles
           fetch-depth: 0
 
-      - run: echo "DOCS_CHECKOUT_REVISION=$(git -C apps/web/data/articles rev-parse HEAD)" >> "$GITHUB_ENV"
+      - run: |
+          cd apps/web/data/articles
+          echo "DOCS_CHECKOUT_REVISION=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          sed -i "s/\"canonicalTree\": *\"[a-f0-9]*\"/\"canonicalTree\": \"$(git rev-parse HEAD:content)\"/" derived/site-consumption.json
 
       - name: Resolve report artifacts for PR validation
         env:
