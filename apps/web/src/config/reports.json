@@ -17,6 +17,14 @@
       "archiveId": "portfolio",
       "channel": "latest",
       "route": "/portfolio/"
+    },
+    {
+      "slug": "timeline",
+      "title": "ooMia 타임라인",
+      "sourceRepo": "ooMia/canvas-core-mcp",
+      "archiveId": "timeline",
+      "channel": "latest",
+      "route": "/timeline/"
     }
   ]
 }

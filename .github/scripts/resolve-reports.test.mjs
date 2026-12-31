@@ -180,6 +180,7 @@ test("the committed registry resolves every declared artifact from one archive",
     [
       ["2026", "christmas-edition"],
       ["portfolio", "portfolio"],
+      ["timeline", "timeline"],
     ]
   );
   const works = [
@@ -190,6 +191,7 @@ test("the committed registry resolves every declared artifact from one archive",
       version: "1.0.1",
       html: "<!doctype html><p>portfolio</p>",
     }),
+    publishWork({ id: "timeline", version: "1.0.0" }),
   ];
   const { fetcher } = remote({
     index: { schemaVersion: 1, items: works.map(({ item }) => item) },
@@ -209,6 +211,7 @@ test("the committed registry resolves every declared artifact from one archive",
     [
       ["2026", "1.0.3", "resolved"],
       ["portfolio", "1.0.1", "resolved"],
+      ["timeline", "1.0.0", "resolved"],
     ]
   );
   assert.equal(

@@ -22,6 +22,7 @@ export const GET: APIRoute = async ({ site }) => {
     "",
     `- [Home](${url("/")}): About ooMia and recent writing.`,
     `- [Portfolio](${url("/portfolio/")}): Engineering case studies with the decisions, checks and results, in Korean.`,
+    `- [Timeline](${url("/timeline/")}): What ooMia has done over time, with images and PDFs, in Korean.`,
     `- [2026 year in review](${url("/reports/2026/")}): Ten engineering essays by project date and release date, in Korean.`,
     `- [Sitemap](${url("/sitemap-index.xml")}): Published Site URLs.`,
     `- [RSS feed](${url("/rss.xml")}): Canonical Article titles, summaries and publication dates.`,
