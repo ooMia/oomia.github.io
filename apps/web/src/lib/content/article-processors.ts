@@ -19,7 +19,8 @@ export const markdownFeatures = {
   frontmatter: true,
   math: true,
   headingAttributes: true,
-  directive: true,
+  // Directives read "4.5:1" or "00:00" as syntax and drop the text after the colon.
+  directive: false,
   superscript: true,
   subscript: true,
   wikilinks: true,
