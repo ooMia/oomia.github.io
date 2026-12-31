@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 
 import { expect, test } from "@playwright/test";
-import { readdir } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 
 const base = (process.env["PRESENTATION_BASE"] ?? "").replace(/\/$/, "");
 const activitySelector = 'section[aria-labelledby="profile-activity"]';
@@ -407,8 +407,16 @@ test("discovery metadata agrees with canonical article pages and ordering", asyn
   const builtArticles = (
     await readdir("dist/articles", { recursive: true })
   ).filter((file) => file.endsWith("index.html"));
+  const drafts = [];
+  for (const file of builtArticles)
+    if (
+      /<meta name="robots" content="noindex/.test(
+        await readFile(`dist/articles/${file}`, "utf8")
+      )
+    )
+      drafts.push(file.replaceAll("\\", "/").replace(/index\.html$/, ""));
   expect(new Set(entries.map((entry) => entry.href)).size).toBe(
-    builtArticles.length
+    builtArticles.length - drafts.length
   );
   expect(await page.locator(`${articlesSelector} [rel="author"]`).count()).toBe(
     0
@@ -451,6 +459,14 @@ test("discovery metadata agrees with canonical article pages and ordering", asyn
     await expect(header.locator(".article-eyebrow")).toHaveText(
       `FIELD NOTES / ${entry.category}`
     );
+  }
+  // A draft is reachable only at its own URL, and leads to no neighbor.
+  for (const draft of drafts) {
+    const url = `${base}/articles/${draft}`;
+    expect(entries.map(({ href }) => href)).not.toContain(url);
+    expect((await page.goto(url))!.status()).toBe(200);
+    await expect(page.locator("article header h1")).not.toBeEmpty();
+    await expect(page.locator(".post-navigation")).toHaveCount(0);
   }
 });
 

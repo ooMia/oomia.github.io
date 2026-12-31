@@ -1,5 +1,8 @@
 ---
+import { isArticleListed } from "@/lib/content/article-policy";
 import { publicSiteUrl } from "@/lib/content/article-social";
+import { getArticleRecords } from "@/lib/content/articles";
+import { localizedArticleUrl } from "@/lib/presentation/locale";
 import {
   projectReportLinks,
   readReportHtml,
@@ -22,15 +25,20 @@ const page =
           await getCollection("timeline"),
           async (path) => {
             const { width, height } = await sharp(
-              join(resolve("data/articles/content/timeline"), path)
+              join(resolve("data/articles/content/timeline"), path),
             ).metadata();
             return { width, height };
           },
-          base
-        )
+          base,
+          new Set(
+            (await getArticleRecords())
+              .filter(({ metadata }) => !isArticleListed(metadata))
+              .map(({ metadata }) => localizedArticleUrl(metadata.id, "ko")),
+          ),
+        ),
       );
 return new Response(
   projectReportLinks(page, publicSiteUrl("/", Astro.site!.href, base), base),
-  { headers: { "Content-Type": "text/html; charset=utf-8" } }
+  { headers: { "Content-Type": "text/html; charset=utf-8" } },
 );
 ---

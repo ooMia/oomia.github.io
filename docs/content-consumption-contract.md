@@ -23,7 +23,9 @@ public article model은 다음 의미를 사용한다.
 - 태그는 parse 단계에서 NFKC + trim + uppercase로 정규화한 뒤 [taxonomy](#taxonomy)의 enum으로 검증한다. 작성 순서와 aliases는 보존하고 canonical 파일은 수정하지 않는다. KO/EN 렌더링을 별개 글로 중복 집계하지 않는다. aliases는 현재 public route를 만들지 않는다.
 - reading time/headings는 canonical frontmatter가 아니라 기존 Astro + `@workspace/md` render result에서 파생한다.
 
-Article route와 homepage collection access는 [articles.ts](../apps/web/src/lib/content/articles.ts)의 동일한 visibility/order policy를 소비한다. `FILTER_DRAFT_ARTICLES=true`일 때만 `draft: true` entry를 제외하며, unset/false에서는 draft를 계속 포함한다. 현재 Pages/default는 filtering OFF다.
+Article route와 homepage collection access는 [articles.ts](../apps/web/src/lib/content/articles.ts)의 동일한 visibility/order policy를 소비한다. `FILTER_DRAFT_ARTICLES=true`일 때만 `draft: true` entry를 제외하며, unset/false에서는 draft도 자기 주소에 계속 만든다. 현재 Pages/default는 filtering OFF다.
+
+draft는 **주소를 직접 입력해야만** 열린다. Home, 검색, 이전/다음 글, RSS, `llms.txt`, sitemap은 `getListedArticleRecords()`를 읽어 draft를 싣지 않고, 타임라인은 draft로 가는 링크를 뺀다. draft 페이지는 `noindex`를 선언한다. 글 본문에 직접 적은 링크는 Docs 소유이므로 바꾸지 않는다. `verify-discovery.mjs`가 빌드 결과에서 이 규칙을 확인한다.
 
 listing order는 `publishedAt` descending, missing date last, article id ascending tie-break로 deterministic하게 유지한다. route identity는 계속 Astro collection `entry.id`이며 aliases를 URL alias로 해석하지 않는다.
 

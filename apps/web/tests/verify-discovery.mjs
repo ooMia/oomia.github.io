@@ -93,10 +93,26 @@ const pages = readdirSync(output, { recursive: true })
   .map(readPage);
 const originals = pages.filter(({ route }) => route.startsWith("articles/"));
 assert.ok(originals.length > 0, "Original Articles must exist");
-const canonicalArticles = originals.map(({ route, canonical }) => {
+for (const { route, canonical } of originals)
   assert.equal(canonical, `${root}${route}`, `${route}: canonical URL`);
-  return canonical;
-});
+const canonicalArticles = originals
+  .filter(({ indexable }) => indexable)
+  .map(({ canonical }) => canonical);
+// A draft stays at its own URL; every listing the Site generates leaves it out.
+const drafts = originals.filter(({ indexable }) => !indexable);
+for (const file of [
+  "index.html",
+  "en/index.html",
+  "timeline/index.html",
+  "api/search.json",
+  "en/api/search.json",
+  "llms.txt",
+  "rss.xml",
+]) {
+  const listing = read(file);
+  for (const { route } of drafts)
+    assert.ok(!listing.includes(`/${route}`), `${file}: lists draft ${route}`);
+}
 const sorted = (values) => [...values].sort((a, b) => a.localeCompare(b, "en"));
 
 const sitemapUrl = `${root}sitemap-index.xml`;
@@ -201,5 +217,5 @@ for (const { route, feeds, anchors } of pages) {
   );
 }
 console.log(
-  `Discovery verified under ${root}: ${sitemapPages.length} sitemap URLs, ${llmsArticles.length} llms.txt Articles, ${feedArticles.length} feed items`
+  `Discovery verified under ${root}: ${sitemapPages.length} sitemap URLs, ${llmsArticles.length} llms.txt Articles, ${feedArticles.length} feed items, ${drafts.length} unlisted drafts`
 );

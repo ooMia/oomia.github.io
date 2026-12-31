@@ -1,6 +1,10 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { compareArticleOrder, isArticleVisible } from "./article-policy";
+import {
+  compareArticleOrder,
+  isArticleListed,
+  isArticleVisible,
+} from "./article-policy";
 
 describe("article visibility", () => {
   test("keeps drafts visible until filtering is explicitly enabled", () => {
@@ -13,6 +17,11 @@ describe("article visibility", () => {
     expect(isArticleVisible(true, true)).toBe(false);
     expect(isArticleVisible(false, true)).toBe(true);
     expect(isArticleVisible(undefined, true)).toBe(true);
+  });
+
+  test("leaves drafts out of listings", () => {
+    expect(isArticleListed({ draft: true })).toBe(false);
+    expect(isArticleListed({ draft: false })).toBe(true);
   });
 });
 

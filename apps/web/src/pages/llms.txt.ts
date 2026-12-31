@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 
 import { publicSiteUrl } from "@/lib/content/article-social";
-import { getArticleRecords } from "@/lib/content/articles";
+import { getListedArticleRecords } from "@/lib/content/articles";
 import { localizedArticleUrl } from "@/lib/presentation/locale";
 
 const oneLine = (value: string) => value.replace(/\s+/g, " ").trim();
@@ -10,7 +10,7 @@ const linkLabel = (value: string) => oneLine(value).replace(/[\\[\]]/g, "\\$&");
 export const GET: APIRoute = async ({ site }) => {
   const base = import.meta.env.BASE_URL;
   const url = (path: string) => publicSiteUrl(path, site!.href, base);
-  const articles = await getArticleRecords();
+  const articles = await getListedArticleRecords();
   const body = [
     "# ooMia",
     "",

@@ -75,6 +75,11 @@ const toc = article.headings.map((heading) => ({
   }
   <ArticleSocialHead slot="head" {social} />
   {
+    metadata.draft && (
+      <meta slot="head" name="robots" content="noindex,follow" />
+    )
+  }
+  {
     translated && (
       <>
         <>

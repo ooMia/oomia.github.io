@@ -12,6 +12,11 @@ export function isArticleVisible(
   return !filterDraft || draft !== true;
 }
 
+/** Drafts stay readable at their own URL, but no Site listing leads to them. */
+export function isArticleListed(metadata: Pick<ArticleMetadata, "draft">) {
+  return !metadata.draft;
+}
+
 export function compareArticleOrder(a: ArticleOrderKey, b: ArticleOrderKey) {
   const aDate = a.publishedAt?.getTime();
   const bDate = b.publishedAt?.getTime();

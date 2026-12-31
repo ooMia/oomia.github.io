@@ -105,7 +105,11 @@ const toc = article.headings.map((h) => ({
     )
   }
   <ArticleSocialHead slot="head" {social} locale={translated ? "en" : "ko"} />
-  {!translated && <meta slot="head" name="robots" content="noindex,follow" />}
+  {
+    (!translated || metadata.draft) && (
+      <meta slot="head" name="robots" content="noindex,follow" />
+    )
+  }
   {
     translated && (
       <>

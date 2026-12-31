@@ -60,7 +60,9 @@ export function timelineFiles(records: readonly TimelineRecord[]) {
 export async function timelineData(
   records: readonly TimelineRecord[],
   sizeOf: (path: string) => Promise<ImageSize>,
-  base: string
+  base: string,
+  /** Site paths that no listing may lead to, such as draft Articles. */
+  unlisted: ReadonlySet<string> = new Set()
 ) {
   return {
     schemaVersion: 1,
@@ -69,10 +71,12 @@ export async function timelineData(
       records.map(async ({ id, data }) => ({
         ...data,
         id,
-        links: (data.links ?? []).map(({ label, href }) => ({
-          label,
-          href: href.startsWith("/") ? withBasePath(href, base) : href,
-        })),
+        links: (data.links ?? [])
+          .filter(({ href }) => !unlisted.has(href))
+          .map(({ label, href }) => ({
+            label,
+            href: href.startsWith("/") ? withBasePath(href, base) : href,
+          })),
         images: await Promise.all(
           (data.images ?? []).map(async ({ src, alt }) => ({
             src: `${id}/${src}`,
@@ -90,7 +94,8 @@ export async function timelineData(
   };
 }
 
-const slot = /(<script type="application\/json" id="timeline-data">)[^<]*(?=<\/script>)/;
+const slot =
+  /(<script type="application\/json" id="timeline-data">)[^<]*(?=<\/script>)/;
 
 /** Put the Docs entries into the verified Canvas page without touching its code. */
 export function embedTimeline(html: string, data: unknown) {

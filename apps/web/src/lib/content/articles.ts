@@ -6,7 +6,11 @@ import { FILTER_DRAFT_ARTICLES } from "astro:env/server";
 import { draftFilterEnabled } from "../../config/environment";
 import { readArticleGitHistory } from "./article-history";
 import { type ArticleMetadata, mapArticleMetadata } from "./article-metadata";
-import { compareArticleMetadata, isArticleVisible } from "./article-policy";
+import {
+  compareArticleMetadata,
+  isArticleListed,
+  isArticleVisible,
+} from "./article-policy";
 
 export interface ArticleRecord {
   readonly entry: CollectionEntry<"articles">;
@@ -26,6 +30,7 @@ export function toArticleRecord(
   };
 }
 
+/** Every built Article route, drafts included. */
 export async function getArticleRecords({
   filterDraft = draftFilterEnabled(FILTER_DRAFT_ARTICLES),
 }: {
@@ -38,4 +43,11 @@ export async function getArticleRecords({
   return entries
     .map(toArticleRecord)
     .sort((a, b) => compareArticleMetadata(a.metadata, b.metadata));
+}
+
+/** Articles that Home, search, the feed, llms.txt and neighbors may lead to. */
+export async function getListedArticleRecords() {
+  return (await getArticleRecords()).filter(({ metadata }) =>
+    isArticleListed(metadata)
+  );
 }

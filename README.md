@@ -91,7 +91,7 @@ Copy `apps/web/.env.example` to `apps/web/.env` for local values. Astro config l
 
 This boundary follows [Astro environment variables](https://docs.astro.build/en/guides/environment-variables/#in-the-astro-config-file) for config-time `loadEnv` and [typed server/client fields](https://docs.astro.build/en/guides/environment-variables/#type-safe-environment-variables). Add application settings to the schema and this input contract before consuming them; browser-exposed fields must explicitly use a client/public schema context.
 
-`FILTER_DRAFT_ARTICLES=true` excludes `draft: true` entries from both article discovery and generated routes. It remains opt-in and is currently left disabled, so Pages continues to expose the canonical draft corpus.
+`FILTER_DRAFT_ARTICLES=true` excludes `draft: true` entries from both article discovery and generated routes. It remains opt-in and is currently left disabled, so Pages still serves each draft at its own URL. No Site listing leads there; see the [consumption contract](docs/content-consumption-contract.md).
 
 Native Mermaid fences are rendered to SVG during content sync/build using local Chromium with browser network requests blocked. Install the matching Playwright browser before sync, typecheck or build; on Linux CI use `playwright install --with-deps chromium`. `PLAYWRIGHT_CHANNEL=chrome` can select installed Chrome locally, from the environment or `apps/web/.env`; config reads it through the same `environment.ts` boundary. Reader pages do not load Mermaid. See the [rendering contract](docs/content-consumption-contract.md#native-code-tables-and-mermaid).
 
@@ -134,4 +134,4 @@ Optional KO/EN article consumption and native translation fixture: [Article tran
 
 The sitemap lists indexable pages only. English routes that fall back to the Korean original emit `noindex` and stay out of it until a validated translation gives them their own canonical URL.
 
-`rss.xml` uses Astro's official `@astrojs/rss` helper and the same Article collection policy. It publishes one item per visible original with its title, description, canonical URL, tags and available publication date, in the Site's listing order. The feed contains summaries only and does not parse or render Markdown/MDX bodies. Every page advertises the feed in its head and footer, except `/portfolio/` and `/timeline/`, which are complete documents from the archive.
+`rss.xml` uses Astro's official `@astrojs/rss` helper and the same Article collection policy. It publishes one item per listed original with its title, description, canonical URL, tags and available publication date, in the Site's listing order. The feed contains summaries only and does not parse or render Markdown/MDX bodies. Every page advertises the feed in its head and footer, except `/portfolio/` and `/timeline/`, which are complete documents from the archive.

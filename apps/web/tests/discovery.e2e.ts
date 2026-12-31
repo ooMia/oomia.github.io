@@ -16,6 +16,20 @@ async function expandTags(page: Page) {
   if (await toggle.isVisible()) await toggle.click();
 }
 const search = (page: Page) => page.getByRole("dialog", { name: "글 검색" });
+/** Docs changes independently, so expectations come from the built listing. */
+const listing = (page: Page) =>
+  page.locator("[data-article-card]").evaluateAll((nodes) =>
+    nodes.map((node) => ({
+      category: node.getAttribute("data-category")!,
+      tags: node.getAttribute("data-tags")!.split(",").filter(Boolean),
+      title: node.querySelector(".article-card-title")!.textContent!.trim(),
+      href: node.querySelector(".article-card-title a")!.getAttribute("href")!,
+    }))
+  );
+const tagPairs = (tags: Iterable<string>) => {
+  const all = [...new Set(tags)];
+  return all.flatMap((a) => all.filter((b) => b !== a).map((b) => [a, b]));
+};
 
 test("articles are grouped into descending year archives", async ({ page }) => {
   await page.goto(`${base}/`);
@@ -47,33 +61,51 @@ test(
   async ({ page }) => {
     await page.goto(`${base}/`);
     const total = await cards(page).count();
-    await category(page, "Java & Engineering").click();
+    const articles = await listing(page);
+    const count = (name: string, ...tags: string[]) =>
+      articles.filter(
+        (article) =>
+          article.category === name &&
+          tags.every((value) => article.tags.includes(value))
+      ).length;
+    const [name, first, second] = articles
+      .flatMap((article) =>
+        tagPairs(article.tags).map(([a, b]) => [article.category, a!, b!])
+      )
+      .find(([name, a, b]) => count(name!, a!, b!) < count(name!, a!)) as [
+      string,
+      string,
+      string,
+    ];
+    await category(page, name).click();
     await expandTags(page);
-    await tag(page, "JAVA").click();
+    await tag(page, first).click();
     const oneTag = await cards(page).count();
     expect(oneTag).toBeLessThan(total);
-    await tag(page, "REGEX").click();
+    await tag(page, second).click();
     const both = await cards(page).count();
     expect(both).toBeGreaterThan(0);
     expect(both).toBeLessThan(oneTag);
     for (const card of await cards(page).all()) {
-      await expect(card).toHaveAttribute("data-category", "Java & Engineering");
+      await expect(card).toHaveAttribute("data-category", name);
       const tags = (await card.getAttribute("data-tags"))!.split(",");
-      expect(tags).toEqual(expect.arrayContaining(["JAVA", "REGEX"]));
+      expect(tags).toEqual(expect.arrayContaining([first, second]));
     }
     const params = new URL(page.url()).searchParams;
     expect(params.get("category")).toBeTruthy();
-    expect(params.get("tags")).toBe("JAVA,REGEX");
+    expect(params.get("tags")!.split(",").sort()).toEqual(
+      [first, second].sort()
+    );
     await expect(page.locator("[data-filter-count]")).toHaveText(
       `${both}개의 글`
     );
 
     await page.reload();
     await expect(cards(page)).toHaveCount(both);
-    await expect(tag(page, "REGEX")).toHaveAttribute("aria-pressed", "true");
+    await expect(tag(page, second)).toHaveAttribute("aria-pressed", "true");
 
-    await tag(page, "REGEX").click();
-    await tag(page, "JAVA").click();
+    await tag(page, second).click();
+    await tag(page, first).click();
     await category(page, "전체").click();
     await expect(cards(page)).toHaveCount(total);
     expect(new URL(page.url()).search).toBe("");
@@ -93,12 +125,21 @@ test("legacy tag links and unknown filter values stay usable", async ({
 test("an empty combination explains itself and offers a way out", async ({
   page,
 }) => {
-  await page.goto(`${base}/?tags=WSL,TDD`);
+  await page.goto(`${base}/`);
+  const articles = await listing(page);
+  const [first, second] = tagPairs(articles.flatMap(({ tags }) => tags)).find(
+    (pair) => !articles.some(({ tags }) => pair.every((x) => tags.includes(x!)))
+  ) as [string, string];
+  await page.goto(`${base}/?tags=${first},${second}`);
   await expect(cards(page)).toHaveCount(0);
   await expect(page.locator("[data-article-group]:visible")).toHaveCount(0);
   const empty = page.locator("[data-filter-empty]");
-  await expect(empty).toContainText("#TDD + #WSL 조건에 맞는 글이 없습니다");
-  const relax = empty.getByRole("button", { name: /^#WSL 빼기 \(\d+\)$/ });
+  await expect(empty).toContainText("조건에 맞는 글이 없습니다");
+  for (const value of [first, second])
+    await expect(empty).toContainText(`#${value}`);
+  const relax = empty.getByRole("button", {
+    name: new RegExp(`^#${second} 빼기 \\(\\d+\\)$`),
+  });
   const promised = Number((await relax.textContent())!.match(/\((\d+)\)/)![1]);
   await relax.click();
   await expect(cards(page)).toHaveCount(promised);
@@ -178,9 +219,9 @@ test(
     await expect(search(page)).toBeVisible();
     const input = search(page).getByRole("combobox");
     await expect(input).toBeFocused();
-    await input.fill("parameterized");
+    await input.fill("mcp");
     const options = search(page).getByRole("option");
-    await expect(options.first()).toContainText(/parameterized/i);
+    await expect(options.first()).toContainText(/mcp/i);
     await expect(options.first()).toHaveAttribute("aria-selected", "true");
     await input.press("ArrowDown");
     await expect(options.nth(1)).toHaveAttribute("aria-selected", "true");
@@ -209,6 +250,9 @@ test("search tolerates Hangul input and reports misses and failures", async ({
 }) => {
   await page.route("**/api/search.json", (route) => route.abort());
   await page.goto(`${base}/`);
+  const word = (await listing(page))
+    .flatMap(({ title }) => title.match(/[가-힣]{3,}/g) ?? [])
+    .at(0)!;
   // With the Hangul IME on, the K key reports the letter it would compose.
   const shortcut = () =>
     page.evaluate(() =>
@@ -232,10 +276,8 @@ test("search tolerates Hangul input and reports misses and failures", async ({
 
   await shortcut();
   const input = search(page).getByRole("combobox");
-  await input.fill("컨테이너");
-  await expect(search(page).getByRole("option").first()).toContainText(
-    "컨테이너"
-  );
+  await input.fill(word);
+  await expect(search(page).getByRole("option").first()).toContainText(word);
   const before = page.url();
   // This Enter only commits the syllable being composed.
   await input.evaluate((el) =>
@@ -260,18 +302,17 @@ test("previous and next links stay in the category, in date order", async ({
   page,
 }) => {
   await page.goto(`${base}/`);
-  const series = await page
-    .locator('[data-article-card][data-category="Java & Engineering"]')
-    .evaluateAll((nodes) =>
-      nodes.map((el) =>
-        el.querySelector(".article-card-title a")!.getAttribute("href")
-      )
-    );
+  const articles = await listing(page);
+  const [name, series] = [
+    ...Map.groupBy(articles, (article) => article.category),
+  ]
+    .map(([name, group]) => [name, group.map(({ href }) => href)] as const)
+    .sort((a, b) => b[1].length - a[1].length)[0]!;
   expect(series.length).toBeGreaterThan(2);
   for (const [index, href] of series.entries()) {
-    await page.goto(href!);
+    await page.goto(href);
     const navigation = page.locator(".post-navigation");
-    await expect(navigation).toHaveAccessibleName(/Java & Engineering/);
+    await expect(navigation).toHaveAccessibleName(new RegExp(name));
     for (const [selector, target] of [
       ["a.newer", series[index - 1]],
       ["a.older", series[index + 1]],
