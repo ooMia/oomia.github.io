@@ -88,7 +88,7 @@ function SiteHeader() {
           {seasonSwitcher}
           <button
             className="site-theme-toggle"
-            aria-label="Toggle Theme"
+            aria-label={locale === "en" ? "Switch light or dark" : "밝기 전환"}
             onClick={() => {
               // Persist through the existing provider before a following link
               // click can unload this page. A view transition defers this write.

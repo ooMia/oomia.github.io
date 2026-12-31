@@ -57,9 +57,7 @@ test("canonical article metadata, responsive TOC, keyboard and active anchors", 
     "평범한 나의 생산성을 높이는 방법은 바퀴를 다시 만들지 않는 것이었다."
   );
   await expect(page.locator("article header")).toContainText("6분 읽기");
-  await expect(
-    page.getByRole("button", { name: "Toggle Theme" })
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "밝기 전환" })).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Switch to English", exact: true })
   ).toBeVisible();
@@ -130,7 +128,7 @@ test(
   { tag: "@compat" },
   async ({ page }, info) => {
     await page.goto(utility);
-    await page.getByRole("button", { name: "Toggle Theme" }).click();
+    await page.getByRole("button", { name: "밝기 전환" }).click();
     await page
       .getByRole("navigation", { name: "사이트" })
       .getByRole("link", { name: "ooMia", exact: true })
@@ -140,7 +138,7 @@ test(
     await evidence(page, info, "dark");
     await page.reload();
     await expect(page.locator("html")).toHaveClass(/dark/);
-    await page.getByRole("button", { name: "Toggle Theme" }).click();
+    await page.getByRole("button", { name: "밝기 전환" }).click();
     await page.locator(".article-card-title a").first().click();
     await expect(page).toHaveURL(new RegExp(`${base}/articles/`));
     await expect(page.locator("html")).not.toHaveClass(/dark/);
@@ -190,7 +188,7 @@ test("Callout and native Markdown links retain their semantics", async ({
   );
   await noOverflow(page);
   await evidence(page, info, "callout-light");
-  await page.getByRole("button", { name: "Toggle Theme" }).click();
+  await page.getByRole("button", { name: "밝기 전환" }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
   await evidence(page, info, "callout-dark");
   await page.goto(route("tech/log/tdd-dev-flow"));
@@ -209,7 +207,7 @@ test("Callout and native Markdown links retain their semantics", async ({
   );
   await noOverflow(page);
   await evidence(page, info, "link-card-dark");
-  await page.getByRole("button", { name: "Toggle Theme" }).click();
+  await page.getByRole("button", { name: "밝기 전환" }).click();
   await expect(page.locator("html")).not.toHaveClass(/dark/);
   await evidence(page, info, "link-card-light");
 });
@@ -226,9 +224,7 @@ test("full built corpus hydrates without overflow or broken local images", async
   for (const file of files) {
     await page.goto(route(file.replace(/\/index\.html$/, "")));
     await expect(page.locator("article header h1")).not.toBeEmpty();
-    await expect(
-      page.getByRole("button", { name: "Toggle Theme" })
-    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "밝기 전환" })).toBeVisible();
     await noOverflow(page);
     // The canonical corpus already authors record.m4a as an image; media transforms are outside #35.
     const sourceLessImages = await page

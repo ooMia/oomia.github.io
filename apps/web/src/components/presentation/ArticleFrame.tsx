@@ -78,7 +78,7 @@ export function ArticleFrame({
       >
         <a className="article-back-link" href={site.homeUrl}>
           <Icon name="arrow-left" />
-          {locale === "en" ? "Notes and experiments" : "개발 기록과 실험"}
+          {locale === "en" ? "Notes" : "기록"}
         </a>
         <header className="article-header">
           {visual ? (

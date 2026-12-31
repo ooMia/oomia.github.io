@@ -50,7 +50,7 @@ test(
       "content",
       /ooMia/
     );
-    const recent = page.getByRole("heading", { name: "글", exact: true });
+    const recent = page.getByRole("heading", { name: "기록", exact: true });
     await expect(recent).toBeVisible();
     expect(
       await recent.evaluate((el) =>
@@ -96,7 +96,7 @@ test(
       activity.getByRole("link", { name: "GitHub", exact: true })
     ).toHaveAttribute("href", "https://github.com/ooMia");
     await noOverflow(page);
-    await page.getByRole("button", { name: "Toggle Theme" }).click();
+    await page.getByRole("button", { name: "밝기 전환" }).click();
     await expect(page.locator("html")).toHaveClass(/dark/);
     const dark = await surfaces();
     expect(dark[0]).toEqual(dark[1]);

@@ -286,7 +286,7 @@ test("header controls fit a 320px viewport on every page type", async ({
     for (const control of [
       page.locator("[data-search-open]"),
       page.locator("[data-season-select]"),
-      page.getByRole("button", { name: "Toggle Theme" }),
+      page.getByRole("button", { name: /밝기 전환|Switch light or dark/ }),
     ])
       await expect(control).toBeInViewport({ ratio: 1 });
   }

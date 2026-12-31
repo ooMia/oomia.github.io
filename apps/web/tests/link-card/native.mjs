@@ -68,7 +68,7 @@ async function theme(page, value) {
     .locator("html")
     .evaluate((el) => el.classList.contains("dark"));
   if (dark !== (value === "dark"))
-    await page.getByRole("button", { name: "Toggle Theme" }).click();
+    await page.getByRole("button", { name: "밝기 전환" }).click();
   await page.waitForFunction(
     (value) =>
       document.documentElement.classList.contains("dark") ===

@@ -119,7 +119,9 @@ export function ArticleTOC({
         aria-label={locale === "en" ? "Reading guide" : "읽기 안내"}
       >
         <nav aria-label={locale === "en" ? "Article contents" : "글 목차"}>
-          <p className="article-rail-title">ON THIS PAGE</p>
+          <p className="article-rail-title">
+            {locale === "en" ? "On this page" : "목차"}
+          </p>
           {outline}
         </nav>
       </aside>

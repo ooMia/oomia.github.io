@@ -57,6 +57,8 @@ The skip link is the first focusable element of every Site page. `404.astro` is 
 
 ## Article cards, filters and search
 
+The article list is always called 기록 (Notes in English) and one entry a 글 (article). Controls are named in the page language.
+
 A card reads category · date · reading time, title, a description of at most two lines, then up to three tag badges. The category and tag sets are closed and owned by the [content schema](content-consumption-contract.md#taxonomy), so counts and filters read the validated metadata without a second tag index.
 
 The list filters by one category and any number of tags; an article must carry every selected tag. `?category=<slug>&tags=A,B` reproduces the state after reload or sharing, unknown values are ignored, and the earlier `?tag=` links still work. An empty combination names its conditions and offers only the single removals that do return articles. Tag badges are ordinary links to the current locale's Home. Without JavaScript the complete list stays visible and the filter controls are hidden.
