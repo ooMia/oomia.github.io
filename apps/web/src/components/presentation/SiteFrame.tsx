@@ -16,13 +16,19 @@ import { Icon } from "./Icon";
 import "./shared.css";
 const HeaderContext = createContext({
   homeUrl: "/",
+  pathname: "/",
   locale: "ko" as SiteLocale,
   localeUrl: "/en/",
   seasonSwitcher: undefined as ReactNode,
 });
+/** Home lists the notes; an Article is one of them. */
+function notesCurrent(pathname: string, homeUrl: string) {
+  if (`${pathname.replace(/\/$/, "")}/` === homeUrl) return "page";
+  return pathname.startsWith(`${homeUrl}articles/`) ? "true" : undefined;
+}
 function SiteHeader() {
   const { slots } = useHomeLayout();
-  const { homeUrl, locale, localeUrl, seasonSwitcher } =
+  const { homeUrl, pathname, locale, localeUrl, seasonSwitcher } =
     useContext(HeaderContext);
   const { resolvedTheme, setTheme } = useTheme();
   // The reader's platform is unknown until the page runs in their browser.
@@ -40,6 +46,23 @@ function SiteHeader() {
         aria-label={locale === "en" ? "Site navigation" : "사이트"}
       >
         <slots.navTitle className="site-brand" />
+        <div className="site-destinations">
+          <a
+            href={`${homeUrl}#recent-articles`}
+            aria-current={notesCurrent(pathname, homeUrl)}
+          >
+            {locale === "en" ? "Notes" : "기록"}
+          </a>
+          <a
+            href={withBasePath("/portfolio/", import.meta.env.BASE_URL)}
+            hrefLang="ko"
+          >
+            {locale === "en" ? "Portfolio" : "포트폴리오"}
+          </a>
+          <a href={`${homeUrl}#profile-title`}>
+            {locale === "en" ? "About" : "소개"}
+          </a>
+        </div>
         <div className="site-nav-controls">
           <button
             type="button"
@@ -51,13 +74,6 @@ function SiteHeader() {
             <Icon name="search" />
             <kbd>{shortcut}</kbd>
           </button>
-          <a className="notes-link" href={`${homeUrl}#recent-articles`}>
-            <Icon name="book" />
-            {locale === "en" ? "Notes" : "기록"}
-          </a>
-          <a className="about-link" href={`${homeUrl}#profile-title`}>
-            {locale === "en" ? "About" : "소개"}
-          </a>
           <a
             className="site-locale"
             href={localeUrl}
@@ -138,7 +154,13 @@ export function SiteFrame({
     >
       {annualReport && <AnnualReportBridge />}
       <HeaderContext.Provider
-        value={{ homeUrl, locale, localeUrl: alternate, seasonSwitcher }}
+        value={{
+          homeUrl,
+          pathname,
+          locale,
+          localeUrl: alternate,
+          seasonSwitcher,
+        }}
       >
         <HomeLayout
           nav={{
