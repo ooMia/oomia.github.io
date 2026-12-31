@@ -53,13 +53,15 @@ The Home hero links the Korean [portfolio](../apps/web/src/pages/portfolio.astro
 
 Card images are decorative 64×64 crops beside the linked title, or an icon when an article has none. They and the faint, angled, masked Article header decoration remain lazy. The header decoration is also the Article's largest contentful paint, so both Article routes preload its file ahead of the fonts. Decoration alone is clipped and hidden from accessibility; tag menus remain outside that clip. Selected artwork is explicitly configured by stable Article ID in `lib/presentation/articles.ts`, never assigned by listing position or inferred from a social-preview screenshot. Existing selected SVGs live in `public/images/article-covers`. New articles use a metadata-keyword fallback; template/image choices can be changed in the owning presentation configuration without new Markdown syntax.
 
+The skip link is the first focusable element of every Site page. `404.astro` is the one document GitHub Pages serves for missing paths: it offers search, the article list, the portfolio and the English home, and declares `noindex`.
+
 ## Article cards, filters and search
 
 A card reads category · date · reading time, title, a description of at most two lines, then up to three tag badges. The category and tag sets are closed and owned by the [content schema](content-consumption-contract.md#taxonomy), so counts and filters read the validated metadata without a second tag index.
 
 The list filters by one category and any number of tags; an article must carry every selected tag. `?category=<slug>&tags=A,B` reproduces the state after reload or sharing, unknown values are ignored, and the earlier `?tag=` links still work. An empty combination names its conditions and offers only the single removals that do return articles. Tag badges are ordinary links to the current locale's Home. Without JavaScript the complete list stays visible and the filter controls are hidden.
 
-Search is one native `<dialog>` on every page, opened from the header, `Ctrl+K` or `⌘K`. The shortcut compares the physical key (`event.code`), so it also works while a Hangul IME is active, and Enter during composition only commits the syllable. `/api/search.json` and `/en/api/search.json` are static files fetched the first time a reader opens the dialog.
+Search is one native `<dialog>` on every page, opened from the header, `Ctrl+K` or `⌘K`. The shortcut compares the physical key (`event.code`), so it also works while a Hangul IME is active, and Enter during composition only commits the syllable. A query without results offers to clear it or open the full list. `/api/search.json` and `/en/api/search.json` are static files fetched the first time a reader opens the dialog.
 
 Titles remain complete and card height follows real text. Header controls stay within a 320px viewport by reducing search and season to icon buttons. Gutter and typography adjust at actual breakpoints.
 

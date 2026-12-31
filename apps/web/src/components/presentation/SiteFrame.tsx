@@ -32,6 +32,9 @@ function SiteHeader() {
   }, []);
   return (
     <header className="site-header">
+      <a className="skip-link" href="#main">
+        {locale === "en" ? "Skip to content" : "본문으로 이동"}
+      </a>
       <nav
         className="site-nav"
         aria-label={locale === "en" ? "Site navigation" : "사이트"}
@@ -154,9 +157,6 @@ export function SiteFrame({
           style={{ "--fd-layout-width": "80rem" } as CSSProperties}
           searchToggle={{ enabled: false }}
         >
-          <a className="skip-link" href="#main">
-            {locale === "en" ? "Skip to content" : "본문으로 이동"}
-          </a>
           {children}
         </HomeLayout>
       </HeaderContext.Provider>

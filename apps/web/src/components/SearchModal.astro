@@ -1,6 +1,7 @@
 ---
 import { Icon } from "@/components/presentation/Icon";
 import type { SiteLocale } from "@/lib/presentation/locale";
+import { localizedHomeUrl } from "@/lib/presentation/locale";
 import { withBasePath } from "@/lib/utils";
 
 interface Props {
@@ -57,6 +58,15 @@ const index = withBasePath(
     >
     </div>
     <p class="search-status" role="status"></p>
+    <div class="search-recovery" data-search-recovery hidden>
+      <button type="button" data-search-clear
+        >{text("검색어 지우기", "Clear search")}</button
+      >
+      <a
+        href={`${localizedHomeUrl(locale, import.meta.env.BASE_URL)}#recent-articles`}
+        data-search-all>{text("전체 글 보기", "Browse all notes")}</a
+      >
+    </div>
   </div>
 </dialog>
 
@@ -123,6 +133,9 @@ const index = withBasePath(
     const input = dialog.querySelector("input")!;
     const list = dialog.querySelector("[role='listbox']")!;
     const status = dialog.querySelector("[role='status']")!;
+    const recovery = dialog.querySelector<HTMLElement>(
+      "[data-search-recovery]",
+    )!;
     const query = input.value;
     try {
       const loaded = await load(dialog);
@@ -131,10 +144,12 @@ const index = withBasePath(
       const results = searchArticles(loaded, query);
       list.replaceChildren(...results.map(option));
       status.textContent = results.length ? "" : dialog.dataset["empty"]!;
+      recovery.hidden = results.length > 0;
       select(dialog, 0);
     } catch {
       list.replaceChildren();
       status.textContent = dialog.dataset["error"]!;
+      recovery.hidden = true;
       select(dialog, 0);
     }
   }
@@ -175,10 +190,16 @@ const index = withBasePath(
     const dialog = modal();
     if (!dialog || !(event.target instanceof Element)) return;
     if (event.target.closest("[data-search-open]")) open(dialog);
+    else if (event.target.closest("[data-search-clear]")) {
+      const input = dialog.querySelector("input")!;
+      input.value = "";
+      input.focus();
+      void render(dialog);
+    }
     // The panel fills the dialog, so the dialog itself is only hit as backdrop.
     else if (
       event.target === dialog ||
-      event.target.closest("[data-search-close]")
+      event.target.closest("[data-search-close], [data-search-all]")
     )
       dialog.close();
   });
@@ -278,5 +299,26 @@ const index = withBasePath(
     color: var(--muted-foreground);
     font-size: 13px;
     text-align: center;
+  }
+  .search-recovery:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 16px 28px;
+  }
+  .search-recovery > * {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font-size: 12px;
+  }
+  .search-recovery > :hover {
+    background: var(--surface);
   }
 </style>
