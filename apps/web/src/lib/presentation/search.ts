@@ -13,15 +13,60 @@ export interface SearchRecord {
 
 const normalize = (value: string) => value.normalize("NFKC").toLowerCase();
 
+/** One word in two scripts: articles write "Java" where a reader types "자바". */
+const spellings: readonly (readonly string[])[] = [
+  ["자바", "java"],
+  ["깃허브", "github"],
+  ["도커", "docker"],
+  ["테스트", "test"],
+  ["스프링", "spring"],
+  ["컨테이너", "container"],
+  ["에이전트", "agent"],
+  ["아스트로", "astro"],
+  ["클로드", "claude"],
+  ["코덱스", "codex"],
+  ["제미나이", "gemini"],
+  ["챗지피티", "챗gpt", "chatgpt"],
+  ["윈도우", "윈도", "windows"],
+  ["리눅스", "linux"],
+  ["파이썬", "python"],
+  ["자동화", "automation"],
+  ["문제해결", "트러블슈팅", "troubleshoot"],
+  ["프리코스", "precourse"],
+  ["정규식", "정규표현식", "regex"],
+  ["인텔리제이", "intellij"],
+  ["캔버스", "canvas"],
+  ["보안", "security"],
+  ["옵시디언", "obsidian"],
+  ["마크다운", "markdown"],
+  ["클라우드플레어", "cloudflare"],
+  ["그레이들", "gradle"],
+  ["제이유닛", "junit"],
+  ["웹훅", "webhook"],
+  ["테일스케일", "tailscale"],
+  ["프롬프트", "prompt"],
+];
+const particle = /(?:으로|에서|을|를|이|가|은|는|의|로|에|와|과|도)$/;
+
+/** The term as typed, then the same word in its other spellings. */
+function alternatives(term: string) {
+  const group = spellings.find(
+    (words) =>
+      words.includes(term) || words.includes(term.replace(particle, ""))
+  );
+  return [term, ...(group ?? [])];
+}
+
 /**
  * Every whitespace-separated term must appear somewhere in a record. Substring
  * matching keeps Korean particles ("테스트를") searchable without a tokenizer.
+ * A term also matches the same word in its Korean or English spelling.
  */
 export function searchArticles(
   records: readonly SearchRecord[],
   query: string
 ): SearchRecord[] {
-  const terms = normalize(query).split(/\s+/).filter(Boolean);
+  const terms = normalize(query).split(/\s+/).filter(Boolean).map(alternatives);
   if (!terms.length) return [...records];
   return records
     .map((record) => {
@@ -33,10 +78,10 @@ export function searchArticles(
         [record.description, 2],
         [record.body, 1],
       ];
-      const scores = terms.map((term) =>
+      const scores = terms.map((words) =>
         Math.max(
           ...fields.map(([text, weight]) =>
-            normalize(text).includes(term) ? weight : 0
+            words.some((word) => normalize(text).includes(word)) ? weight : 0
           )
         )
       );
