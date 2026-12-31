@@ -1,5 +1,12 @@
 import { withBasePath } from "../utils";
 
+export interface TimelinePdf {
+  src: string;
+  title: string;
+  /** First page as an image; with it the PDF is downloaded only when opened. */
+  cover?: string | undefined;
+  pages?: number | undefined;
+}
 export interface TimelineEntry {
   title: string;
   start: string;
@@ -7,7 +14,7 @@ export interface TimelineEntry {
   summary: string;
   links?: { label: string; href: string }[] | undefined;
   images?: { src: string; alt: string }[] | undefined;
-  pdfs?: { src: string; title: string }[] | undefined;
+  pdfs?: TimelinePdf[] | undefined;
 }
 export interface TimelineRecord {
   /** Folder name under Docs `content/timeline/`. */
@@ -40,9 +47,12 @@ export function contentTypeOf(path: string) {
 /** Every image and PDF the entries name, relative to `content/timeline/` and to `/timeline/` alike. */
 export function timelineFiles(records: readonly TimelineRecord[]) {
   return records.flatMap(({ id, data }) =>
-    [...(data.images ?? []), ...(data.pdfs ?? [])].map(
-      ({ src }) => `${id}/${src}`
-    )
+    [
+      ...(data.images ?? []).map(({ src }) => src),
+      ...(data.pdfs ?? []).flatMap(({ src, cover }) =>
+        cover ? [src, cover] : [src]
+      ),
+    ].map((file) => `${id}/${file}`)
   );
 }
 
@@ -70,9 +80,10 @@ export async function timelineData(
             ...(await sizeOf(`${id}/${src}`)),
           }))
         ),
-        pdfs: (data.pdfs ?? []).map(({ src, title }) => ({
+        pdfs: (data.pdfs ?? []).map(({ src, cover, ...rest }) => ({
+          ...rest,
           src: `${id}/${src}`,
-          title,
+          ...(cover ? { cover: `${id}/${cover}` } : {}),
         })),
       }))
     ),

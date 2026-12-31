@@ -14,7 +14,10 @@ const records = [
         { label: "밖", href: "https://example.com/" },
       ],
       images: [{ src: "a.png", alt: "그림" }],
-      pdfs: [{ src: "b.pdf", title: "문서" }],
+      pdfs: [
+        { src: "b.pdf", title: "문서" },
+        { src: "c.pdf", title: "표지", cover: "c.webp", pages: 3 },
+      ],
     },
   },
 ];
@@ -23,7 +26,12 @@ const page =
 
 describe("timeline", () => {
   it("lists the files to publish", () => {
-    expect(timelineFiles(records)).toEqual(["talk/a.png", "talk/b.pdf"]);
+    expect(timelineFiles(records)).toEqual([
+      "talk/a.png",
+      "talk/b.pdf",
+      "talk/c.pdf",
+      "talk/c.webp",
+    ]);
   });
 
   it("resolves files, sizes and Site links under the base path", async () => {
@@ -40,7 +48,10 @@ describe("timeline", () => {
         { href: "https://example.com/" },
       ],
       images: [{ src: "talk/a.png", width: 2, height: 1 }],
-      pdfs: [{ src: "talk/b.pdf" }],
+      pdfs: [
+        { src: "talk/b.pdf", title: "문서" },
+        { src: "talk/c.pdf", cover: "talk/c.webp", pages: 3 },
+      ],
     });
   });
 

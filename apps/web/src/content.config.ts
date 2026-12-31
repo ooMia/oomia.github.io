@@ -102,7 +102,14 @@ const timeline = defineCollection({
       .array(z.strictObject({ src: z.string(), alt: z.string() }))
       .optional(),
     pdfs: z
-      .array(z.strictObject({ src: z.string(), title: z.string() }))
+      .array(
+        z.strictObject({
+          src: z.string(),
+          title: z.string(),
+          cover: z.string().optional(),
+          pages: z.number().int().positive().optional(),
+        })
+      )
       .optional(),
   }),
 });

@@ -124,9 +124,12 @@ const timelineSlot = /id="timeline-data">([^<]*)</.exec(
 );
 if (timelineSlot) {
   const { entries } = JSON.parse(timelineSlot[1]);
-  const named = entries.flatMap(({ images, pdfs }) => [...images, ...pdfs]);
+  const named = entries.flatMap(({ images, pdfs }) => [
+    ...[...images, ...pdfs].map(({ src }) => src),
+    ...pdfs.flatMap(({ cover }) => cover ?? []),
+  ]);
   for (const src of [
-    ...named.map(({ src }) => src),
+    ...named,
     "pdfjs/pdf.min.mjs",
     "pdfjs/pdf.worker.min.mjs",
   ])

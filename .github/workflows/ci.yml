@@ -10,7 +10,7 @@ concurrency:
 env:
   SITE_URL: ${{ vars.SITE_URL || 'https://oomia.github.io' }}
   BASE_PATH: ${{ vars.BASE_PATH || format('/{0}', github.event.repository.name) }}
-  DOCS_CHECKOUT_MODE: main
+  DOCS_CHECKOUT_MODE: resolved
 jobs:
   validation:
     name: ${{ github.base_ref == 'main' && 'Promotion validation' || 'Develop validation' }}
@@ -32,6 +32,8 @@ jobs:
           token: ${{ secrets.PRIVATES_GITHUB_PAT }}
           path: apps/web/data/articles
           fetch-depth: 0
+
+      - run: echo "DOCS_CHECKOUT_REVISION=$(git -C apps/web/data/articles rev-parse HEAD)" >> "$GITHUB_ENV"
 
       - name: Resolve report artifacts for PR validation
         env:
