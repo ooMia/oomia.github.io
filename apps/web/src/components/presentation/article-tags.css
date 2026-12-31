@@ -15,7 +15,7 @@
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--muted-foreground);
-  font-size: 10px;
+  font-size: 12px;
   text-decoration: none;
 }
 .article-tags a:hover {

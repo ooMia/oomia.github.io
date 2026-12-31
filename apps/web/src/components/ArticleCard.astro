@@ -2,7 +2,6 @@
 import type { ArticleStory } from "@/lib/presentation/articles";
 import type { SiteLocale } from "@/lib/presentation/locale";
 import { ArticleTags } from "@/components/presentation/ArticleTags";
-import { Icon } from "@/components/presentation/Icon";
 import { MetadataText } from "@/components/presentation/MetadataText";
 import { localeDate } from "@/lib/presentation/locale";
 
@@ -43,9 +42,9 @@ const { story, homeUrl, locale } = Astro.props;
     </p>
     <ArticleTags tags={story.tags} {homeUrl} {locale} />
   </div>
-  <div class="article-card-icon" aria-hidden="true">
-    {
-      story.visual.src ? (
+  {
+    story.visual.src && (
+      <div class="article-card-icon" aria-hidden="true">
         <img
           src={story.visual.src}
           alt=""
@@ -54,17 +53,14 @@ const { story, homeUrl, locale } = Astro.props;
           loading="lazy"
           decoding="async"
         />
-      ) : (
-        <Icon name="book" />
-      )
-    }
-  </div>
+      </div>
+    )
+  }
 </article>
 
 <style>
   .article-card {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 64px;
+    display: flex;
     align-items: start;
     gap: 20px;
     padding-block: 18px;
@@ -72,6 +68,7 @@ const { story, homeUrl, locale } = Astro.props;
   }
   .article-card-copy {
     display: grid;
+    flex: 1;
     gap: 6px;
     min-width: 0;
   }
@@ -80,7 +77,7 @@ const { story, homeUrl, locale } = Astro.props;
     flex-wrap: wrap;
     margin: 0;
     color: var(--muted-foreground);
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.6;
   }
   .article-card-meta > * + *::before {
@@ -119,21 +116,20 @@ const { story, homeUrl, locale } = Astro.props;
     border-radius: 4px;
     background: var(--surface);
     font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-    font-size: 0.85em;
+    font-size: 0.93em;
     letter-spacing: 0;
   }
   .article-card-icon {
-    display: grid;
-    place-items: center;
+    flex: none;
     width: 64px;
     height: 64px;
     overflow: hidden;
     border: 1px solid var(--line);
     border-radius: 14px;
     background: var(--surface);
-    color: var(--focus);
   }
   .article-card-icon img {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;

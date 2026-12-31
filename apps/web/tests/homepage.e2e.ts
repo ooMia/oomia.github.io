@@ -228,6 +228,8 @@ test("category and tag filters preserve the URL, year groups and empty reset", a
       .find((tag) => !used.has(tag));
   });
   expect(absent).toBeTruthy();
+  const narrow = page.locator("[data-filter-tags-toggle]");
+  if (await narrow.isVisible()) await narrow.click();
   await page.locator(`[data-filter-tag="${absent}"]`).press("Enter");
   await expect
     .poll(() => new URL(page.url()).searchParams.get("tags"))
