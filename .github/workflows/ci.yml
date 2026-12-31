@@ -24,67 +24,9 @@ jobs:
       - name: Validate publication and report orchestration
         run: node --test .github/scripts/*.node-test.mjs .github/scripts/resolve-reports.test.mjs
 
-      - name: Checkout current Docs main for PR validation
-        uses: actions/checkout@v7
+      - uses: ./.github/actions/prepare-site
         with:
-          repository: ooMia/oomia.github.io.docs
-          ref: main
           token: ${{ secrets.PRIVATES_GITHUB_PAT }}
-          path: apps/web/data/articles
-          fetch-depth: 0
-
-      - name: Resolve report artifacts for PR validation
-        env:
-          REPORTS_READ_TOKEN: ${{ secrets.PRIVATES_GITHUB_PAT }}
-        run: node .github/scripts/resolve-reports.mjs
-
-      - name: Record content revisions
-        shell: bash
-        run: bash .github/scripts/record-content-revisions.sh
-
-      - uses: pnpm/setup@v3
-        with:
-          cache: false
-          install: false
-          require-lockfile: true
-
-      - name: Use isolated pnpm store
-        run: pnpm config set store-dir "${{ runner.temp }}/pnpm-store"
-
-      - uses: actions/cache@v6.1.0
-        with:
-          path: ${{ runner.temp }}/pnpm-store
-          key: pnpm-store-v1-${{ runner.os }}-${{ runner.arch }}-pnpm12-${{ hashFiles('pnpm-lock.yaml') }}
-          restore-keys: |
-            pnpm-store-v1-${{ runner.os }}-${{ runner.arch }}-pnpm12-
-
-      - run: pnpm install --frozen-lockfile
-      # No restore-keys below: a cache from another version would only add
-      # unused files to the archive. Packages have their own key so that a new
-      # runner image does not discard the browser.
-      - name: Resolve browser cache inputs
-        id: browser-inputs
-        run: bash .github/scripts/resolve-browser-cache-inputs.sh >> "$GITHUB_OUTPUT"
-      - name: Cache Playwright browser
-        id: browser-cache
-        uses: actions/cache@v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: browser-chromium-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.browser-inputs.outputs.version }}
-      - name: Cache browser system packages
-        id: packages-cache
-        uses: actions/cache@v6.1.0
-        with:
-          path: ~/.cache/browser-packages
-          key: browser-packages-v1-${{ steps.browser-inputs.outputs.image }}-${{ runner.arch }}-${{ steps.browser-inputs.outputs.version }}
-      - name: Install offline diagram and regression browser
-        env:
-          BROWSER_CACHE_HIT: ${{ steps.browser-cache.outputs.cache-hit }}
-          PACKAGES_CACHE_HIT: ${{ steps.packages-cache.outputs.cache-hit }}
-        run: |
-          bash .github/scripts/install-browser-packages.sh
-          bash .github/scripts/install-browser.sh
-      - run: pnpm --filter web sync
       - run: pnpm exec vp check --no-fmt
       - run: pnpm exec vp test
       - name: Verify immutable Docs rendering and fallback offline
@@ -96,3 +38,35 @@ jobs:
       - run: pnpm exec vp run build
       - name: Verify built article routes, assets and metadata
         run: pnpm --filter web test:built-site
+
+  # The job above checks the artifact; this one opens it in a browser.
+  browser:
+    name: Browser regression (${{ matrix.shard }}/2)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # The suite addresses the Site at the root, as Pages serves it.
+      BASE_PATH: /
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.PRIVATES_GITHUB_PAT }}
+          fetch-depth: 1
+      - uses: ./.github/actions/prepare-site
+        with:
+          token: ${{ secrets.PRIVATES_GITHUB_PAT }}
+      - run: pnpm --filter web build
+      - name: Run desktop and mobile regression
+        run: pnpm --filter web test:e2e --shard=${{ matrix.shard }}/2 --workers=2
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: browser-regression-${{ matrix.shard }}-${{ github.sha }}
+          path: |
+            apps/web/playwright-report/
+            apps/web/test-results/
+          retention-days: 7

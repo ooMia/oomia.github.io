@@ -53,10 +53,13 @@ test("canonical article metadata, responsive TOC, keyboard and active anchors", 
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(utility);
   await expect(page.locator("article header h1")).toHaveText("유틸리티 클래스");
-  await expect(page.locator("article header")).toContainText(
-    "평범한 나의 생산성을 높이는 방법은 바퀴를 다시 만들지 않는 것이었다."
+  // Docs owns the wording, so compare the page with its own metadata.
+  await expect(page.locator(".article-description")).toHaveText(
+    (await page
+      .locator('meta[name="description"]')
+      .getAttribute("content"))!.replaceAll("`", "")
   );
-  await expect(page.locator("article header")).toContainText("6분 읽기");
+  await expect(page.locator("article header")).toContainText(/\d+분 읽기/);
   await expect(page.getByRole("button", { name: "밝기 전환" })).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Switch to English", exact: true })
@@ -226,15 +229,7 @@ test("full built corpus hydrates without overflow or broken local images", async
     await expect(page.locator("article header h1")).not.toBeEmpty();
     await expect(page.getByRole("button", { name: "밝기 전환" })).toBeVisible();
     await noOverflow(page);
-    // The canonical corpus already authors record.m4a as an image; media transforms are outside #35.
-    const sourceLessImages = await page
-      .locator("article img:not([src])")
-      .count();
-    expect(sourceLessImages).toBe(
-      file.startsWith("tech/troubleshoot/vscode-invalid-wsl-distribution/")
-        ? 1
-        : 0
-    );
+    await expect(page.locator("article img:not([src])")).toHaveCount(0);
     const images = page.locator("article img[src]");
     for (const image of await images.all()) {
       // Mermaid ships both static themes; its hidden alternate is validated by

@@ -1,0 +1,76 @@
+name: Prepare Site
+description: Check out current Docs, resolve reports and install packages and the browser. The Site must already be checked out.
+inputs:
+  token:
+    description: Token that reads the private Docs and canvas-core-mcp repositories
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Checkout current Docs main for PR validation
+      uses: actions/checkout@v7
+      with:
+        repository: ooMia/oomia.github.io.docs
+        ref: main
+        token: ${{ inputs.token }}
+        path: apps/web/data/articles
+        fetch-depth: 0
+
+    - name: Resolve report artifacts for PR validation
+      env:
+        REPORTS_READ_TOKEN: ${{ inputs.token }}
+      shell: bash
+      run: node .github/scripts/resolve-reports.mjs
+
+    - name: Record content revisions
+      shell: bash
+      run: bash .github/scripts/record-content-revisions.sh
+
+    - uses: pnpm/setup@v3
+      with:
+        cache: false
+        install: false
+        require-lockfile: true
+
+    - name: Use isolated pnpm store
+      shell: bash
+      run: pnpm config set store-dir "${{ runner.temp }}/pnpm-store"
+
+    - uses: actions/cache@v6.1.0
+      with:
+        path: ${{ runner.temp }}/pnpm-store
+        key: pnpm-store-v1-${{ runner.os }}-${{ runner.arch }}-pnpm12-${{ hashFiles('pnpm-lock.yaml') }}
+        restore-keys: |
+          pnpm-store-v1-${{ runner.os }}-${{ runner.arch }}-pnpm12-
+
+    - run: pnpm install --frozen-lockfile
+      shell: bash
+    # No restore-keys below: a cache from another version would only add
+    # unused files to the archive. Packages have their own key so that a new
+    # runner image does not discard the browser.
+    - name: Resolve browser cache inputs
+      id: browser-inputs
+      shell: bash
+      run: bash .github/scripts/resolve-browser-cache-inputs.sh >> "$GITHUB_OUTPUT"
+    - name: Cache Playwright browser
+      id: browser-cache
+      uses: actions/cache@v6.1.0
+      with:
+        path: ~/.cache/ms-playwright
+        key: browser-chromium-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.browser-inputs.outputs.version }}
+    - name: Cache browser system packages
+      id: packages-cache
+      uses: actions/cache@v6.1.0
+      with:
+        path: ~/.cache/browser-packages
+        key: browser-packages-v1-${{ steps.browser-inputs.outputs.image }}-${{ runner.arch }}-${{ steps.browser-inputs.outputs.version }}
+    - name: Install offline diagram and regression browser
+      env:
+        BROWSER_CACHE_HIT: ${{ steps.browser-cache.outputs.cache-hit }}
+        PACKAGES_CACHE_HIT: ${{ steps.packages-cache.outputs.cache-hit }}
+      shell: bash
+      run: |
+        bash .github/scripts/install-browser-packages.sh
+        bash .github/scripts/install-browser.sh
+    - run: pnpm --filter web sync
+      shell: bash
